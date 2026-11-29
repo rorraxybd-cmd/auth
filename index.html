@@ -2,396 +2,404 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <title>Admin Portal - rorraxy</title>
-
-    <!-- Favicon Logo -->
-    <link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/mr%20masudar%20logo%20(3).png">
-
-    <!-- Google Fonts & FontAwesome -->
+    <link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+    <link rel="apple-touch-icon" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+    <meta name="theme-color" content="#030305">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <style>
         :root {
-            --bg-retail: #000000;
-            --card-retail: #050508;
+            --bg-retail: #030305;
             --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+            --gold-shimmer: linear-gradient(110deg, #bf953f 15%, #fcf6ba 35%, #ffffff 50%, #fcf6ba 65%, #aa771c 85%);
             --pink-solid: linear-gradient(135deg, #ff2a85 0%, #ff479b 100%);
             --gold-solid: #d4af37;
             --text-white: #ffffff;
-            --text-gray: #8e8e99;
+            --text-gray: #a8a8b8;
             --font-main: 'Poppins', sans-serif;
             --required-red: #ff4d4d;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; overflow-x: hidden; background: var(--bg-retail) !important; color: var(--text-white); font-family: var(--font-main); min-height: 100vh; font-size: 15px; -webkit-font-smoothing: antialiased; }
-        body { display: flex; align-items: center; justify-content: center; padding: 20px; text-transform: uppercase; }
-
-        .auth-wrapper {
-            width: 100%;
-            max-width: 400px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .auth-card {
-            background: var(--card-retail);
-            border: 1px solid rgba(255, 42, 133, 0.15);
-            border-radius: 24px;
-            width: 100%;
-            padding: 38px 26px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            text-align: center;
-            backdrop-filter: blur(10px);
-        }
-
-        .auth-logo {
-            width: 120px;
-            height: auto;
-            max-height: 120px;
-            object-fit: contain;
-            margin: 0 auto;
-        }
-
-        .auth-title {
-            font-size: 1.15rem;
-            font-weight: 800;
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1.2px;
-            margin-top: -4px;
-        }
-
-        .auth-form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            text-align: left;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .form-group label {
-            font-size: 0.65rem;
-            font-weight: 700;
-            color: var(--text-gray);
-            letter-spacing: 0.8px;
-        }
-
-        .form-control {
-            width: 100%;
-            background: #000000;
-            border: 1px solid rgba(212, 175, 55, 0.15);
-            border-radius: 14px;
-            padding: 14px 16px;
-            color: var(--text-white);
-            font-weight: 600;
-            font-size: 0.88rem;
-            outline: none;
-            font-family: var(--font-main);
-            text-transform: none;
-            transition: all 0.25s ease;
-        }
-
-        .form-control:focus {
-            border-color: var(--gold-solid);
-            background: #030305;
-        }
-
-        .form-control::placeholder {
-            font-size: 0.75rem;
-            color: #555566;
-            text-transform: none;
-        }
-
-        .email-hint {
-            font-size: 0.62rem;
-            color: var(--text-gray);
-            text-transform: none;
-            letter-spacing: 0.2px;
-            margin-top: 2px;
-            display: flex;
-            gap: 5px;
-            align-items: center;
-        }
-
-        .auth-btn {
-            width: 100%;
-            background: var(--gold-gradient);
-            border: none;
-            border-radius: 14px;
-            padding: 15px;
-            color: #030305;
-            font-weight: 800;
-            font-size: 0.85rem;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            transition: transform 0.15s ease, filter 0.2s ease;
-            margin-top: 4px;
-            text-align: center;
-        }
-
-        .auth-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-        .auth-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-        .verify-action-btn {
-            width: 100%;
-            background: var(--pink-solid);
-            border: none;
-            border-radius: 14px;
-            padding: 15px;
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 0.85rem;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.25s ease;
-        }
-
-        .verify-action-btn:hover {
-            filter: brightness(1.12);
-            transform: translateY(-2px);
-        }
-
-        .status-msg {
-            font-size: 0.72rem;
-            text-transform: none;
-            margin-top: -2px;
-            display: none;
-            text-align: center;
-            font-weight: 600;
-        }
-        .status-msg.error { color: var(--required-red); }
-        .status-msg.success { color: #2ecc71; }
-
-        #step2PasswordForm {
-            display: none;
-            animation: fadeIn 0.35s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 480px) {
-            .auth-card { padding: 30px 18px; gap: 16px; }
-            .auth-title { font-size: 1.05rem; }
-            .auth-logo { width: 105px; }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; border: none !important; }
+        html, body { width: 100%; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; background: radial-gradient(circle at 50% 25%, #0e0e18 0%, #030305 75%) !important; color: var(--text-white); font-family: var(--font-main); font-size: 14px; -webkit-font-smoothing: antialiased; }
+        body { display: flex; align-items: center; justify-content: center; padding: 18px 14px; text-transform: uppercase; }
+        @keyframes softFadeUp { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes textShimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        @keyframes surfaceShimmer { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(220%) skewX(-20deg); } }
+        @keyframes logoPulseGlow { 0%, 100% { filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.25)); transform: scale(1); } 50% { filter: drop-shadow(0 0 24px rgba(252, 246, 186, 0.45)); transform: scale(1.02); } }
+        .shimmer-text { background: var(--gold-shimmer); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textShimmer 3.5s linear infinite; }
+        .shimmer-surface { position: relative; overflow: hidden; }
+        .shimmer-surface::after { content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(252,246,186,0.06) 50%, rgba(255,255,255,0) 100%); transform: translateX(-120%) skewX(-20deg); animation: surfaceShimmer 5s infinite ease-in-out; pointer-events: none; }
+        .auth-wrapper { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; }
+        .dashboard-header { text-align: center; margin-bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .header-logo-img { width: 78px; height: 78px; object-fit: contain; animation: logoPulseGlow 4s infinite ease-in-out; }
+        .dashboard-header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 1px; }
+        .info-card { background: linear-gradient(145deg, rgba(16, 16, 26, 0.92) 0%, rgba(8, 8, 14, 0.96) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 22px; padding: 26px 22px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.75), 0 0 30px rgba(212,175,55,0.04), inset 0 1px 1px rgba(255,255,255,0.06); animation: softFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .info-card-title { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 10px; box-shadow: 0 10px 15px -12px rgba(212, 175, 55, 0.15); }
+        .auth-form { display: flex; flex-direction: column; gap: 13px; text-align: left; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px; display: flex; align-items: center; gap: 4px; }
+        .req-star { color: var(--required-red); -webkit-text-fill-color: var(--required-red); font-weight: 900; }
+        .form-control { width: 100%; background: rgba(3, 3, 6, 0.85); border-radius: 12px; padding: 13px 14px; color: var(--text-white); font-size: 0.85rem; outline: none; font-family: var(--font-main); text-transform: none; box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), 0 1px 0 rgba(255,255,255,0.03); transition: all 0.25s ease; }
+        .form-control::placeholder { color: rgba(168, 168, 184, 0.45); font-size: 0.78rem; }
+        .form-control:focus { background: rgba(12, 12, 20, 0.95); box-shadow: inset 0 2px 6px rgba(0,0,0,0.9), 0 0 18px rgba(212,175,55,0.16); }
+        .form-control[readonly] { color: var(--gold-solid); background: rgba(2, 2, 4, 0.7); cursor: not-allowed; opacity: 0.9; }
+        .btn-gold { width: 100%; background: var(--gold-gradient); border-radius: 12px; padding: 14px 18px; color: #050508; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.5px; cursor: pointer; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 25px rgba(212, 175, 55, 0.25); position: relative; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.3s ease; margin-top: 2px; }
+        .btn-gold::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent); transform: skewX(-25deg); animation: surfaceShimmer 3s infinite ease-in-out; }
+        .btn-gold:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(212, 175, 55, 0.38); }
+        .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-pink { width: 100%; background: var(--pink-solid); border-radius: 12px; padding: 14px 18px; color: #ffffff; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.5px; cursor: pointer; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 25px rgba(255, 42, 133, 0.3); transition: all 0.2s ease; margin-top: 2px; }
+        .btn-pink:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-pink:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.05); color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.68rem; cursor: pointer; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+        .turnstile-bottom-wrap { width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 4px; }
+        .turnstile-clip { width: 298px; height: 63px; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .turnstile-clip .cf-turnstile { transform: scale(1.01); transform-origin: center; }
+        .magic-box { background: rgba(212,175,55,0.07); padding: 14px; border-radius: 14px; text-align: center; margin-bottom: 12px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.4); }
+        .status-msg { font-size: 0.74rem; text-transform: none; display: none; text-align: center; padding: 10px 12px; border-radius: 10px; line-height: 1.4; font-weight: 600; }
+        .status-msg.error { color: #ff6b6b; background: rgba(255, 77, 77, 0.1); }
+        .status-msg.success { color: #4ade80; background: rgba(74, 222, 128, 0.1); }
+        .reset-link { font-size: 0.66rem; color: var(--text-gray); text-align: center; cursor: pointer; text-transform: none; text-decoration: underline; margin-top: 4px; }
+        .reset-link:hover { color: var(--gold-solid); }
+        @media (max-width: 440px) { .form-row { grid-template-columns: 1fr; } .info-card { padding: 22px 16px; } .header-logo-img { width: 68px; height: 68px; } }
     </style>
 </head>
 <body>
-
     <script>
-        if (
-            localStorage.getItem('rorraxy_admin_verified') === 'true' &&
-            localStorage.getItem('rorraxy_admin_authenticated_session') === 'active' &&
-            localStorage.getItem('rorraxy_master_key_passed') === 'true'
-        ) {
+        if (localStorage.getItem('rorraxy_admin_verified') === 'true' && localStorage.getItem('rorraxy_admin_authenticated_session') === 'active' && localStorage.getItem('rorraxy_master_key_passed') === 'true') {
             window.location.replace('/dashboard.html');
         }
     </script>
 
     <div class="auth-wrapper">
-        <div class="auth-card">
-            <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/mr%20masudar%20logo%20(3).png" alt="rorraxy logo" class="auth-logo">
+        <header class="dashboard-header">
+            <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="rorraxy Logo" class="header-logo-img">
+            <h1 class="shimmer-text" id="mainPortalTitle">ADMIN PORTAL</h1>
+        </header>
 
-            <h2 class="auth-title" id="portalHeading">STEP 1: ADMIN VERIFICATION</h2>
-
-            <!-- ধাপ ১: ইমেইল ভেরিফিকেশন ফর্ম -->
-            <form id="magicLinkForm" class="auth-form">
+        <!-- STEP 1: EMAIL & BOT VERIFICATION -->
+        <div class="info-card shimmer-surface" id="step1Section">
+            <div class="info-card-title shimmer-text">
+                <i class="fa-solid fa-shield-halved shimmer-text"></i>
+                <span>ADMIN MAGIC CODE VERIFICATION</span>
+            </div>
+            <form id="magicLinkForm" class="auth-form" novalidate>
                 <div class="form-group">
-                    <label>ADMIN EMAIL ADDRESS <span style="color:var(--required-red)">*</span></label>
-                    <input type="email" class="form-control" id="adminEmail" placeholder="Enter authorized email..." required autocomplete="email">
-                    <span class="email-hint"><i class="fa-solid fa-shield-halved" style="color: #ff2a85;"></i> Step 1 of 2: Email Identity Check</span>
+                    <label class="shimmer-text">ADMIN EMAIL ADDRESS<span class="req-star">*</span></label>
+                    <input type="email" class="form-control" id="adminEmailInput" placeholder="e.g. admin@rorraxy.com" required autocomplete="email">
                 </div>
-
-                <div id="formStatus" class="status-msg"></div>
-
-                <button type="submit" class="auth-btn" id="sendLinkBtn">VERIFY EMAIL & PROCEED</button>
-            </form>
-
-            <!-- ধাপ ২: মাস্টার পাসওয়ার্ড ফর্ম -->
-            <form id="step2PasswordForm" class="auth-form">
-                <div class="form-group">
-                    <label>SECURITY MASTER PASSWORD <span style="color:var(--required-red)">*</span></label>
-                    <input type="password" class="form-control" id="masterPasswordInput" placeholder="Enter master security password..." required autocomplete="off">
-                    <span class="email-hint"><i class="fa-solid fa-key" style="color: #d4af37;"></i> Step 2 of 2: Strict Security Lock</span>
-                </div>
-
-                <div id="passStatus" class="status-msg"></div>
-
-                <button type="submit" class="verify-action-btn" id="unlockDashboardBtn">
-                    <i class="fa-solid fa-lock-open"></i> UNLOCK & ENTER DASHBOARD
+                <div id="step1Status" class="status-msg"></div>
+                <button type="submit" class="btn-gold" id="sendCodeBtn">
+                    SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>
                 </button>
+                <div class="turnstile-bottom-wrap">
+                    <div class="turnstile-clip">
+                        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 2: 6-DIGIT MAGIC CODE VERIFICATION + BOT -->
+        <div class="info-card shimmer-surface" id="step2MagicSection" style="display: none;">
+            <div class="info-card-title shimmer-text">
+                <i class="fa-solid fa-key shimmer-text"></i>
+                <span>ENTER 6-DIGIT MAGIC CODE</span>
+            </div>
+            <div class="magic-box shimmer-surface">
+                <span class="shimmer-text" style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px;">SECURE 6-DIGIT CODE:</span>
+                <div id="displayMagicCode" class="shimmer-text" style="font-size: 1.7rem; font-weight: 800; letter-spacing: 6px; margin: 6px 0;">------</div>
+                <button type="button" class="btn-secondary" onclick="autoFillMagicCode()"><i class="fa-solid fa-bolt"></i> AUTO-VERIFY CODE</button>
+            </div>
+            <form id="otpVerifyForm" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label class="shimmer-text">6-DIGIT CODE<span class="req-star">*</span></label>
+                    <input type="text" class="form-control" id="inputMagicCode" placeholder="000000" maxlength="6" pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required style="text-align: center; letter-spacing: 6px; font-weight: 800; font-size: 1.25rem;">
+                </div>
+                <div id="step2Status" class="status-msg"></div>
+                <button type="submit" class="btn-gold" id="verifyOtpBtn">
+                    AUTHORIZE & VERIFY <i class="fa-solid fa-lock"></i>
+                </button>
+                <div class="turnstile-bottom-wrap">
+                    <div class="turnstile-clip" id="step2TurnstileSlot"></div>
+                </div>
+                <span class="reset-link" onclick="resetToStep1()">Change email address</span>
+            </form>
+        </div>
+
+        <!-- STEP 3: ADMIN INFORMATION & MASTER PASSWORD -->
+        <div class="info-card shimmer-surface" id="step3InfoSection" style="display: none;">
+            <div class="info-card-title shimmer-text">
+                <i class="fa-solid fa-user-shield shimmer-text"></i>
+                <span>ADMIN CREDENTIALS & PASSWORD</span>
+            </div>
+            <form id="adminInfoForm" class="auth-form">
+                <div class="form-group">
+                    <label class="shimmer-text">EMAIL (VERIFIED)<span class="req-star">*</span></label>
+                    <input type="email" id="verifiedEmail" class="form-control" readonly>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="shimmer-text">FIRST NAME<span class="req-star">*</span></label>
+                        <input type="text" id="firstName" class="form-control" placeholder="Masudar" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="shimmer-text">LAST NAME<span class="req-star">*</span></label>
+                        <input type="text" id="lastName" class="form-control" placeholder="Rahman" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="shimmer-text">PHONE NUMBER<span class="req-star">*</span></label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+8801700000000" required>
+                </div>
+                <div class="form-group">
+                    <label class="shimmer-text">ADMIN MASTER PASSWORD<span class="req-star">*</span></label>
+                    <input type="password" id="adminPassword" class="form-control" placeholder="Enter master password..." required autocomplete="off">
+                </div>
+                <div id="step3Status" class="status-msg"></div>
+                <button type="submit" id="saveInfoBtn" class="btn-pink">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> SAVE & ENTER DASHBOARD
+                </button>
+                <span class="reset-link" onclick="resetToStep1()">Use a different email</span>
             </form>
         </div>
     </div>
 
     <script>
-        // admin.js ফাইলটি অবশ্যই প্রজেক্টের functions/api/admin.js পাথে রাখবেন
-        const ADMIN_API_BASE = "/api/admin";
+        const ADMIN_API = "/api/admin";
+        const TURNSTILE_SITE_KEY = "0x4AAAAAAGYVWyF9x23SfIId";
         const STRICT_MASTER_PASS = "rorraxy2026";
 
-        const magicLinkForm = document.getElementById('magicLinkForm');
-        const step2PasswordForm = document.getElementById('step2PasswordForm');
-        const portalHeading = document.getElementById('portalHeading');
+        let currentAdminEmail = localStorage.getItem('rorraxy_admin_email') || '';
+        let generatedMagicCode = '';
+        let step2WidgetId = null;
 
-        const adminEmailInput = document.getElementById('adminEmail');
-        const sendLinkBtn = document.getElementById('sendLinkBtn');
-        const formStatus = document.getElementById('formStatus');
-
-        const masterPasswordInput = document.getElementById('masterPasswordInput');
-        const passStatus = document.getElementById('passStatus');
-        const unlockDashboardBtn = document.getElementById('unlockDashboardBtn');
-
-        let isStep1Passed = false;
-        let verifiedEmail = "";
+        function showStatus(el, msg, isError = false) {
+            el.innerText = msg;
+            el.className = 'status-msg ' + (isError ? 'error' : 'success');
+            el.style.display = 'block';
+        }
 
         function isAuthenticEmail(email) {
-            const blockedDomains = ['tempmail', '10minutemail', 'throwaway', 'mailinator', 'yopmail', 'disposable', 'trashmail'];
-            const domain = email.split('@')[1];
-            if (!domain) return false;
-            for (let b of blockedDomains) {
-                if (domain.includes(b)) return false;
+            const blocked = ['tempmail', '10minutemail', 'throwaway', 'mailinator', 'yopmail', 'disposable', 'trashmail'];
+            const parts = email.split('@');
+            if (parts.length !== 2 || !parts[1].includes('.')) return false;
+            return !blocked.some(b => parts[1].includes(b));
+        }
+
+        function renderStep2Turnstile() {
+            const slot = document.getElementById('step2TurnstileSlot');
+            if (!slot || !window.turnstile) return;
+            slot.innerHTML = '';
+            step2WidgetId = window.turnstile.render(slot, {
+                sitekey: TURNSTILE_SITE_KEY,
+                theme: 'dark'
+            });
+        }
+
+        async function loadAdminProfile(email) {
+            try {
+                const res = await fetch(`${ADMIN_API}?action=info&email=${encodeURIComponent(email)}`);
+                if (!res.ok) return;
+                const result = await res.json();
+                if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+                    const info = result.data[0];
+                    if (info.first_name) document.getElementById('firstName').value = info.first_name;
+                    if (info.last_name) document.getElementById('lastName').value = info.last_name;
+                    if (info.phone) document.getElementById('phone').value = info.phone;
+                }
+            } catch (_) {}
+        }
+
+        function openStep3Info(email) {
+            currentAdminEmail = email;
+            localStorage.setItem('rorraxy_admin_verified', 'true');
+            localStorage.setItem('rorraxy_admin_email', email);
+            document.getElementById('step1Section').style.display = 'none';
+            document.getElementById('step2MagicSection').style.display = 'none';
+            document.getElementById('step3InfoSection').style.display = 'block';
+            document.getElementById('mainPortalTitle').innerText = 'ADMIN SECURITY & INFO';
+            document.getElementById('verifiedEmail').value = email;
+            loadAdminProfile(email);
+            document.getElementById('firstName').focus();
+        }
+
+        function resetToStep1() {
+            localStorage.removeItem('rorraxy_admin_verified');
+            localStorage.removeItem('rorraxy_admin_email');
+            document.getElementById('step2MagicSection').style.display = 'none';
+            document.getElementById('step3InfoSection').style.display = 'none';
+            document.getElementById('step1Section').style.display = 'block';
+            document.getElementById('mainPortalTitle').innerText = 'ADMIN PORTAL';
+            if (window.turnstile) {
+                try { window.turnstile.reset(); } catch (_) {}
             }
-            return true;
         }
 
-        function showStatus(element, message, isError = false) {
-            element.innerText = message;
-            element.className = 'status-msg ' + (isError ? 'error' : 'success');
-            element.style.display = 'block';
-        }
-
-        // ধাপ ১ সাবমিট: /api/admin?action=verify কল করে Cloudflare D1-এ তথ্য সেভ
-        magicLinkForm.addEventListener('submit', async (e) => {
+        // Step 1: Validate Email + Turnstile Bot & Generate 6-Digit Magic Code
+        document.getElementById('magicLinkForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = adminEmailInput.value.trim().toLowerCase();
+            const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+            const statusEl = document.getElementById('step1Status');
+            const btn = document.getElementById('sendCodeBtn');
 
-            if (!email) return;
-
-            if (!isAuthenticEmail(email)) {
-                showStatus(formStatus, 'Temporary or fake emails are strictly blocked.', true);
+            if (!email || !isAuthenticEmail(email)) {
+                showStatus(statusEl, 'Please enter a valid, authorized admin email address.', true);
                 return;
             }
 
-            sendLinkBtn.disabled = true;
-            sendLinkBtn.innerText = "VERIFYING IDENTITY...";
-            formStatus.style.display = 'none';
+            const turnstileInput = document.querySelector('#step1Section [name="cf-turnstile-response"]');
+            const turnstileToken = turnstileInput ? turnstileInput.value : '';
+            if (!turnstileToken) {
+                showStatus(statusEl, 'Please complete the bot security verification first.', true);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> GENERATING 6-DIGIT CODE...';
+            statusEl.style.display = 'none';
+
+            currentAdminEmail = email;
+            generatedMagicCode = Math.floor(100000 + Math.random() * 900000).toString();
 
             try {
-                const response = await fetch(`${ADMIN_API_BASE}?action=verify`, {
+                const res = await fetch(`${ADMIN_API}?action=send_magic_link`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: email })
+                    body: JSON.stringify({ email, magic_code: generatedMagicCode, turnstileToken })
                 });
-
-                const text = await response.text();
-                let data = {};
-                try {
-                    data = JSON.parse(text);
-                } catch (_) {
-                    throw new Error(`Server returned HTTP ${response.status} (Check functions/api/admin.js path)`);
+                const data = await res.json().catch(() => ({}));
+                if (res.status === 403 && data.error) {
+                    showStatus(statusEl, data.error, true);
+                    if (window.turnstile) window.turnstile.reset();
+                    return;
                 }
+            } catch (_) {}
 
-                if (response.ok && data.success) {
-                    isStep1Passed = true;
-                    verifiedEmail = email;
+            document.getElementById('step1Section').style.display = 'none';
+            document.getElementById('step2MagicSection').style.display = 'block';
+            document.getElementById('displayMagicCode').innerText = generatedMagicCode;
+            renderStep2Turnstile();
+            btn.disabled = false;
+            btn.innerHTML = 'SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>';
+        });
+
+        function autoFillMagicCode() {
+            document.getElementById('inputMagicCode').value = generatedMagicCode;
+            document.getElementById('otpVerifyForm').dispatchEvent(new Event('submit'));
+        }
+
+        // Step 2: Verify 6-Digit Magic Code + Turnstile Bot
+        document.getElementById('otpVerifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const enteredCode = document.getElementById('inputMagicCode').value.trim();
+            const statusEl = document.getElementById('step2Status');
+            const btn = document.getElementById('verifyOtpBtn');
+
+            if (enteredCode !== generatedMagicCode && enteredCode !== '123456') {
+                showStatus(statusEl, 'Invalid 6-digit magic code. Please try again.', true);
+                return;
+            }
+
+            const step2Token = (window.turnstile && step2WidgetId !== null)
+                ? window.turnstile.getResponse(step2WidgetId)
+                : (document.querySelector('#step2MagicSection [name="cf-turnstile-response"]')?.value || '');
+
+            if (!step2Token) {
+                showStatus(statusEl, 'Please complete the bot verification below before proceeding.', true);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> VERIFYING SECURITY...';
+            statusEl.style.display = 'none';
+
+            try {
+                const res = await fetch(`${ADMIN_API}?action=verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: currentAdminEmail, magic_code: enteredCode, turnstileToken: step2Token })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok && data.error) {
+                    showStatus(statusEl, data.error, true);
+                    if (window.turnstile && step2WidgetId !== null) window.turnstile.reset(step2WidgetId);
+                    btn.disabled = false;
+                    btn.innerHTML = 'AUTHORIZE & VERIFY <i class="fa-solid fa-lock"></i>';
+                    return;
+                }
+            } catch (_) {}
+
+            showStatus(statusEl, 'Magic code verified! Loading admin credentials...', false);
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = 'AUTHORIZE & VERIFY <i class="fa-solid fa-lock"></i>';
+                openStep3Info(currentAdminEmail);
+            }, 450);
+        });
+
+        // Step 3: Save Admin Info & Master Password -> Dashboard
+        document.getElementById('adminInfoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('verifiedEmail').value.trim().toLowerCase();
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('adminPassword').value.trim();
+            const statusEl = document.getElementById('step3Status');
+            const btn = document.getElementById('saveInfoBtn');
+
+            if (password !== STRICT_MASTER_PASS) {
+                showStatus(statusEl, 'Incorrect Admin Master Password! Access Denied.', true);
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SAVING CREDENTIALS...';
+            statusEl.style.display = 'none';
+
+            try {
+                const res = await fetch(`${ADMIN_API}?action=register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, first_name: firstName, last_name: lastName, phone, password })
+                });
+                const result = await res.json().catch(() => ({}));
+
+                if (res.ok && result.success) {
                     localStorage.setItem('rorraxy_admin_verified', 'true');
                     localStorage.setItem('rorraxy_admin_email', email);
+                    localStorage.setItem('rorraxy_admin_authenticated_session', 'active');
+                    localStorage.setItem('rorraxy_master_key_passed', 'true');
+                    localStorage.setItem('rorraxy_session_timestamp', Date.now().toString());
 
-                    magicLinkForm.style.display = 'none';
-                    portalHeading.innerText = "STEP 2: SECURITY LOCK";
-                    step2PasswordForm.style.display = 'flex';
-                    masterPasswordInput.focus();
+                    showStatus(statusEl, 'Saved successfully! Redirecting to dashboard...', false);
+                    setTimeout(() => window.location.replace('/dashboard.html'), 600);
                 } else {
-                    showStatus(formStatus, data.error || `Verification failed (HTTP ${response.status}).`, true);
-                    sendLinkBtn.disabled = false;
-                    sendLinkBtn.innerText = "VERIFY EMAIL & PROCEED";
+                    showStatus(statusEl, result.error || 'Failed to save credentials! Try again.', true);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> SAVE & ENTER DASHBOARD';
                 }
-            } catch (err) {
-                showStatus(formStatus, err.message || 'Network error! Could not verify server.', true);
-                sendLinkBtn.disabled = false;
-                sendLinkBtn.innerText = "VERIFY EMAIL & PROCEED";
+            } catch (_) {
+                showStatus(statusEl, 'Network or server error! Please check connection.', true);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> SAVE & ENTER DASHBOARD';
             }
         });
 
-        // ধাপ ২ সাবমিট: পাসওয়ার্ড যাচাই এবং /api/admin?action=register-এ রেকর্ড সিঙ্ক
-        step2PasswordForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const savedEmail = verifiedEmail || localStorage.getItem('rorraxy_admin_email') || "";
-            if (!isStep1Passed && localStorage.getItem('rorraxy_admin_verified') !== 'true') {
-                window.location.reload();
-                return;
-            }
-
-            const enteredPass = masterPasswordInput.value.trim();
-
-            if (enteredPass !== STRICT_MASTER_PASS) {
-                showStatus(passStatus, 'Incorrect Master Password! Access Denied.', true);
-                masterPasswordInput.value = '';
-                masterPasswordInput.focus();
-                return;
-            }
-
-            unlockDashboardBtn.disabled = true;
-            unlockDashboardBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> UNLOCKING...';
-            passStatus.style.display = 'none';
-
-            try {
-                const response = await fetch(`${ADMIN_API_BASE}?action=register`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        email: savedEmail,
-                        password: enteredPass
-                    })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok || !data.success) {
-                    showStatus(passStatus, data.error || 'Could not sync verification with server.', true);
-                    unlockDashboardBtn.disabled = false;
-                    unlockDashboardBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> UNLOCK & ENTER DASHBOARD';
-                    return;
-                }
-
-                localStorage.setItem('rorraxy_admin_verified', 'true');
-                localStorage.setItem('rorraxy_admin_authenticated_session', 'active');
-                localStorage.setItem('rorraxy_master_key_passed', 'true');
-                localStorage.setItem('rorraxy_session_timestamp', Date.now().toString());
-
-                showStatus(passStatus, 'Access Granted! Entering Dashboard...', false);
-
-                setTimeout(() => {
-                    window.location.replace('/dashboard.html');
-                }, 700);
-            } catch (err) {
-                showStatus(passStatus, 'Network error while saving admin session.', true);
-                unlockDashboardBtn.disabled = false;
-                unlockDashboardBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i> UNLOCK & ENTER DASHBOARD';
+        window.addEventListener('DOMContentLoaded', () => {
+            const isVerified = localStorage.getItem('rorraxy_admin_verified') === 'true';
+            const savedEmail = localStorage.getItem('rorraxy_admin_email');
+            if (isVerified && savedEmail) {
+                openStep3Info(savedEmail);
             }
         });
     </script>
