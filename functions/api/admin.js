@@ -1,3 +1,23 @@
+async function verifyTurnstile(token, secretKey, ip) {
+  if (!secretKey) return true;
+  if (!token) return false;
+  try {
+    const formData = new FormData();
+    formData.append("secret", secretKey);
+    formData.append("response", token);
+    if (ip && ip !== "Unknown") formData.append("remoteip", ip);
+
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: formData,
+    });
+    const outcome = await res.json();
+    return Boolean(outcome.success);
+  } catch (_) {
+    return false;
+  }
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -14,20 +34,40 @@ export async function onRequest(context) {
 
   try {
     const action = url.searchParams.get("action");
+    const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
 
-    // ১. ভেরিফিকেশন রিকোয়েস্ট
-    if (action === "verify") {
-      if (request.method !== "POST") {
-        return new Response(JSON.stringify({ success: false, error: "Method not allowed" }), { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
+    // 1. Send Magic Code + Turnstile Check
+    if (action === "send_magic_link" && request.method === "POST") {
       const body = await request.json();
-      const email = (body.email || "").toLowerCase();
+      const email = (body.email || "").trim().toLowerCase();
       if (!email) {
         return new Response(JSON.stringify({ success: false, error: "Email required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
-      const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
+      const isHuman = await verifyTurnstile(body.turnstileToken, env.TURNSTILE_SECRET_KEY, clientIp);
+      if (!isHuman) {
+        return new Response(JSON.stringify({ success: false, error: "Bot verification failed! Please try again." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
+      return new Response(JSON.stringify({ success: true, message: "Magic code initialized" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+    // 2. Verify Magic Code + Turnstile Check & Save to D1
+    if (action === "verify" && request.method === "POST") {
+      const body = await request.json();
+      const email = (body.email || "").trim().toLowerCase();
+      if (!email) {
+        return new Response(JSON.stringify({ success: false, error: "Email required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
+      const isHuman = await verifyTurnstile(body.turnstileToken, env.TURNSTILE_SECRET_KEY, clientIp);
+      if (!isHuman) {
+        return new Response(JSON.stringify({ success: false, error: "Bot verification failed on code check!" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
       const country = request.headers.get("cf-ipcountry") || "Unknown";
       const userAgent = request.headers.get("user-agent") || "Unknown";
       const now = new Date().toISOString();
@@ -49,12 +89,11 @@ export async function onRequest(context) {
       });
     }
 
-    // ২. ইনফো ও পাসওয়ার্ড রেজিস্ট্রেশন / আপডেট
+    // 3. Register / Update Admin Info & Password
     if (action === "register" && request.method === "POST") {
       const data = await request.json();
-      const email = (data.email || "").toLowerCase();
+      const email = (data.email || "").trim().toLowerCase();
       const password = data.password || "";
-      const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
       const country = request.headers.get("cf-ipcountry") || "Unknown";
       const userAgent = request.headers.get("user-agent") || "Unknown";
       const now = new Date().toISOString();
@@ -96,29 +135,7 @@ export async function onRequest(context) {
       });
     }
 
-    // ৩. পাসওয়ার্ড ভেরিফিকেশন (লগইন)
-    if (action === "login" && request.method === "POST") {
-      const data = await request.json();
-      const email = (data.email || "").toLowerCase();
-      const inputPassword = data.password || "";
-
-      const record = await env.retail.prepare(`SELECT password_hash FROM admin_info WHERE email = ?`).bind(email).first();
-      
-      if (!record) {
-        return new Response(JSON.stringify({ success: false, error: "Admin profile not found!" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
-      if (record.password_hash && record.password_hash !== inputPassword) {
-        return new Response(JSON.stringify({ success: false, error: "Incorrect password! Please try again." }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
-      return new Response(JSON.stringify({ success: true, message: "Password verified" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
-    }
-
-    // ৪. প্রোফাইল ডাটা ফেচ (GET)
+    // 4. Fetch Admin Profile Data
     if (action === "info" && request.method === "GET") {
       const email = url.searchParams.get("email");
       if (!email) {
@@ -133,7 +150,6 @@ export async function onRequest(context) {
     }
 
     return new Response(JSON.stringify({ message: "Admin API Active" }), { status: 200, headers: corsHeaders });
-
   } catch (err) {
     return new Response(JSON.stringify({ success: false, error: err.message }), {
       status: 500,
