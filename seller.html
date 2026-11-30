@@ -50,7 +50,6 @@
             display: flex;
         }
 
-        /* Subtle Top-Right Toast (Replaces Browser Confirm/Alert Popups) */
         .admin-toast {
             position: fixed;
             bottom: 24px;
@@ -77,7 +76,6 @@
             opacity: 1;
         }
 
-        /* Sidebar Styling */
         aside {
             width: 260px;
             background: var(--card-soft);
@@ -123,7 +121,6 @@
             border-left: 4px solid var(--gold-solid);
         }
 
-        /* Main Content Area */
         main {
             margin-left: 260px;
             flex-grow: 1;
@@ -171,7 +168,6 @@
             font-weight: 700;
         }
 
-        /* Controls & Filters Bar */
         .controls-bar {
             display: flex;
             justify-content: space-between;
@@ -226,7 +222,6 @@
             font-size: 14px;
         }
 
-        /* Table Container */
         .table-container {
             background: var(--card-soft);
             border: 1px solid var(--card-border);
@@ -268,7 +263,6 @@
             text-decoration: underline;
         }
 
-        /* Badges */
         .badge {
             padding: 5px 12px;
             border-radius: 20px;
@@ -283,7 +277,6 @@
         .badge.rejected { background: rgba(255, 77, 77, 0.15); color: var(--accent-red); border: 1px solid rgba(255, 77, 77, 0.3); }
         .badge.paid { background: rgba(0, 229, 255, 0.15); color: var(--accent-blue); border: 1px solid rgba(0, 229, 255, 0.3); }
 
-        /* Action Buttons inside Table */
         .btn-action {
             padding: 7px 13px;
             border-radius: 6px;
@@ -300,7 +293,6 @@
         .btn-action:hover:not(:disabled) { opacity: 0.85; transform: scale(1.04); }
         .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        /* Modal Popup Styling */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -466,10 +458,8 @@
 </head>
 <body>
 
-    <!-- Subtle Bottom-Right Status Toast -->
     <div id="adminToast" class="admin-toast"></div>
 
-    <!-- Sidebar Menu -->
     <aside>
         <div class="brand-box">ROOROXY ADMIN</div>
         <ul class="nav-links">
@@ -480,16 +470,19 @@
         </ul>
     </aside>
 
-    <!-- Main Section -->
     <main>
         <header>
             <h1>Seller Enterprise Management & Financials</h1>
-            <div id="admin-identity" style="font-size: 13px; color: var(--text-gray);">
-                <i class="fa-solid fa-shield-halved" style="color: var(--gold-solid);"></i> Secured Admin Mode
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="btn-action" style="background:rgba(212,175,55,0.15);color:var(--gold-solid);border:1px solid rgba(212,175,55,0.35);" onclick="fetchSellers(true)">
+                    <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
+                <div id="admin-identity" style="font-size: 13px; color: var(--text-gray);">
+                    <i class="fa-solid fa-shield-halved" style="color: var(--gold-solid);"></i> Secured Admin Mode
+                </div>
             </div>
         </header>
 
-        <!-- Stats Overview -->
         <div class="stats-grid">
             <div class="stat-card">
                 <h3>Total Registered Sellers</h3>
@@ -509,7 +502,6 @@
             </div>
         </div>
 
-        <!-- Controls: Search & Status Filter -->
         <div class="controls-bar">
             <div class="search-box">
                 <i class="fa-solid fa-search"></i>
@@ -525,7 +517,6 @@
             </div>
         </div>
 
-        <!-- Sellers Table -->
         <div class="table-container">
             <table>
                 <thead>
@@ -544,7 +535,6 @@
                     </tr>
                 </tbody>
             </table>
-            <!-- Pagination Footer -->
             <div class="pagination-container">
                 <span id="paginationInfo" style="font-size: 13px; color: var(--text-gray);">Showing 0-0 of 0 sellers</span>
                 <div class="pagination-btns">
@@ -555,7 +545,6 @@
         </div>
     </main>
 
-    <!-- Seller Detail Modal -->
     <div class="modal-overlay" id="sellerModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -634,7 +623,6 @@
         let selectedSellerEmail = '';
         let isUpdatingStatus = false;
 
-        // Smart API URL Resolver (Fixes "Failed to parse URL from /api/seller" in blob/preview frames)
         function getSellerApiUrl(path) {
             const origin = window.location.origin;
             if (!origin || origin === 'null' || window.location.protocol === 'blob:' || window.location.protocol === 'file:') {
@@ -642,42 +630,6 @@
             }
             return `${origin}${path}`;
         }
-
-        // Demo fallback data so UI works smoothly even in standalone preview without backend
-        const FALLBACK_SELLERS = [
-            {
-                seller_id: 'rorraxy-mahmud-91a2',
-                brand_name: 'Mahmud Handcraft Studio',
-                full_name: 'Mahmudul Hasan',
-                email: 'mahmud.studio@gmail.com',
-                mobile_number: '+8801711223344',
-                whatsapp: '+8801711223344',
-                country: 'Bangladesh',
-                business_desc: 'Luxury brass watches & artisan decor',
-                trade_license: 'TRAD/DSCC/048291',
-                doc_type: 'NID',
-                doc_number: '1995482910482',
-                full_address: 'Dhanmondi, Dhaka 1209',
-                last_ip: '103.145.12.88',
-                admin_approval_status: 'pending'
-            },
-            {
-                seller_id: 'rorraxy-noor-44b9',
-                brand_name: 'Noor Atelier BD',
-                full_name: 'Noor Jahan',
-                email: 'noor.atelier@yahoo.com',
-                mobile_number: '+8801819556677',
-                whatsapp: '+8801819556677',
-                country: 'Bangladesh',
-                business_desc: 'Handcrafted lamps, pottery & wall art',
-                trade_license: 'TRAD/RAJ/019283',
-                doc_type: 'NID',
-                doc_number: '1998772615243',
-                full_address: 'Shaheb Bazar, Rajshahi',
-                last_ip: '103.92.84.19',
-                admin_approval_status: 'approved'
-            }
-        ];
 
         function showAdminToast(msg, isError = false) {
             const el = document.getElementById('adminToast');
@@ -705,12 +657,8 @@
                 updateStats();
                 filterSellers(targetPage);
             } catch (err) {
-                console.warn("Using preview/local seller dataset:", err.message);
-                if (allSellersData.length === 0) {
-                    allSellersData = [...FALLBACK_SELLERS];
-                }
-                updateStats();
-                filterSellers(preservePage ? currentPage : 1);
+                showAdminToast(`Load failed: ${err.message}`, true);
+                document.getElementById('sellersTableBody').innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--accent-red); padding: 40px;">Failed to load Cloudflare D1 sellers: ${err.message}</td></tr>`;
             }
         }
 
@@ -829,12 +777,10 @@
             document.getElementById('sellerModal').style.display = 'none';
         }
 
-        // Direct Instant 1-Click Approval / Rejection without browser popups
         async function quickStatusChange(email, newStatus) {
             if (isUpdatingStatus) return;
             isUpdatingStatus = true;
 
-            // Optimistic Instant UI Update
             const targetObj = allSellersData.find(s => (s.email || '').toLowerCase() === email.toLowerCase());
             const prevStatus = targetObj ? targetObj.admin_approval_status : 'pending';
             if (targetObj) {
@@ -845,7 +791,8 @@
             }
 
             try {
-                const apiUrl = getSellerApiUrl('/api/seller/update-status');
+                // Direct POST to /api/seller (Guaranteed Cloudflare Pages Function routing)
+                const apiUrl = getSellerApiUrl('/api/seller');
                 const res = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -868,22 +815,12 @@
                     }
                 }
             } catch (e) {
-                // Keep instant UI status in standalone preview mode if live API is unreachable
-                const isPreviewEnv = window.location.protocol === 'blob:' || window.location.origin === 'null';
-                if (isPreviewEnv) {
-                    showAdminToast(`${email} -> ${newStatus.toUpperCase()} (Preview Mode)`);
-                    const modalOpen = document.getElementById('sellerModal').style.display === 'flex';
-                    if (modalOpen && selectedSellerEmail.toLowerCase() === email.toLowerCase() && targetObj) {
-                        renderModalDetails(targetObj);
-                    }
-                } else {
-                    if (targetObj) {
-                        targetObj.admin_approval_status = prevStatus;
-                        updateStats();
-                        filterSellers(currentPage);
-                    }
-                    showAdminToast(`Update failed: ${e.message}`, true);
+                if (targetObj) {
+                    targetObj.admin_approval_status = prevStatus;
+                    updateStats();
+                    filterSellers(currentPage);
                 }
+                showAdminToast(`Update failed: ${e.message}`, true);
             } finally {
                 isUpdatingStatus = false;
             }
