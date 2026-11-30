@@ -5,6 +5,9 @@ export async function onRequest(context) {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0",
   };
 
   if (request.method === "OPTIONS") {
@@ -23,14 +26,20 @@ export async function onRequest(context) {
   }
 
   // Ensure optional columns exist safely in D1
-  for (const col of ["videos_json TEXT", "wholesale_tier2_qty INTEGER DEFAULT 300"]) {
+  for (const col of [
+    "videos_json TEXT",
+    "wholesale_tier2_qty INTEGER DEFAULT 300",
+    "brand_name TEXT",
+    "seller_logo TEXT",
+    "view_count INTEGER DEFAULT 0"
+  ]) {
     try {
       await db.prepare(`ALTER TABLE products ADD COLUMN ${col}`).run();
     } catch (_) {}
   }
 
   const BDT_RATE = parseFloat(env.BDT_RATE || "120");
-  const MAX_PRODUCTS_PER_SELLER = 50;
+  const MAX_PRODUCTS_PER_SELLER = 60;
   const PLATFORM_FEE_RATE = 8;
   const AFFILIATE_FEE_RATE = 7;
   const TOTAL_COMMISSION_RATE = PLATFORM_FEE_RATE + AFFILIATE_FEE_RATE;
@@ -42,6 +51,23 @@ export async function onRequest(context) {
     if (minVal <= 0 && maxVal <= 0) return `${symbol}0`;
     if (maxVal <= minVal || maxVal === 0) return `${symbol}${fmt(minVal)}`;
     return `${symbol}${fmt(minVal)} – ${symbol}${fmt(maxVal)}`;
+  }
+
+  function extractAllVideos(row) {
+    const list = [];
+    const pushClean = (val) => {
+      const s = String(val || "").trim();
+      if (s && /^https?:\/\//i.test(s) && !list.includes(s)) list.push(s);
+    };
+    pushClean(row.video_url);
+    pushClean(row.youtube_video);
+    if (row.videos_json) {
+      try {
+        const parsed = typeof row.videos_json === "string" ? JSON.parse(row.videos_json) : row.videos_json;
+        if (Array.isArray(parsed)) parsed.forEach(pushClean);
+      } catch (_) {}
+    }
+    return list;
   }
 
   function enrichProductData(row) {
@@ -76,8 +102,12 @@ export async function onRequest(context) {
         ? Math.round(parseFloat(row.wholesale_max_price_bdt))
         : Math.round(wMaxUsd * BDT_RATE);
 
+    const videosList = extractAllVideos(row);
+
     return {
       ...row,
+      video_url: videosList[0] || row.video_url || null,
+      videos_list: videosList,
       platform_commission_rate: platRate,
       affiliate_commission_rate: affRate,
       total_commission_rate: totalRate,
@@ -140,19 +170,37 @@ export async function onRequest(context) {
       if (mode && mode.toLowerCase() !== "all") {
         const cleanMode = mode.toLowerCase().trim();
         if (cleanMode === "wholesale" || cleanMode === "retail") {
-          conditions.push("(LOWER(upload_mode) = ? OR LOWER(upload_mode) = 'both' OR upload_mode IS NULL OR upload_mode = '')");
+          conditions.push("(LOWER(TRIM(upload_mode)) = ? OR LOWER(TRIM(upload_mode)) = 'both' OR upload_mode IS NULL OR TRIM(upload_mode) = '')");
           params.push(cleanMode);
         } else {
-          conditions.push("LOWER(upload_mode) = ?");
+          conditions.push("LOWER(TRIM(upload_mode)) = ?");
           params.push(cleanMode);
         }
       }
 
       if (conditions.length > 0) query += " WHERE " + conditions.join(" AND ");
-      query += " ORDER BY created_at DESC";
+      query += " ORDER BY id DESC, created_at DESC";
 
       const { results } = await db.prepare(query).bind(...params).all();
-      const data = (results || []).map(enrichProductData);
+      const data = [];
+      for (const row of results || []) {
+        const enriched = enrichProductData(row);
+        const vids = enriched.videos_list || [];
+        // Expand multiple uploaded videos into distinct playable entries if present
+        if (vids.length > 1 && !productCode && !sku) {
+          vids.forEach((vUrl, vIdx) => {
+            data.push({
+              ...enriched,
+              id: vIdx === 0 ? enriched.id : `${enriched.id}_v${vIdx + 1}`,
+              parent_product_id: enriched.id,
+              video_url: vUrl,
+            });
+          });
+        } else {
+          data.push(enriched);
+        }
+      }
+
       return json({
         success: true,
         data,
@@ -202,16 +250,25 @@ export async function onRequest(context) {
       const wMinBdt = body.wholesale_min_price_bdt != null ? parseFloat(body.wholesale_min_price_bdt) : Math.round(wMin * BDT_RATE);
       const wMaxBdt = body.wholesale_max_price_bdt != null ? parseFloat(body.wholesale_max_price_bdt) : Math.round(wMax * BDT_RATE);
 
+      const videosArr = Array.isArray(body.videos_json)
+        ? body.videos_json
+        : typeof body.videos_json === "string" && body.videos_json.trim()
+        ? JSON.parse(body.videos_json)
+        : body.video_url
+        ? [body.video_url]
+        : [];
+      const primaryVideo = body.video_url || videosArr[0] || null;
+
       const insertQuery = `
         INSERT INTO products (
-          seller_id, seller_email, product_code, sku, title, upload_mode, category,
+          seller_id, seller_email, brand_name, seller_logo, product_code, sku, title, upload_mode, category,
           retail_min_price, retail_max_price, retail_min_price_bdt, retail_max_price_bdt,
           wholesale_min_price, wholesale_max_price, wholesale_min_price_bdt, wholesale_max_price_bdt,
           platform_commission_rate, affiliate_commission_rate, total_commission_rate,
           stock, moq, wholesale_tier2_qty, discount_rate, image_url, images_json, variants_sku_json,
           video_url, videos_json, youtube_video, youtube_live, facebook_live,
-          target_country, allow_custom_note, chat_with_seller, description, like_count, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'))
+          target_country, allow_custom_note, chat_with_seller, description, like_count, view_count, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, datetime('now'))
       `;
 
       const result = await db
@@ -219,6 +276,8 @@ export async function onRequest(context) {
         .bind(
           body.seller_id || null,
           body.seller_email || null,
+          body.brand_name || null,
+          body.seller_logo || null,
           body.product_code || cleanSku,
           cleanSku,
           body.title.trim().slice(0, 250),
@@ -242,8 +301,8 @@ export async function onRequest(context) {
           body.image_url || null,
           body.images_json ? (typeof body.images_json === "string" ? body.images_json : JSON.stringify(body.images_json)) : null,
           body.variants_sku_json ? (typeof body.variants_sku_json === "string" ? body.variants_sku_json : JSON.stringify(body.variants_sku_json)) : null,
-          body.video_url || null,
-          body.videos_json ? (typeof body.videos_json === "string" ? body.videos_json : JSON.stringify(body.videos_json)) : null,
+          primaryVideo,
+          videosArr.length ? JSON.stringify(videosArr) : null,
           body.youtube_video || null,
           body.youtube_live || null,
           body.facebook_live || null,
@@ -268,14 +327,19 @@ export async function onRequest(context) {
 
     if (request.method === "PUT") {
       const body = await request.json();
-      const targetId = body.id || url.searchParams.get("id") || body.product_code || body.sku;
-      if (!targetId) return json({ success: false, error: "Product ID / SKU is required." }, 400);
+      const rawId = String(body.parent_product_id || body.id || url.searchParams.get("id") || body.product_code || body.sku || "").replace(/_v\d+$/, "");
+      if (!rawId) return json({ success: false, error: "Product ID / SKU is required." }, 400);
 
       const target = await db
         .prepare("SELECT id, sku FROM products WHERE id = ? OR product_code = ? OR UPPER(TRIM(sku)) = UPPER(TRIM(?)) LIMIT 1")
-        .bind(targetId, targetId, targetId)
+        .bind(rawId, rawId, rawId)
         .first();
       if (!target) return json({ success: false, error: "Product not found." }, 404);
+
+      if (body.increment_view) {
+        await db.prepare("UPDATE products SET view_count = COALESCE(view_count, 0) + 1 WHERE id = ?").bind(target.id).run();
+        return json({ success: true, message: "View counted." });
+      }
 
       if (body.sku) {
         const newSku = String(body.sku).trim().toUpperCase();
@@ -287,7 +351,7 @@ export async function onRequest(context) {
       }
 
       const allowedFields = [
-        "sku", "title", "upload_mode", "category", "seller_email",
+        "sku", "title", "upload_mode", "category", "seller_email", "brand_name", "seller_logo",
         "retail_min_price", "retail_max_price", "retail_min_price_bdt", "retail_max_price_bdt",
         "wholesale_min_price", "wholesale_max_price", "wholesale_min_price_bdt", "wholesale_max_price_bdt",
         "stock", "moq", "wholesale_tier2_qty", "discount_rate", "image_url", "images_json", "variants_sku_json",
@@ -327,7 +391,7 @@ export async function onRequest(context) {
     }
 
     if (request.method === "DELETE") {
-      const deleteId = url.searchParams.get("id") || url.searchParams.get("sku") || url.pathname.split("/").pop();
+      const deleteId = String(url.searchParams.get("id") || url.searchParams.get("sku") || url.pathname.split("/").pop() || "").replace(/_v\d+$/, "");
       if (!deleteId || deleteId === "products") {
         return json({ success: false, error: "Valid Product ID / SKU is required." }, 400);
       }
