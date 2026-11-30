@@ -1,4 +1,3 @@
-// Cloudflare Pages / Worker API for Sellers & Seller Subscriptions
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -81,7 +80,7 @@ export async function onRequest(context) {
       await db.prepare(sqlMagic).bind(uniqueSellerId, email, mobile_number, token, expiresAt, clientIp, ipCountry, userAgent).run();
 
       const magicLink = `https://${url.hostname}/api/seller/verify-magic?token=${token}`;
-      const isProfileComplete = existingSeller && existingSeller.brand_name && existingSeller.full_name ? true : false;
+      const isProfileComplete = Boolean(existingSeller && existingSeller.brand_name && existingSeller.full_name);
 
       return new Response(
         JSON.stringify({
@@ -100,11 +99,46 @@ export async function onRequest(context) {
 
     // 2. Verify Magic Token
     if (pathname.includes("/verify-magic")) {
-    // 3. Admin Approval Status Update (Supports both /api/seller/update-status & POST /api/seller with action)
+      const token = (url.searchParams.get("token") || "").trim();
+      if (!token) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Verification token missing" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const seller = await db
+        .prepare("SELECT * FROM sellers WHERE verification_token = ?")
+        .bind(token)
+        .first();
+      if (!seller) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Invalid or expired token" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (seller.token_expires_at && Number(seller.token_expires_at) < Date.now()) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Verification token expired" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      await db
+        .prepare("UPDATE sellers SET is_verified = 1, verified_at = datetime('now') WHERE id = ?")
+        .bind(seller.id)
+        .run();
+      return new Response(
+        JSON.stringify({ success: true, message: "Seller verified!", seller_id: seller.seller_id }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // 3. Admin Approval Status Update Helper
     const handleAdminStatusUpdate = async (bodyData) => {
       const email = (bodyData.email || "").toLowerCase().trim();
       const sellerId = (bodyData.seller_id || "").trim();
-      const newStatus = (bodyData.status || "pending").toLowerCase().trim();
+      const rawStatus = (bodyData.status || "pending").toLowerCase().trim();
+      const allowedStatuses = ["pending", "approved", "rejected"];
+      const newStatus = allowedStatuses.includes(rawStatus) ? rawStatus : "pending";
       const verifiedFlag = newStatus === "approved" ? 1 : 0;
 
       if (!email && !sellerId) {
@@ -114,24 +148,39 @@ export async function onRequest(context) {
         });
       }
 
+      let updateRes;
       if (email) {
-        await db
-          .prepare("UPDATE sellers SET admin_approval_status = ?, is_verified = ? WHERE LOWER(email) = ?")
+        updateRes = await db
+          .prepare("UPDATE sellers SET admin_approval_status = ?, is_verified = ? WHERE LOWER(TRIM(email)) = ?")
           .bind(newStatus, verifiedFlag, email)
           .run();
       } else {
-        await db
-          .prepare("UPDATE sellers SET admin_approval_status = ?, is_verified = ? WHERE seller_id = ?")
+        updateRes = await db
+          .prepare("UPDATE sellers SET admin_approval_status = ?, is_verified = ? WHERE TRIM(seller_id) = ?")
           .bind(newStatus, verifiedFlag, sellerId)
           .run();
+      }
+
+      const updatedRow = email
+        ? await db.prepare("SELECT seller_id, email, admin_approval_status, is_verified FROM sellers WHERE LOWER(TRIM(email)) = ?").bind(email).first()
+        : await db.prepare("SELECT seller_id, email, admin_approval_status, is_verified FROM sellers WHERE TRIM(seller_id) = ?").bind(sellerId).first();
+
+      if (!updatedRow) {
+        return new Response(JSON.stringify({ success: false, error: "Seller record not found" }), {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
       }
 
       return new Response(
         JSON.stringify({
           success: true,
           message: `Seller status updated to ${newStatus}`,
-          admin_approval_status: newStatus,
-          is_verified: verifiedFlag
+          seller_id: updatedRow.seller_id,
+          email: updatedRow.email,
+          admin_approval_status: updatedRow.admin_approval_status,
+          is_verified: updatedRow.is_verified,
+          changes: updateRes?.meta?.changes ?? 1
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -139,7 +188,10 @@ export async function onRequest(context) {
 
     if (pathname.includes("/update-status")) {
       if (request.method !== "POST") {
-        return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: corsHeaders });
+        return new Response(JSON.stringify({ error: "Method not allowed" }), {
+          status: 405,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
       }
       const bodyData = await request.json().catch(() => ({}));
       return handleAdminStatusUpdate(bodyData);
@@ -205,20 +257,21 @@ export async function onRequest(context) {
       );
     }
 
-    // 5. Save or Update Seller Profile
+    // 5. Save or Update Seller Profile (or handle action=update-status)
     if (request.method === "POST") {
       const data = await request.json().catch(() => ({}));
 
-      // Intercept Admin One-Click Status Update sent directly to /api/seller
       if (data.action === "update-status" || data.action === "approve" || data.action === "reject") {
+        const inferredStatus = data.action === "approve" ? "approved" : (data.action === "reject" ? "rejected" : data.status);
         return handleAdminStatusUpdate({
           email: data.email,
           seller_id: data.seller_id,
-          status: data.status || (data.action === "approve" ? "approved" : "rejected")
+          status: inferredStatus
         });
       }
 
-      const email = (data.email || data.seller_id || "").toLowerCase().trim();
+      const email = (data.email || "").toLowerCase().trim();
+      const sellerId = (data.seller_id || "").trim();
       const mobileNumber = data.mobile_number || data.phone || "";
       const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
       const country = request.headers.get("cf-ipcountry") || data.country || "Bangladesh";
@@ -235,10 +288,13 @@ export async function onRequest(context) {
         );
       }
 
-      const existing = await db.prepare("SELECT admin_approval_status, seller_id FROM sellers WHERE email = ?").bind(email).first();
-      const emailPrefix = email.split('@')[0].replace(/[^a-z0-9]/g, '').substring(0, 6);
+      const existing = await db
+        .prepare("SELECT admin_approval_status, seller_id FROM sellers WHERE LOWER(TRIM(email)) = ?")
+        .bind(email)
+        .first();
+      const emailPrefix = email.split('@')[0].replace(/[^a-z0-9]/g, '').substring(0, 6) || 'seller';
       const fallbackSellerId = `rorraxy-${emailPrefix}-${Math.random().toString(36).substring(2, 8)}`;
-      const finalSellerId = existing?.seller_id || (data.seller_id && data.seller_id.startsWith('rorraxy-') ? data.seller_id : fallbackSellerId);
+      const finalSellerId = existing?.seller_id || (sellerId && sellerId.startsWith('rorraxy-') ? sellerId : fallbackSellerId);
       const preservedStatus = existing?.admin_approval_status === 'approved' ? 'approved' : 'pending';
 
       const sqlUpsert = `
@@ -308,19 +364,19 @@ export async function onRequest(context) {
 
     // 6. Fetch Seller Profile & Subscriber Count
     if (request.method === "GET") {
-      const email = url.searchParams.get("email");
-      const sellerId = url.searchParams.get("seller_id");
-      const phone = url.searchParams.get("phone");
+      const email = (url.searchParams.get("email") || "").trim().toLowerCase();
+      const sellerId = (url.searchParams.get("seller_id") || "").trim();
+      const phone = (url.searchParams.get("phone") || "").trim();
 
       if (email && phone) {
         const cleanPhone = phone.replace(/[^0-9]/g, "");
         const seller = await db
-          .prepare("SELECT * FROM sellers WHERE LOWER(email) = ? OR REPLACE(REPLACE(mobile_number, '+', ''), ' ', '') = ?")
-          .bind(email.toLowerCase(), cleanPhone)
+          .prepare("SELECT * FROM sellers WHERE LOWER(TRIM(email)) = ? OR (? != '' AND (REPLACE(REPLACE(COALESCE(mobile_number, ''), '+', ''), ' ', '') = ? OR REPLACE(REPLACE(COALESCE(whatsapp, ''), '+', ''), ' ', '') = ?))")
+          .bind(email, cleanPhone, cleanPhone, cleanPhone)
           .all();
 
         return new Response(
-          JSON.stringify({ success: true, data: seller.results }),
+          JSON.stringify({ success: true, data: seller.results || [] }),
           {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -329,10 +385,10 @@ export async function onRequest(context) {
       }
 
       if (email) {
-        const seller = await db.prepare("SELECT * FROM sellers WHERE LOWER(email) = ?").bind(email.toLowerCase()).all();
+        const seller = await db.prepare("SELECT * FROM sellers WHERE LOWER(TRIM(email)) = ?").bind(email).all();
 
         return new Response(
-          JSON.stringify({ success: true, data: seller.results }),
+          JSON.stringify({ success: true, data: seller.results || [] }),
           {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -341,7 +397,7 @@ export async function onRequest(context) {
       }
 
       if (sellerId) {
-        const sellerById = await db.prepare("SELECT * FROM sellers WHERE seller_id = ?").bind(sellerId).all();
+        const sellerById = await db.prepare("SELECT * FROM sellers WHERE TRIM(seller_id) = ?").bind(sellerId).all();
         const subCountRow = await db
           .prepare("SELECT COUNT(*) as total FROM seller_subscriptions WHERE seller_id = ?")
           .bind(sellerId)
@@ -350,7 +406,7 @@ export async function onRequest(context) {
         return new Response(
           JSON.stringify({
             success: true,
-            data: sellerById.results,
+            data: sellerById.results || [],
             subscribers_count: subCountRow?.total || 0
           }),
           {
@@ -362,7 +418,7 @@ export async function onRequest(context) {
 
       const allSellers = await db.prepare("SELECT * FROM sellers ORDER BY created_at DESC").all();
       return new Response(
-        JSON.stringify({ success: true, data: allSellers.results }),
+        JSON.stringify({ success: true, data: allSellers.results || [] }),
         {
           status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
