@@ -26,7 +26,6 @@ export async function onRequest(context) {
   try {
     const pathname = url.pathname;
 
-    // 1. Send Magic Link & Check Existing Profile Status
     if (pathname.includes("/send-magic-link")) {
       if (request.method !== "POST") {
         return new Response(
@@ -59,7 +58,7 @@ export async function onRequest(context) {
       const uniqueSellerId = existingSeller?.seller_id || `rorraxy-${emailPrefix}-${randomSuffix}`;
 
       const token = crypto.randomUUID();
-      const expiresAt = Date.now() + 300 * 1000; // 5 minutes expiration
+      const expiresAt = Date.now() + 300 * 1000;
       const clientIp = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "Unknown";
       const ipCountry = request.headers.get("cf-ipcountry") || "BD";
       const userAgent = request.headers.get("user-agent") || "Unknown";
@@ -68,9 +67,9 @@ export async function onRequest(context) {
         INSERT INTO sellers (
           seller_id, email, mobile_number, verification_token, token_expires_at, last_ip, ip_country, user_agent, is_verified, admin_approval_status
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')
-        ON CONFLICT(email) DO UPDATE SET 
-          verification_token = excluded.verification_token, 
-          token_expires_at = excluded.token_expires_at, 
+        ON CONFLICT(email) DO UPDATE SET
+          verification_token = excluded.verification_token,
+          token_expires_at = excluded.token_expires_at,
           mobile_number = COALESCE(NULLIF(excluded.mobile_number, ''), sellers.mobile_number),
           last_ip = excluded.last_ip,
           ip_country = excluded.ip_country,
@@ -97,7 +96,6 @@ export async function onRequest(context) {
       );
     }
 
-    // 2. Verify Magic Link Token Endpoint & Smart Redirect
     if (pathname.includes("/verify-magic")) {
       const token = url.searchParams.get("token");
       if (!token) {
@@ -122,61 +120,29 @@ export async function onRequest(context) {
       return Response.redirect(redirectUrl, 302);
     }
 
-    // 3. All POST Requests: Direct Status Update OR Seller Profile Upsert
-    if (request.method === "POST") {
-      const data = await request.json().catch(() => ({}));
-
-      // 3A. Direct Admin Approve / Reject (works on both /api/seller and /api/seller/update-status)
-      if (pathname.includes("/update-status") || data.action === "update-status") {
-        const email = (data.email || "").toLowerCase().trim();
-        const newStatus = (data.status || "").toLowerCase().trim();
-        const allowedStatuses = ["approved", "rejected", "pending"];
-
-        if (!email) {
-          return new Response(
-            JSON.stringify({ success: false, error: "Email required" }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
-        }
-
-        if (!allowedStatuses.includes(newStatus)) {
-          return new Response(
-            JSON.stringify({ success: false, error: "Invalid status value" }),
-            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
-        }
-
-        const result = await db
-          .prepare("UPDATE sellers SET admin_approval_status = ? WHERE LOWER(email) = ?")
-          .bind(newStatus, email)
-          .run();
-
-        const updatedSeller = await db
-          .prepare("SELECT email, seller_id, admin_approval_status FROM sellers WHERE LOWER(email) = ?")
-          .bind(email)
-          .first();
-
-        if (!updatedSeller) {
-          return new Response(
-            JSON.stringify({ success: false, error: "Seller not found in database" }),
-            { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-          );
-        }
-
-        return new Response(
-          JSON.stringify({
-            success: true,
-            message: `Seller status updated to ${newStatus}`,
-            email: updatedSeller.email,
-            seller_id: updatedSeller.seller_id,
-            admin_approval_status: updatedSeller.admin_approval_status,
-            changes: result?.meta?.changes ?? 1
-          }),
-          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+    if (pathname.includes("/update-status")) {
+      if (request.method !== "POST") {
+        return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: corsHeaders });
       }
 
-      // 3B. Upsert / Save Seller Profile Information
+      const bodyData = await request.json().catch(() => ({}));
+      const email = (bodyData.email || "").toLowerCase().trim();
+      const newStatus = bodyData.status || "pending";
+
+      if (!email) {
+        return new Response(JSON.stringify({ success: false, error: "Email required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
+      await db.prepare("UPDATE sellers SET admin_approval_status = ? WHERE email = ?").bind(newStatus, email).run();
+
+      return new Response(
+        JSON.stringify({ success: true, message: `Seller status updated to ${newStatus}` }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (request.method === "POST") {
+      const data = await request.json().catch(() => ({}));
       const email = (data.email || data.seller_id || "").toLowerCase().trim();
       const mobileNumber = data.mobile_number || data.phone || "";
       const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
@@ -194,17 +160,19 @@ export async function onRequest(context) {
         );
       }
 
+      const existing = await db.prepare("SELECT admin_approval_status, seller_id FROM sellers WHERE email = ?").bind(email).first();
       const emailPrefix = email.split('@')[0].replace(/[^a-z0-9]/g, '').substring(0, 6);
       const fallbackSellerId = `rorraxy-${emailPrefix}-${Math.random().toString(36).substring(2, 8)}`;
-      const finalSellerId = data.seller_id && data.seller_id.startsWith('rorraxy-') ? data.seller_id : fallbackSellerId;
+      const finalSellerId = existing?.seller_id || (data.seller_id && data.seller_id.startsWith('rorraxy-') ? data.seller_id : fallbackSellerId);
+      const preservedStatus = existing?.admin_approval_status === 'approved' ? 'approved' : 'pending';
 
       const sqlUpsert = `
         INSERT INTO sellers (
-          seller_id, email, mobile_number, brand_name, full_name, business_desc, 
-          whatsapp, emergency_phone, country, full_address, doc_type, doc_number, 
+          seller_id, email, mobile_number, brand_name, full_name, business_desc,
+          whatsapp, emergency_phone, country, full_address, doc_type, doc_number,
           trade_license, logo_url, is_verified, admin_approval_status, last_ip, ip_country, user_agent, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending', ?, ?, ?, COALESCE((SELECT created_at FROM sellers WHERE email = ?), ?)) 
-        ON CONFLICT(email) DO UPDATE SET 
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, COALESCE((SELECT created_at FROM sellers WHERE email = ?), ?))
+        ON CONFLICT(email) DO UPDATE SET
           seller_id = COALESCE(NULLIF(sellers.seller_id, ''), excluded.seller_id),
           mobile_number = COALESCE(NULLIF(excluded.mobile_number, ''), sellers.mobile_number),
           brand_name = excluded.brand_name,
@@ -217,8 +185,7 @@ export async function onRequest(context) {
           doc_type = excluded.doc_type,
           doc_number = excluded.doc_number,
           trade_license = excluded.trade_license,
-          logo_url = excluded.logo_url,
-          admin_approval_status = COALESCE(NULLIF(sellers.admin_approval_status, ''), 'pending'),
+          logo_url = COALESCE(NULLIF(excluded.logo_url, ''), sellers.logo_url),
           last_ip = excluded.last_ip,
           ip_country = excluded.ip_country,
           user_agent = excluded.user_agent
@@ -239,6 +206,7 @@ export async function onRequest(context) {
         data.doc_number || "",
         data.trade_license || "N/A",
         data.logo_url || "",
+        preservedStatus,
         clientIp,
         country,
         userAgent,
@@ -254,7 +222,7 @@ export async function onRequest(context) {
           message: "Seller data saved successfully",
           seller_id: sellerRecord ? sellerRecord.seller_id : finalSellerId,
           email: email,
-          admin_approval_status: sellerRecord ? sellerRecord.admin_approval_status : "pending"
+          admin_approval_status: sellerRecord ? sellerRecord.admin_approval_status : preservedStatus
         }),
         {
           status: 200,
@@ -263,15 +231,28 @@ export async function onRequest(context) {
       );
     }
 
-    // 4. GET Seller Profile or All Sellers List for Admin
     if (request.method === "GET") {
       const email = url.searchParams.get("email");
+      const sellerId = url.searchParams.get("seller_id");
       if (email) {
-        const sqlFetch = "SELECT * FROM sellers WHERE LOWER(email) = ?";
-        const seller = await db.prepare(sqlFetch).bind(email.toLowerCase().trim()).all();
+        const sqlFetch = "SELECT * FROM sellers WHERE email = ?";
+        const seller = await db.prepare(sqlFetch).bind(email.toLowerCase()).all();
 
         return new Response(
           JSON.stringify({ success: true, data: seller.results }),
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      if (sellerId) {
+        const sqlFetchId = "SELECT * FROM sellers WHERE seller_id = ?";
+        const sellerById = await db.prepare(sqlFetchId).bind(sellerId).all();
+
+        return new Response(
+          JSON.stringify({ success: true, data: sellerById.results }),
           {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
