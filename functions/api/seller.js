@@ -100,49 +100,49 @@ export async function onRequest(context) {
 
     // 2. Verify Magic Token
     if (pathname.includes("/verify-magic")) {
-      const token = url.searchParams.get("token");
-      if (!token) {
-        return new Response("Invalid Verification Token", { status: 400 });
+    // 3. Admin Approval Status Update (Supports both /api/seller/update-status & POST /api/seller with action)
+    const handleAdminStatusUpdate = async (bodyData) => {
+      const email = (bodyData.email || "").toLowerCase().trim();
+      const sellerId = (bodyData.seller_id || "").trim();
+      const newStatus = (bodyData.status || "pending").toLowerCase().trim();
+      const verifiedFlag = newStatus === "approved" ? 1 : 0;
+
+      if (!email && !sellerId) {
+        return new Response(JSON.stringify({ success: false, error: "Email or Seller ID required" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
       }
 
-      const sqlCheck = "SELECT * FROM sellers WHERE verification_token = ?";
-      const record = await db.prepare(sqlCheck).bind(token).first();
-
-      if (!record || Date.now() > record.token_expires_at) {
-        return new Response("Verification link has expired or is invalid!", { status: 410 });
+      if (email) {
+        await db
+          .prepare("UPDATE sellers SET admin_approval_status = ?, is_verified = ? WHERE LOWER(email) = ?")
+          .bind(newStatus, verifiedFlag, email)
+          .run();
+      } else {
+        await db
+          .prepare("UPDATE sellers SET admin_approval_status = ?, is_verified = ? WHERE seller_id = ?")
+          .bind(newStatus, verifiedFlag, sellerId)
+          .run();
       }
 
-      const now = new Date().toISOString();
-      const sqlVerify = "UPDATE sellers SET is_verified = 1, verified_at = ?, verification_token = NULL, token_expires_at = NULL WHERE verification_token = ?";
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: `Seller status updated to ${newStatus}`,
+          admin_approval_status: newStatus,
+          is_verified: verifiedFlag
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    };
 
-      await db.prepare(sqlVerify).bind(now, token).run();
-
-      const isComplete = record.brand_name && record.full_name ? "true" : "false";
-      const redirectUrl = `https://${url.hostname}/seller/index.html?verified=true&email=${encodeURIComponent(record.email)}&complete=${isComplete}`;
-
-      return Response.redirect(redirectUrl, 302);
-    }
-
-    // 3. Admin Approval Status Update
     if (pathname.includes("/update-status")) {
       if (request.method !== "POST") {
         return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: corsHeaders });
       }
-
       const bodyData = await request.json().catch(() => ({}));
-      const email = (bodyData.email || "").toLowerCase().trim();
-      const newStatus = bodyData.status || "pending";
-
-      if (!email) {
-        return new Response(JSON.stringify({ success: false, error: "Email required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
-      await db.prepare("UPDATE sellers SET admin_approval_status = ? WHERE email = ?").bind(newStatus, email).run();
-
-      return new Response(
-        JSON.stringify({ success: true, message: `Seller status updated to ${newStatus}` }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return handleAdminStatusUpdate(bodyData);
     }
 
     // 4. Seller Subscriptions (Subscribe / Unsubscribe)
@@ -208,6 +208,16 @@ export async function onRequest(context) {
     // 5. Save or Update Seller Profile
     if (request.method === "POST") {
       const data = await request.json().catch(() => ({}));
+
+      // Intercept Admin One-Click Status Update sent directly to /api/seller
+      if (data.action === "update-status" || data.action === "approve" || data.action === "reject") {
+        return handleAdminStatusUpdate({
+          email: data.email,
+          seller_id: data.seller_id,
+          status: data.status || (data.action === "approve" ? "approved" : "rejected")
+        });
+      }
+
       const email = (data.email || data.seller_id || "").toLowerCase().trim();
       const mobileNumber = data.mobile_number || data.phone || "";
       const clientIp = request.headers.get("cf-connecting-ip") || "Unknown";
