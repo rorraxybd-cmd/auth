@@ -1,3 +1,4 @@
+// Cloudflare Pages / Worker API for Sellers & Seller Subscriptions
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -26,6 +27,7 @@ export async function onRequest(context) {
   try {
     const pathname = url.pathname;
 
+    // 1. Send Magic Link / Verification Token
     if (pathname.includes("/send-magic-link")) {
       if (request.method !== "POST") {
         return new Response(
@@ -96,6 +98,7 @@ export async function onRequest(context) {
       );
     }
 
+    // 2. Verify Magic Token
     if (pathname.includes("/verify-magic")) {
       const token = url.searchParams.get("token");
       if (!token) {
@@ -120,6 +123,7 @@ export async function onRequest(context) {
       return Response.redirect(redirectUrl, 302);
     }
 
+    // 3. Admin Approval Status Update
     if (pathname.includes("/update-status")) {
       if (request.method !== "POST") {
         return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: corsHeaders });
@@ -141,6 +145,67 @@ export async function onRequest(context) {
       );
     }
 
+    // 4. Seller Subscriptions (Subscribe / Unsubscribe)
+    if (pathname.includes("/subscribe")) {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({ success: false, error: "Method not allowed" }),
+          { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const bodyData = await request.json().catch(() => ({}));
+      const sellerId = (bodyData.seller_id || "").trim();
+      const subscriberKey = (bodyData.subscriber_key || bodyData.buyer_email || bodyData.buyer_phone || "guest_user").toString().trim();
+      const action = (bodyData.action || "toggle").toString().toLowerCase().trim();
+
+      if (!sellerId) {
+        return new Response(
+          JSON.stringify({ success: false, error: "seller_id required" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const existingSub = await db
+        .prepare("SELECT id FROM seller_subscriptions WHERE seller_id = ? AND subscriber_key = ?")
+        .bind(sellerId, subscriberKey)
+        .first();
+
+      let subscribed = false;
+
+      if (action === "subscribe" || (action === "toggle" && !existingSub)) {
+        if (!existingSub) {
+          await db
+            .prepare("INSERT INTO seller_subscriptions (seller_id, subscriber_key, created_at) VALUES (?, ?, datetime('now'))")
+            .bind(sellerId, subscriberKey)
+            .run();
+        }
+        subscribed = true;
+      } else if (action === "unsubscribe" || (action === "toggle" && existingSub)) {
+        await db
+          .prepare("DELETE FROM seller_subscriptions WHERE seller_id = ? AND subscriber_key = ?")
+          .bind(sellerId, subscriberKey)
+          .run();
+        subscribed = false;
+      }
+
+      const countRow = await db
+        .prepare("SELECT COUNT(*) as total FROM seller_subscriptions WHERE seller_id = ?")
+        .bind(sellerId)
+        .first();
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          seller_id: sellerId,
+          subscribed,
+          subscribers_count: countRow?.total || 0
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // 5. Save or Update Seller Profile
     if (request.method === "POST") {
       const data = await request.json().catch(() => ({}));
       const email = (data.email || data.seller_id || "").toLowerCase().trim();
@@ -231,12 +296,30 @@ export async function onRequest(context) {
       );
     }
 
+    // 6. Fetch Seller Profile & Subscriber Count
     if (request.method === "GET") {
       const email = url.searchParams.get("email");
       const sellerId = url.searchParams.get("seller_id");
+      const phone = url.searchParams.get("phone");
+
+      if (email && phone) {
+        const cleanPhone = phone.replace(/[^0-9]/g, "");
+        const seller = await db
+          .prepare("SELECT * FROM sellers WHERE LOWER(email) = ? OR REPLACE(REPLACE(mobile_number, '+', ''), ' ', '') = ?")
+          .bind(email.toLowerCase(), cleanPhone)
+          .all();
+
+        return new Response(
+          JSON.stringify({ success: true, data: seller.results }),
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
       if (email) {
-        const sqlFetch = "SELECT * FROM sellers WHERE email = ?";
-        const seller = await db.prepare(sqlFetch).bind(email.toLowerCase()).all();
+        const seller = await db.prepare("SELECT * FROM sellers WHERE LOWER(email) = ?").bind(email.toLowerCase()).all();
 
         return new Response(
           JSON.stringify({ success: true, data: seller.results }),
@@ -248,11 +331,18 @@ export async function onRequest(context) {
       }
 
       if (sellerId) {
-        const sqlFetchId = "SELECT * FROM sellers WHERE seller_id = ?";
-        const sellerById = await db.prepare(sqlFetchId).bind(sellerId).all();
+        const sellerById = await db.prepare("SELECT * FROM sellers WHERE seller_id = ?").bind(sellerId).all();
+        const subCountRow = await db
+          .prepare("SELECT COUNT(*) as total FROM seller_subscriptions WHERE seller_id = ?")
+          .bind(sellerId)
+          .first();
 
         return new Response(
-          JSON.stringify({ success: true, data: sellerById.results }),
+          JSON.stringify({
+            success: true,
+            data: sellerById.results,
+            subscribers_count: subCountRow?.total || 0
+          }),
           {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
