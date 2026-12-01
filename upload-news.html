@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>Upload News - rorraxy</title>
+<link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/mr%20masudar%20logo%20(3).png">
+<script>
+  (function () {
+    const isPreview = ['blob:', 'about:'].includes(window.location.protocol) || !window.location.hostname;
+    if (isPreview) return;
+    const s = document.createElement('script');
+    s.src = '/ecosystem-core.js';
+    s.onerror = () => {};
+    document.head.appendChild(s);
+    if (localStorage.getItem('rorraxy_admin_verified') !== 'true' || localStorage.getItem('rorraxy_admin_authenticated_session') !== 'active' || localStorage.getItem('rorraxy_master_key_passed') !== 'true') {
+      window.location.replace('/index.html');
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg-base: #040407; --surface-elevated: #131320; --surface-input: #07070c;
+  --gold-gradient: linear-gradient(135deg, #c99e3e 0%, #fff4b8 32%, #d4af37 58%, #fff6c2 82%, #b88625 100%);
+  --gold-solid: #dfc05d; --gold-light: #fff6c2; --text-primary: #f6f6fa; --text-secondary: #a4a4bc; --text-muted: #76768e;
+  --font-display: 'Poppins', sans-serif; --font-body: 'Inter', 'Poppins', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: none !important; outline: none !important; -webkit-tap-highlight-color: transparent; }
+body {
+  background: radial-gradient(ellipse 85% 45% at 50% -5%, rgba(212, 175, 55, 0.12), transparent 70%), var(--bg-base);
+  color: var(--text-primary); font-family: var(--font-body); min-height: 100vh; padding: 24px 14px 64px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-font-smoothing: antialiased;
+}
+.upload-card {
+  width: 100%; max-width: 720px; background: linear-gradient(155deg, rgba(16, 16, 26, 0.96), rgba(9, 9, 15, 0.98));
+  border-radius: 24px; padding: 28px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 246, 194, 0.1);
+}
+@media (max-width: 520px) { .upload-card { padding: 20px 16px; border-radius: 20px; } }
+.upload-header { text-align: center; margin-bottom: 22px; }
+.upload-header h2 {
+  font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 1.55rem); font-weight: 800;
+  background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.form-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; gap: 14px; } }
+.form-group { display: flex; flex-direction: column; gap: 7px; }
+.form-group.full-row { grid-column: 1 / -1; }
+.field-label { display: flex; align-items: center; gap: 4px; font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; color: var(--gold-light); }
+.req-star { color: var(--gold-solid); }
+.soft-input, .soft-select, .soft-textarea {
+  width: 100%; background: var(--surface-input); border-radius: 14px; padding: 13px 15px; color: var(--text-primary);
+  font-size: 0.92rem; font-family: var(--font-body); box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.04); transition: 0.2s ease;
+}
+.soft-select {
+  cursor: pointer; appearance: none; padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold-solid) 50%), linear-gradient(135deg, var(--gold-solid) 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 13px) calc(50% - 2px); background-size: 5px 5px; background-repeat: no-repeat;
+}
+.soft-select option { background: #0d0d16; color: #fff; }
+.soft-textarea { min-height: 140px; resize: vertical; line-height: 1.68; }
+.soft-input:focus, .soft-select:focus, .soft-textarea:focus { background: #0a0a12; box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(212, 175, 55, 0.3); }
+.media-picker-card {
+  position: relative; background: var(--surface-elevated); border-radius: 18px; padding: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 185px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 26px rgba(0, 0, 0, 0.45); overflow: hidden;
+}
+.drop-trigger-zone {
+  position: relative; width: 100%; min-height: 150px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; cursor: pointer; gap: 9px;
+}
+.drop-icon-circle { width: 48px; height: 48px; border-radius: 50%; background: rgba(212, 175, 55, 0.14); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+.drop-icon-circle i { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.drop-title { font-family: var(--font-display); font-size: 0.86rem; font-weight: 700; color: var(--text-primary); }
+.hidden-file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
+.preview-wrapper { display: none; width: 100%; flex-direction: column; gap: 10px; position: relative; z-index: 3; }
+.preview-media-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #040407; }
+.preview-media-frame img, .preview-media-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.preview-actions-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.file-name-label { font-size: 0.74rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
+.change-media-btn { padding: 6px 14px; border-radius: 999px; background: rgba(212, 175, 55, 0.16); color: var(--gold-light); font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+.submit-btn {
+  width: 100%; background: var(--gold-gradient); color: #040407; border-radius: 999px; padding: 14px 20px;
+  font-family: var(--font-display); font-weight: 800; font-size: 0.94rem; cursor: pointer; margin-top: 20px;
+  box-shadow: 0 10px 28px rgba(212, 175, 55, 0.28); display: flex; align-items: center; justify-content: center; gap: 9px;
+}
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.progress-container { width: 100%; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; margin-top: 14px; display: none; }
+.progress-bar { width: 0%; height: 7px; background: var(--gold-gradient); transition: width 0.3s ease; }
+.status-msg { font-size: 0.82rem; margin-top: 10px; font-weight: 600; min-height: 20px; text-align: center; color: var(--text-secondary); }
+.status-msg.success { color: #4ade80; }
+.status-msg.error { color: #f87171; }
+.footer-links { margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.nav-pill-link { padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--gold-light); text-decoration: none; font-size: 0.76rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.cancel-edit-btn { width: 100%; background: rgba(255, 255, 255, 0.07); color: #ffffff; border-radius: 999px; padding: 11px 18px; font-family: var(--font-display); font-weight: 700; font-size: 0.84rem; cursor: pointer; margin-top: 10px; display: none; align-items: center; justify-content: center; gap: 7px; }
+.manage-card {
+  width: 100%; max-width: 720px; margin-top: 22px; background: linear-gradient(155deg, rgba(16, 16, 26, 0.96), rgba(9, 9, 15, 0.98));
+  border-radius: 24px; padding: 24px 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 246, 194, 0.08);
+}
+@media (max-width: 520px) { .manage-card { padding: 18px 14px; border-radius: 20px; } }
+.manage-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.manage-header h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.manage-search { background: var(--surface-input); border-radius: 999px; padding: 8px 14px; color: #fff; font-size: 0.82rem; width: 220px; max-width: 100%; box-shadow: inset 0 2px 8px rgba(0,0,0,0.65); }
+.news-list-stack { display: flex; flex-direction: column; gap: 12px; }
+.news-list-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px;
+  background: rgba(255, 255, 255, 0.035); border-radius: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.list-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.list-item-thumb { width: 68px; height: 52px; border-radius: 10px; object-fit: cover; background: #050509; flex-shrink: 0; }
+.list-item-info { min-width: 0; flex: 1; }
+.list-item-cat { font-size: 0.68rem; font-weight: 800; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.list-item-title { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 2px 0; }
+.list-item-desc { font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-item-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.act-btn { padding: 8px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.act-edit { background: rgba(212, 175, 55, 0.16); color: var(--gold-light); }
+.act-del { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+.act-del-confirm { background: #ef4444; color: #ffffff; }
+.empty-list-msg { text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 0.82rem; }
+</style>
+</head>
+<body>
+<div class="upload-card" id="editorCard">
+  <div class="upload-header"><h2 id="formHeading">Publish News</h2></div>
+  <form id="newsUploadForm">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="field-label" for="newsTitle"><span>Title</span><span class="req-star">*</span></label>
+        <input type="text" id="newsTitle" class="soft-input" placeholder="Enter headline..." required>
+      </div>
+      <div class="form-group">
+        <label class="field-label" for="newsCategory"><span>Category</span></label>
+        <select id="newsCategory" class="soft-select">
+          <option value="General News">General News</option>
+          <option value="Business">Business</option>
+        </select>
+      </div>
+      <div class="form-group full-row">
+        <label class="field-label"><span>Image / Video</span><span class="req-star" id="mediaReqStar">*</span></label>
+        <div class="media-picker-card">
+          <div class="drop-trigger-zone" id="mediaDropZone">
+            <div class="drop-icon-circle"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <span class="drop-title">Select Image or Video</span>
+            <input type="file" id="mediaFile" class="hidden-file-input" accept="image/*,video/*">
+          </div>
+          <div class="preview-wrapper" id="mediaPreviewWrap">
+            <div class="preview-media-frame" id="previewFrame"></div>
+            <div class="preview-actions-bar">
+              <span class="file-name-label" id="mediaFileName">media.webp</span>
+              <button type="button" class="change-media-btn" onclick="document.getElementById('mediaFile').click()">Change</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group full-row">
+        <label class="field-label" for="newsDescription"><span>Description</span><span class="req-star">*</span></label>
+        <textarea id="newsDescription" class="soft-textarea" placeholder="Write full news details..." required></textarea>
+      </div>
+    </div>
+    <div class="progress-container" id="progressContainer"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="status-msg" id="statusMsg"></div>
+    <button type="submit" class="submit-btn" id="uploadBtn"><i class="fa-solid fa-paper-plane"></i> Publish Now</button>
+    <button type="button" class="cancel-edit-btn" id="cancelEditBtn" onclick="resetFormState()"><i class="fa-solid fa-xmark"></i> Cancel Edit</button>
+  </form>
+  <div class="footer-links">
+    <a href="/dashboard.html" class="nav-pill-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+    <a href="/news.html" target="_blank" class="nav-pill-link"><i class="fa-solid fa-newspaper"></i> Live News</a>
+  </div>
+</div>
+
+<div class="manage-card">
+  <div class="manage-header">
+    <h3>Published News List (<span id="newsCount">0</span>)</h3>
+    <input type="search" id="manageSearch" class="manage-search" placeholder="Filter list..." oninput="renderPublishedList()">
+  </div>
+  <div class="news-list-stack" id="publishedListContainer">
+    <div class="empty-list-msg">Loading news...</div>
+  </div>
+</div>
+
+<script>
+const mediaInput = document.getElementById('mediaFile');
+const dropZone = document.getElementById('mediaDropZone');
+const previewWrap = document.getElementById('mediaPreviewWrap');
+const previewFrame = document.getElementById('previewFrame');
+const fileNameEl = document.getElementById('mediaFileName');
+const form = document.getElementById('newsUploadForm');
+const uploadBtn = document.getElementById('uploadBtn');
+const progressContainer = document.getElementById('progressContainer');
+const progressBar = document.getElementById('progressBar');
+const statusMsg = document.getElementById('statusMsg');
+const formHeading = document.getElementById('formHeading');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const listContainer = document.getElementById('publishedListContainer');
+const newsCountEl = document.getElementById('newsCount');
+
+let readyBlob = null;
+let readyName = '';
+let mediaType = 'image';
+let editingId = null;
+let existingImageUrl = '';
+let existingVideoUrl = '';
+let publishedItems = [];
+let pendingDeleteId = null;
+
+async function toOptimizedWebP(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height, max = 1280;
+      if (w > max || h > max) {
+        const r = Math.min(max / w, max / h);
+        w = Math.round(w * r); h = Math.round(h * r);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+      const encode = (q) => canvas.toBlob((blob) => {
+        if (!blob) return reject(new Error('Image conversion failed'));
+        if (blob.size > 95 * 1024 && q > 0.45) encode(q - 0.12);
+        else resolve(blob);
+      }, 'image/webp', q);
+      encode(0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Invalid image file')); };
+    img.src = url;
+  });
+}
+
+async function toOptimizedWebM(file) {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    video.src = url;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+
+    video.onloadedmetadata = async () => {
+      const duration = video.duration;
+      if (!isFinite(duration) || duration <= 0) {
+        URL.revokeObjectURL(url);
+        return reject(new Error('Invalid video duration.'));
+      }
+      if (duration > 45.5) {
+        URL.revokeObjectURL(url);
+        return reject(new Error(`Video is ${Math.round(duration)}s. Maximum 45 seconds allowed.`));
+      }
+
+      if (file.type === 'video/webm' && file.size <= 14 * 1024 * 1024) {
+        URL.revokeObjectURL(url);
+        return resolve(file);
+      }
+
+      const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+      if (!mime || typeof video.captureStream !== 'function') {
+        URL.revokeObjectURL(url);
+        return resolve(file);
+      }
+
+      try {
+        const scale = Math.min(1, 720 / Math.max(video.videoWidth || 720, video.videoHeight || 720));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round((video.videoWidth || 720) * scale);
+        canvas.height = Math.round((video.videoHeight || 1280) * scale);
+        const ctx = canvas.getContext('2d');
+
+        const stream = canvas.captureStream(30);
+        const audioTracks = video.captureStream().getAudioTracks();
+        if (audioTracks.length) stream.addTrack(audioTracks[0]);
+
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1400000 });
+        const chunks = [];
+        recorder.ondataavailable = (ev) => { if (ev.data?.size) chunks.push(ev.data); };
+        recorder.onstop = () => {
+          URL.revokeObjectURL(url);
+          resolve(new Blob(chunks, { type: 'video/webm' }));
+        };
+
+        video.muted = false;
+        video.volume = 0.01;
+        recorder.start(250);
+        await video.play();
+
+        const draw = () => {
+          if (video.paused || video.ended) {
+            if (recorder.state !== 'inactive') recorder.stop();
+            return;
+          }
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          requestAnimationFrame(draw);
+        };
+        draw();
+      } catch {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      }
+    };
+
+    video.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Unsupported video file.')); };
+  });
+}
+
+mediaInput.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    setStatus('Optimizing media...', '');
+    const base = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'news';
+    if (file.type.startsWith('video/')) {
+      mediaType = 'video';
+      readyBlob = await toOptimizedWebM(file);
+      readyName = `${base}.webm`;
+      previewFrame.innerHTML = `<video src="${URL.createObjectURL(readyBlob)}" controls muted playsinline></video>`;
+    } else {
+      mediaType = 'image';
+      readyBlob = await toOptimizedWebP(file);
+      readyName = `${base}.webp`;
+      previewFrame.innerHTML = `<img src="${URL.createObjectURL(readyBlob)}" alt="Preview">`;
+    }
+    const sizeKb = Math.max(1, Math.round(readyBlob.size / 1024));
+    fileNameEl.textContent = `${readyName} (${sizeKb} KB)`;
+    dropZone.style.display = 'none';
+    previewWrap.style.display = 'flex';
+    setStatus('', '');
+  } catch (err) {
+    mediaInput.value = '';
+    readyBlob = null;
+    setStatus(err.message, 'error');
+  }
+});
+
+async function parseJson(res) {
+  const txt = await res.text();
+  try { return JSON.parse(txt); } catch { throw new Error(`Server error (${res.status})`); }
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = document.getElementById('newsTitle').value.trim();
+  const category = document.getElementById('newsCategory').value;
+  const description = document.getElementById('newsDescription').value.trim();
+
+  if (!title || !description || (!readyBlob && !editingId)) {
+    return setStatus('Please complete Title, Media and Description.', 'error');
+  }
+
+  uploadBtn.disabled = true;
+  uploadBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${editingId ? 'Updating...' : 'Publishing...'}`;
+  progressContainer.style.display = 'block';
+  progressBar.style.width = '35%';
+  setStatus('', '');
+
+  try {
+    let finalImageUrl = existingImageUrl;
+    let finalVideoUrl = existingVideoUrl;
+
+    if (readyBlob) {
+      const buffer = await readyBlob.arrayBuffer();
+      const upRes = await fetch(`/api/upload?type=${mediaType}&folder=news`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': mediaType === 'video' ? 'video/webm' : 'image/webp',
+          'X-File-Name': encodeURIComponent(readyName)
+        },
+        body: buffer
+      });
+      const upData = await parseJson(upRes);
+      if (!upRes.ok || !upData.success || !upData.url) throw new Error(upData.error || 'Cloudflare R2 upload failed');
+      finalImageUrl = mediaType === 'image' ? upData.url : '';
+      finalVideoUrl = mediaType === 'video' ? upData.url : '';
+    }
+
+    progressBar.style.width = '75%';
+    const isEdit = Boolean(editingId);
+    const dbRes = await fetch('/api/news', {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: editingId,
+        title,
+        description,
+        category,
+        image_url: finalImageUrl,
+        video_url: finalVideoUrl
+      })
+    });
+    const dbData = await parseJson(dbRes);
+    if (!dbRes.ok || !dbData.success) throw new Error(dbData.error || 'Database save failed');
+
+    progressBar.style.width = '100%';
+    setStatus(isEdit ? 'News updated successfully!' : 'News published live!', 'success');
+    resetFormState(true);
+    await loadPublishedNews();
+  } catch (err) {
+    setStatus(err.message, 'error');
+    progressBar.style.width = '0%';
+  } finally {
+    uploadBtn.disabled = false;
+    uploadBtn.innerHTML = editingId
+      ? '<i class="fa-solid fa-check"></i> Update News'
+      : '<i class="fa-solid fa-paper-plane"></i> Publish Now';
+  }
+});
+
+function resetFormState(keepStatus = false) {
+  editingId = null;
+  existingImageUrl = '';
+  existingVideoUrl = '';
+  readyBlob = null;
+  readyName = '';
+  mediaType = 'image';
+  form.reset();
+  mediaInput.value = '';
+  dropZone.style.display = 'flex';
+  previewWrap.style.display = 'none';
+  previewFrame.innerHTML = '';
+  formHeading.textContent = 'Publish News';
+  uploadBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish Now';
+  cancelEditBtn.style.display = 'none';
+  progressContainer.style.display = 'none';
+  progressBar.style.width = '0%';
+  if (!keepStatus) setStatus('', '');
+}
+
+function startEditNews(id) {
+  const item = publishedItems.find((x) => Number(x.id) === Number(id));
+  if (!item) return;
+
+  editingId = item.id;
+  existingImageUrl = item.image_url || '';
+  existingVideoUrl = item.video_url || '';
+  readyBlob = null;
+  mediaInput.value = '';
+
+  document.getElementById('newsTitle').value = item.title || '';
+  document.getElementById('newsCategory').value = item.category || 'General News';
+  document.getElementById('newsDescription').value = item.description || '';
+
+  if (existingVideoUrl) {
+    mediaType = 'video';
+    previewFrame.innerHTML = `<video src="${esc(existingVideoUrl)}" controls muted playsinline></video>`;
+    fileNameEl.textContent = 'Current Video (WebM)';
+    dropZone.style.display = 'none';
+    previewWrap.style.display = 'flex';
+  } else if (existingImageUrl) {
+    mediaType = 'image';
+    previewFrame.innerHTML = `<img src="${esc(existingImageUrl)}" alt="Preview">`;
+    fileNameEl.textContent = 'Current Image (WebP)';
+    dropZone.style.display = 'none';
+    previewWrap.style.display = 'flex';
+  } else {
+    dropZone.style.display = 'flex';
+    previewWrap.style.display = 'none';
+  }
+
+  formHeading.textContent = 'Edit News';
+  uploadBtn.innerHTML = '<i class="fa-solid fa-check"></i> Update News';
+  cancelEditBtn.style.display = 'flex';
+  setStatus('Editing selected news item...', '');
+  document.getElementById('editorCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function handleDeleteClick(id) {
+  if (pendingDeleteId !== id) {
+    pendingDeleteId = id;
+    renderPublishedList();
+    setTimeout(() => {
+      if (pendingDeleteId === id) {
+        pendingDeleteId = null;
+        renderPublishedList();
+      }
+    }, 3500);
+    return;
+  }
+
+  pendingDeleteId = null;
+  try {
+    setStatus('Deleting news...', '');
+    const res = await fetch(`/api/news?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const data = await parseJson(res);
+    if (!res.ok || !data.success) throw new Error(data.error || 'Delete failed');
+    if (Number(editingId) === Number(id)) resetFormState(true);
+    setStatus('News deleted successfully.', 'success');
+    await loadPublishedNews();
+  } catch (err) {
+    setStatus(err.message, 'error');
+  }
+}
+
+function esc(v) {
+  return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function loadPublishedNews() {
+  try {
+    const res = await fetch('/api/news', { cache: 'no-store' });
+    const data = await parseJson(res);
+    publishedItems = (data.success && Array.isArray(data.news)) ? data.news : [];
+    renderPublishedList();
+  } catch (_) {
+    listContainer.innerHTML = '<div class="empty-list-msg">Unable to load news list.</div>';
+  }
+}
+
+function renderPublishedList() {
+  const q = (document.getElementById('manageSearch')?.value || '').trim().toLowerCase();
+  const filtered = publishedItems.filter((item) =>
+    !q || `${item.title} ${item.category} ${item.description}`.toLowerCase().includes(q)
+  );
+  newsCountEl.textContent = filtered.length;
+
+  if (!filtered.length) {
+    listContainer.innerHTML = '<div class="empty-list-msg">No published news found.</div>';
+    return;
+  }
+
+  const fallback = 'https://placehold.co/160x120/10101a/e5c158?text=News';
+  listContainer.innerHTML = filtered.map((item) => {
+    const thumbHtml = item.video_url
+      ? `<video class="list-item-thumb" src="${esc(item.video_url)}" muted playsinline preload="metadata"></video>`
+      : `<img class="list-item-thumb" src="${esc(item.image_url || fallback)}" alt="" onerror="this.src='${fallback}'">`;
+
+    const isConfirming = Number(pendingDeleteId) === Number(item.id);
+    return `
+      <div class="news-list-item">
+        <div class="list-item-left">
+          ${thumbHtml}
+          <div class="list-item-info">
+            <div class="list-item-cat">${esc(item.category)}</div>
+            <div class="list-item-title">${esc(item.title)}</div>
+            <div class="list-item-desc">${esc(item.description)}</div>
+          </div>
+        </div>
+        <div class="list-item-actions">
+          <button type="button" class="act-btn act-edit" onclick="startEditNews(${Number(item.id)})">
+            <i class="fa-solid fa-pen"></i> Edit
+          </button>
+          <button type="button" class="act-btn ${isConfirming ? 'act-del-confirm' : 'act-del'}" onclick="handleDeleteClick(${Number(item.id)})">
+            <i class="fa-solid fa-trash"></i> ${isConfirming ? 'Confirm?' : 'Delete'}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function setStatus(msg, type) {
+  statusMsg.textContent = msg;
+  statusMsg.className = 'status-msg ' + type;
+}
+
+document.addEventListener('DOMContentLoaded', loadPublishedNews);
+</script>
+</body>
+</html>
