@@ -2,17 +2,28 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <!-- Prevent unwanted auto-zoom on mobile inputs while keeping accessibility -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Admin Portal - rorraxy</title>
     <link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
     <link rel="apple-touch-icon" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
     <meta name="theme-color" content="#030305">
+    
+    <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Cloudflare Turnstile -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
     <style>
+        /* =========================================================
+           1. CSS VARIABLES & DESIGN TOKENS
+           ========================================================= */
         :root {
             --bg-retail: #030305;
             --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
@@ -24,77 +35,569 @@
             --font-main: 'Poppins', sans-serif;
             --required-red: #ff4d4d;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; border: none !important; }
-        html, body { width: 100%; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; background: radial-gradient(circle at 50% 25%, #0e0e18 0%, #030305 75%) !important; color: var(--text-white); font-family: var(--font-main); font-size: 14px; -webkit-font-smoothing: antialiased; }
-        body { display: flex; align-items: center; justify-content: center; padding: 18px 14px; text-transform: uppercase; }
-        @keyframes softFadeUp { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes textShimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
-        @keyframes surfaceShimmer { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(220%) skewX(-20deg); } }
-        @keyframes logoPulseGlow { 0%, 100% { filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.25)); transform: scale(1); } 50% { filter: drop-shadow(0 0 24px rgba(252, 246, 186, 0.45)); transform: scale(1.02); } }
-        .shimmer-text { background: var(--gold-shimmer); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textShimmer 3.5s linear infinite; }
-        .shimmer-surface { position: relative; overflow: hidden; }
-        .shimmer-surface::after { content: ''; position: absolute; top: 0; left: 0; width: 45%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(252,246,186,0.06) 50%, rgba(255,255,255,0) 100%); transform: translateX(-120%) skewX(-20deg); animation: surfaceShimmer 5s infinite ease-in-out; pointer-events: none; }
-        .auth-wrapper { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; }
-        .dashboard-header { text-align: center; margin-bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .header-logo-img { width: 78px; height: 78px; object-fit: contain; animation: logoPulseGlow 4s infinite ease-in-out; }
-        .dashboard-header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 1px; }
-        .info-card { background: linear-gradient(145deg, rgba(16, 16, 26, 0.92) 0%, rgba(8, 8, 14, 0.96) 100%); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 22px; padding: 26px 22px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.75), 0 0 30px rgba(212,175,55,0.04), inset 0 1px 1px rgba(255,255,255,0.06); animation: softFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        .info-card-title { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; padding-bottom: 10px; box-shadow: 0 10px 15px -12px rgba(212, 175, 55, 0.15); }
-        .auth-form { display: flex; flex-direction: column; gap: 13px; text-align: left; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .form-group { display: flex; flex-direction: column; gap: 6px; }
-        .form-group label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px; display: flex; align-items: center; gap: 4px; }
-        .req-star { color: var(--required-red); -webkit-text-fill-color: var(--required-red); font-weight: 900; }
-        .form-control { width: 100%; background: rgba(3, 3, 6, 0.85); border-radius: 12px; padding: 13px 14px; color: var(--text-white); font-size: 0.85rem; outline: none; font-family: var(--font-main); text-transform: none; box-shadow: inset 0 3px 8px rgba(0,0,0,0.85), 0 1px 0 rgba(255,255,255,0.03); transition: all 0.25s ease; }
-        .form-control::placeholder { color: rgba(168, 168, 184, 0.45); font-size: 0.78rem; }
-        .form-control:focus { background: rgba(12, 12, 20, 0.95); box-shadow: inset 0 2px 6px rgba(0,0,0,0.9), 0 0 18px rgba(212,175,55,0.16); }
-        .form-control[readonly] { color: var(--gold-solid); background: rgba(2, 2, 4, 0.7); cursor: not-allowed; opacity: 0.9; }
-        .btn-gold { width: 100%; background: var(--gold-gradient); border-radius: 12px; padding: 14px 18px; color: #050508; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.5px; cursor: pointer; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 25px rgba(212, 175, 55, 0.25); position: relative; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.3s ease; margin-top: 2px; }
-        .btn-gold::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent); transform: skewX(-25deg); animation: surfaceShimmer 3s infinite ease-in-out; }
-        .btn-gold:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(212, 175, 55, 0.38); }
-        .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
-        .btn-pink { width: 100%; background: var(--pink-solid); border-radius: 12px; padding: 14px 18px; color: #ffffff; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.5px; cursor: pointer; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 25px rgba(255, 42, 133, 0.3); transition: all 0.2s ease; margin-top: 2px; }
-        .btn-pink:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
-        .btn-pink:disabled { opacity: 0.45; cursor: not-allowed; }
-        .btn-secondary { background: rgba(255, 255, 255, 0.05); color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.68rem; cursor: pointer; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }
-        .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
-        .turnstile-bottom-wrap { width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 4px; }
-        .turnstile-clip { width: 298px; height: 63px; border-radius: 12px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
-        .turnstile-clip .cf-turnstile { transform: scale(1.01); transform-origin: center; }
-        .magic-box { background: rgba(212,175,55,0.07); padding: 14px; border-radius: 14px; text-align: center; margin-bottom: 12px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.4); }
-        .status-msg { font-size: 0.74rem; text-transform: none; display: none; text-align: center; padding: 10px 12px; border-radius: 10px; line-height: 1.4; font-weight: 600; }
-        .status-msg.error { color: #ff6b6b; background: rgba(255, 77, 77, 0.1); }
-        .status-msg.success { color: #4ade80; background: rgba(74, 222, 128, 0.1); }
-        .reset-link { font-size: 0.66rem; color: var(--text-gray); text-align: center; cursor: pointer; text-transform: none; text-decoration: underline; margin-top: 4px; }
-        .reset-link:hover { color: var(--gold-solid); }
-        @media (max-width: 440px) { .form-row { grid-template-columns: 1fr; } .info-card { padding: 22px 16px; } .header-logo-img { width: 68px; height: 68px; } }
+
+        /* =========================================================
+           2. RESET & BASE LAYOUT (DESKTOP + MOBILE SAFE)
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            border: none !important;
+        }
+
+        html {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            background-color: #030305;
+        }
+
+        body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: radial-gradient(circle at 50% 15%, #11111e 0%, #030305 78%) !important;
+            color: var(--text-white);
+            font-family: var(--font-main);
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Safe vertical centering that never clips top content when mobile keyboard opens */
+            justify-content: safe center;
+            padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+            text-transform: uppercase;
+        }
+
+        /* =========================================================
+           3. ANIMATIONS & SHIMMER EFFECTS
+           ========================================================= */
+        @keyframes softFadeUp {
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes textShimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes surfaceShimmer {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+
+        @keyframes logoPulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.28)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 24px rgba(252, 246, 186, 0.48)); transform: scale(1.025); }
+        }
+
+        .shimmer-text {
+            background: var(--gold-shimmer);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 3.5s linear infinite;
+        }
+
+        .shimmer-surface {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-surface::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(252,246,186,0.06) 50%, rgba(255,255,255,0) 100%);
+            transform: translateX(-120%) skewX(-20deg);
+            animation: surfaceShimmer 5.5s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           4. WRAPPER & HEADER
+           ========================================================= */
+        .auth-wrapper {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: auto;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .header-logo-img {
+            width: 76px;
+            height: 76px;
+            object-fit: contain;
+            animation: logoPulseGlow 4s infinite ease-in-out;
+        }
+
+        .dashboard-header h1 {
+            font-size: clamp(1.15rem, 4.5vw, 1.35rem);
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            line-height: 1.25;
+        }
+
+        /* =========================================================
+           5. MAIN CARD & FORM CONTROLS
+           ========================================================= */
+        .info-card {
+            background: linear-gradient(145deg, rgba(18, 18, 30, 0.94) 0%, rgba(8, 8, 14, 0.98) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-radius: 22px;
+            padding: 26px 24px;
+            width: 100%;
+            box-shadow: 0 22px 55px rgba(0,0,0,0.8), 0 0 32px rgba(212,175,55,0.05), inset 0 1px 1px rgba(255,255,255,0.08);
+            animation: softFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .info-card-title {
+            font-size: clamp(0.78rem, 3.4vw, 0.88rem);
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            text-align: center;
+            box-shadow: 0 10px 15px -12px rgba(212, 175, 55, 0.22);
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+            width: 100%;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 100%;
+            min-width: 0; /* Prevents flex/grid child overflow on mobile */
+        }
+
+        .form-group label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.45px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .req-star {
+            color: var(--required-red);
+            -webkit-text-fill-color: var(--required-red);
+            font-weight: 900;
+        }
+
+        /* Input wrapper for password toggle button */
+        .input-rel-wrap {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 48px; /* Touch-friendly height */
+            background: rgba(3, 3, 6, 0.88);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text-white);
+            /* 16px prevents iOS Safari from forcibly zooming in on input focus */
+            font-size: 16px;
+            font-weight: 500;
+            outline: none;
+            font-family: var(--font-main);
+            text-transform: none;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.88), 0 1px 0 rgba(255,255,255,0.04);
+            transition: all 0.25s ease;
+        }
+
+        .form-control.has-icon-right {
+            padding-right: 44px;
+        }
+
+        .form-control::placeholder {
+            color: rgba(168, 168, 184, 0.45);
+            font-size: 0.82rem;
+        }
+
+        .form-control:focus {
+            background: rgba(13, 13, 22, 0.98);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.9), 0 0 18px rgba(212,175,55,0.2);
+        }
+
+        .form-control[readonly] {
+            color: var(--gold-solid);
+            background: rgba(2, 2, 4, 0.75);
+            cursor: not-allowed;
+            opacity: 0.92;
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            right: 8px;
+            width: 34px;
+            height: 34px;
+            background: transparent;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .toggle-pass-btn:hover, .toggle-pass-btn:active {
+            color: var(--gold-solid);
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* =========================================================
+           6. BUTTONS & ACTION ELEMENTS
+           ========================================================= */
+        .btn-gold {
+            width: 100%;
+            min-height: 50px;
+            background: var(--gold-gradient);
+            border-radius: 13px;
+            padding: 14px 18px;
+            color: #050508;
+            font-weight: 800;
+            font-size: 0.84rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.26);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 2px;
+            touch-action: manipulation;
+        }
+
+        .btn-gold::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+            transform: skewX(-25deg);
+            animation: surfaceShimmer 3.2s infinite ease-in-out;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-gold:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .btn-pink {
+            width: 100%;
+            min-height: 50px;
+            background: var(--pink-solid);
+            border-radius: 13px;
+            padding: 14px 18px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.84rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 25px rgba(255, 42, 133, 0.32);
+            transition: all 0.2s ease;
+            margin-top: 2px;
+            touch-action: manipulation;
+        }
+
+        .btn-pink:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-pink:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .btn-pink:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            min-height: 38px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.2s, transform 0.15s;
+            touch-action: manipulation;
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            background: rgba(212, 175, 55, 0.22);
+            color: #fcf6ba;
+        }
+
+        /* =========================================================
+           7. MAGIC CODE BOX & STATUS MESSAGES
+           ========================================================= */
+        .magic-box {
+            background: rgba(212, 175, 55, 0.07);
+            padding: 16px 12px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 14px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+            width: 100%;
+        }
+
+        .magic-code-display {
+            font-size: clamp(1.45rem, 6.5vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: clamp(4px, 2vw, 7px);
+            margin: 6px 0 10px;
+            padding-left: clamp(4px, 2vw, 7px); /* Optical centering for letter-spacing */
+            word-break: keep-all;
+        }
+
+        .otp-input-field {
+            text-align: center;
+            letter-spacing: clamp(5px, 2.5vw, 8px);
+            padding-left: calc(14px + clamp(5px, 2.5vw, 8px));
+            font-weight: 800;
+            font-size: 1.35rem !important;
+        }
+
+        .status-msg {
+            font-size: 0.76rem;
+            text-transform: none;
+            display: none;
+            text-align: center;
+            padding: 10px 12px;
+            border-radius: 11px;
+            line-height: 1.45;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .status-msg.error {
+            color: #ff6b6b;
+            background: rgba(255, 77, 77, 0.12);
+        }
+
+        .status-msg.success {
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.12);
+        }
+
+        .reset-link {
+            font-size: 0.72rem;
+            color: var(--text-gray);
+            text-align: center;
+            cursor: pointer;
+            text-transform: none;
+            text-decoration: underline;
+            margin-top: 4px;
+            padding: 6px;
+            display: inline-block;
+            align-self: center;
+            transition: color 0.2s;
+        }
+
+        .reset-link:hover, .reset-link:active {
+            color: var(--gold-solid);
+        }
+
+        /* =========================================================
+           8. CLOUDFLARE TURNSTILE RESPONSIVE SCALING (ZERO OVERFLOW)
+           ========================================================= */
+        .turnstile-bottom-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .turnstile-clip {
+            width: 300px;
+            max-width: 100%;
+            height: 65px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .turnstile-clip .cf-turnstile {
+            transform-origin: center center;
+        }
+
+        /* =========================================================
+           9. RESPONSIVE MEDIA QUERIES (TABLETS & PHONES)
+           ========================================================= */
+        @media (max-width: 480px) {
+            body {
+                padding: max(16px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+            }
+
+            .dashboard-header {
+                margin-bottom: 14px;
+                gap: 6px;
+            }
+
+            .header-logo-img {
+                width: 64px;
+                height: 64px;
+            }
+
+            .info-card {
+                padding: 20px 16px;
+                border-radius: 18px;
+            }
+
+            .info-card-title {
+                margin-bottom: 14px;
+                padding-bottom: 10px;
+            }
+
+            .auth-form {
+                gap: 12px;
+            }
+
+            /* Stack First Name & Last Name neatly on narrow screens */
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        /* Ultra-compact devices (e.g., 320px - 360px width) */
+        @media (max-width: 360px) {
+            body {
+                padding: 14px 10px 22px;
+            }
+
+            .info-card {
+                padding: 18px 13px;
+                border-radius: 16px;
+            }
+
+            /* Smoothly scale down 300px Turnstile widget so it never clips horizontally */
+            .turnstile-clip {
+                height: 58px;
+            }
+
+            .turnstile-clip .cf-turnstile {
+                transform: scale(0.88);
+            }
+        }
     </style>
 </head>
 <body>
+    <!-- Instant Session Redirect Check -->
     <script>
-        if (localStorage.getItem('rorraxy_admin_verified') === 'true' && localStorage.getItem('rorraxy_admin_authenticated_session') === 'active' && localStorage.getItem('rorraxy_master_key_passed') === 'true') {
-            window.location.replace('/dashboard.html');
+        try {
+            if (
+                localStorage.getItem('rorraxy_admin_verified') === 'true' &&
+                localStorage.getItem('rorraxy_admin_authenticated_session') === 'active' &&
+                localStorage.getItem('rorraxy_master_key_passed') === 'true'
+            ) {
+                window.location.replace('/dashboard.html');
+            }
+        } catch (err) {
+            console.warn('Storage check skipped:', err);
         }
     </script>
 
-    <div class="auth-wrapper">
+    <main class="auth-wrapper">
+        <!-- Portal Header -->
         <header class="dashboard-header">
             <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="rorraxy Logo" class="header-logo-img">
             <h1 class="shimmer-text" id="mainPortalTitle">ADMIN PORTAL</h1>
         </header>
 
         <!-- STEP 1: EMAIL & BOT VERIFICATION -->
-        <div class="info-card shimmer-surface" id="step1Section">
+        <section class="info-card shimmer-surface" id="step1Section" aria-label="Step 1 Email Verification">
             <div class="info-card-title shimmer-text">
                 <i class="fa-solid fa-shield-halved shimmer-text"></i>
                 <span>ADMIN MAGIC CODE VERIFICATION</span>
             </div>
             <form id="magicLinkForm" class="auth-form" novalidate>
                 <div class="form-group">
-                    <label class="shimmer-text">ADMIN EMAIL ADDRESS<span class="req-star">*</span></label>
-                    <input type="email" class="form-control" id="adminEmailInput" placeholder="e.g. admin@rorraxy.com" required autocomplete="email">
+                    <label for="adminEmailInput" class="shimmer-text">ADMIN EMAIL ADDRESS<span class="req-star">*</span></label>
+                    <input type="email" class="form-control" id="adminEmailInput" placeholder="e.g. admin@rorraxy.com" required autocomplete="email" inputmode="email">
                 </div>
-                <div id="step1Status" class="status-msg"></div>
+                <div id="step1Status" class="status-msg" role="alert"></div>
                 <button type="submit" class="btn-gold" id="sendCodeBtn">
                     SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>
                 </button>
@@ -104,105 +607,152 @@
                     </div>
                 </div>
             </form>
-        </div>
+        </section>
 
         <!-- STEP 2: 6-DIGIT MAGIC CODE VERIFICATION + BOT -->
-        <div class="info-card shimmer-surface" id="step2MagicSection" style="display: none;">
+        <section class="info-card shimmer-surface" id="step2MagicSection" style="display: none;" aria-label="Step 2 Magic Code Verification">
             <div class="info-card-title shimmer-text">
                 <i class="fa-solid fa-key shimmer-text"></i>
                 <span>ENTER 6-DIGIT MAGIC CODE</span>
             </div>
             <div class="magic-box shimmer-surface">
-                <span class="shimmer-text" style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px;">SECURE 6-DIGIT CODE:</span>
-                <div id="displayMagicCode" class="shimmer-text" style="font-size: 1.7rem; font-weight: 800; letter-spacing: 6px; margin: 6px 0;">------</div>
-                <button type="button" class="btn-secondary" onclick="autoFillMagicCode()"><i class="fa-solid fa-bolt"></i> AUTO-VERIFY CODE</button>
+                <span class="shimmer-text" style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px; display: block;">SECURE 6-DIGIT CODE:</span>
+                <div id="displayMagicCode" class="shimmer-text magic-code-display">------</div>
+                <button type="button" class="btn-secondary" onclick="autoFillMagicCode()">
+                    <i class="fa-solid fa-bolt"></i> AUTO-FILL & VERIFY
+                </button>
             </div>
             <form id="otpVerifyForm" class="auth-form" novalidate>
                 <div class="form-group">
-                    <label class="shimmer-text">6-DIGIT CODE<span class="req-star">*</span></label>
-                    <input type="text" class="form-control" id="inputMagicCode" placeholder="000000" maxlength="6" pattern="[0-9]*" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required style="text-align: center; letter-spacing: 6px; font-weight: 800; font-size: 1.25rem;">
+                    <label for="inputMagicCode" class="shimmer-text">6-DIGIT CODE<span class="req-star">*</span></label>
+                    <input type="text" class="form-control otp-input-field" id="inputMagicCode" placeholder="000000" maxlength="6" pattern="[0-9]*" inputmode="numeric" autocomplete="one-time-code" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                 </div>
-                <div id="step2Status" class="status-msg"></div>
+                <div id="step2Status" class="status-msg" role="alert"></div>
                 <button type="submit" class="btn-gold" id="verifyOtpBtn">
                     AUTHORIZE & VERIFY <i class="fa-solid fa-lock"></i>
                 </button>
                 <div class="turnstile-bottom-wrap">
                     <div class="turnstile-clip" id="step2TurnstileSlot"></div>
                 </div>
-                <span class="reset-link" onclick="resetToStep1()">Change email address</span>
+                <span class="reset-link" role="button" tabindex="0" onclick="resetToStep1()">Change email address</span>
             </form>
-        </div>
+        </section>
 
         <!-- STEP 3: ADMIN INFORMATION & MASTER PASSWORD -->
-        <div class="info-card shimmer-surface" id="step3InfoSection" style="display: none;">
+        <section class="info-card shimmer-surface" id="step3InfoSection" style="display: none;" aria-label="Step 3 Admin Credentials">
             <div class="info-card-title shimmer-text">
                 <i class="fa-solid fa-user-shield shimmer-text"></i>
                 <span>ADMIN CREDENTIALS & PASSWORD</span>
             </div>
             <form id="adminInfoForm" class="auth-form">
                 <div class="form-group">
-                    <label class="shimmer-text">EMAIL (VERIFIED)<span class="req-star">*</span></label>
+                    <label for="verifiedEmail" class="shimmer-text">EMAIL (VERIFIED)<span class="req-star">*</span></label>
                     <input type="email" id="verifiedEmail" class="form-control" readonly>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="shimmer-text">FIRST NAME<span class="req-star">*</span></label>
-                        <input type="text" id="firstName" class="form-control" placeholder="Masudar" required>
+                        <label for="firstName" class="shimmer-text">FIRST NAME<span class="req-star">*</span></label>
+                        <input type="text" id="firstName" class="form-control" placeholder="Masudar" required autocomplete="given-name">
                     </div>
                     <div class="form-group">
-                        <label class="shimmer-text">LAST NAME<span class="req-star">*</span></label>
-                        <input type="text" id="lastName" class="form-control" placeholder="Rahman" required>
+                        <label for="lastName" class="shimmer-text">LAST NAME<span class="req-star">*</span></label>
+                        <input type="text" id="lastName" class="form-control" placeholder="Rahman" required autocomplete="family-name">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="shimmer-text">PHONE NUMBER<span class="req-star">*</span></label>
-                    <input type="tel" id="phone" class="form-control" placeholder="+8801700000000" required>
+                    <label for="phone" class="shimmer-text">PHONE NUMBER<span class="req-star">*</span></label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+8801700000000" required autocomplete="tel" inputmode="tel">
                 </div>
                 <div class="form-group">
-                    <label class="shimmer-text">ADMIN MASTER PASSWORD<span class="req-star">*</span></label>
-                    <input type="password" id="adminPassword" class="form-control" placeholder="Enter master password..." required autocomplete="off">
+                    <label for="adminPassword" class="shimmer-text">ADMIN MASTER PASSWORD<span class="req-star">*</span></label>
+                    <div class="input-rel-wrap">
+                        <input type="password" id="adminPassword" class="form-control has-icon-right" placeholder="Enter master password..." required autocomplete="current-password">
+                        <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Toggle Password Visibility" onclick="toggleMasterPassword()">
+                            <i class="fa-solid fa-eye" id="togglePassIcon"></i>
+                        </button>
+                    </div>
                 </div>
-                <div id="step3Status" class="status-msg"></div>
+                <div id="step3Status" class="status-msg" role="alert"></div>
                 <button type="submit" id="saveInfoBtn" class="btn-pink">
                     <i class="fa-solid fa-arrow-right-to-bracket"></i> SAVE & ENTER DASHBOARD
                 </button>
-                <span class="reset-link" onclick="resetToStep1()">Use a different email</span>
+                <span class="reset-link" role="button" tabindex="0" onclick="resetToStep1()">Use a different email</span>
             </form>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script>
         const ADMIN_API = "/api/admin";
         const TURNSTILE_SITE_KEY = "0x4AAAAAAGYVWyF9x23SfIId";
         const STRICT_MASTER_PASS = "rorraxy2026";
 
-        let currentAdminEmail = localStorage.getItem('rorraxy_admin_email') || '';
+        let currentAdminEmail = '';
+        try {
+            currentAdminEmail = localStorage.getItem('rorraxy_admin_email') || '';
+        } catch (_) {}
+
         let generatedMagicCode = '';
         let step2WidgetId = null;
 
+        /**
+         * Display status feedback message inside active step card
+         */
         function showStatus(el, msg, isError = false) {
+            if (!el) return;
             el.innerText = msg;
             el.className = 'status-msg ' + (isError ? 'error' : 'success');
             el.style.display = 'block';
         }
 
+        /**
+         * Toggle Master Password Visibility on Mobile & Desktop
+         */
+        function toggleMasterPassword() {
+            const passInput = document.getElementById('adminPassword');
+            const icon = document.getElementById('togglePassIcon');
+            if (!passInput || !icon) return;
+
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        /**
+         * Validate non-disposable authentic email format
+         */
         function isAuthenticEmail(email) {
             const blocked = ['tempmail', '10minutemail', 'throwaway', 'mailinator', 'yopmail', 'disposable', 'trashmail'];
             const parts = email.split('@');
-            if (parts.length !== 2 || !parts[1].includes('.')) return false;
+            if (parts.length !== 2 || !parts[0] || !parts[1].includes('.')) return false;
             return !blocked.some(b => parts[1].includes(b));
         }
 
+        /**
+         * Render Turnstile widget dynamically for Step 2
+         */
         function renderStep2Turnstile() {
             const slot = document.getElementById('step2TurnstileSlot');
             if (!slot || !window.turnstile) return;
             slot.innerHTML = '';
-            step2WidgetId = window.turnstile.render(slot, {
-                sitekey: TURNSTILE_SITE_KEY,
-                theme: 'dark'
-            });
+            try {
+                step2WidgetId = window.turnstile.render(slot, {
+                    sitekey: TURNSTILE_SITE_KEY,
+                    theme: 'dark'
+                });
+            } catch (err) {
+                console.warn('Turnstile render error:', err);
+            }
         }
 
+        /**
+         * Fetch existing admin profile details if previously registered
+         */
         async function loadAdminProfile(email) {
             try {
                 const res = await fetch(`${ADMIN_API}?action=info&email=${encodeURIComponent(email)}`);
@@ -217,32 +767,47 @@
             } catch (_) {}
         }
 
+        /**
+         * Transition UI smoothly to Step 3
+         */
         function openStep3Info(email) {
             currentAdminEmail = email;
-            localStorage.setItem('rorraxy_admin_verified', 'true');
-            localStorage.setItem('rorraxy_admin_email', email);
+            try {
+                localStorage.setItem('rorraxy_admin_verified', 'true');
+                localStorage.setItem('rorraxy_admin_email', email);
+            } catch (_) {}
+
             document.getElementById('step1Section').style.display = 'none';
             document.getElementById('step2MagicSection').style.display = 'none';
             document.getElementById('step3InfoSection').style.display = 'block';
             document.getElementById('mainPortalTitle').innerText = 'ADMIN SECURITY & INFO';
             document.getElementById('verifiedEmail').value = email;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             loadAdminProfile(email);
-            document.getElementById('firstName').focus();
         }
 
+        /**
+         * Reset flow back to Step 1
+         */
         function resetToStep1() {
-            localStorage.removeItem('rorraxy_admin_verified');
-            localStorage.removeItem('rorraxy_admin_email');
+            try {
+                localStorage.removeItem('rorraxy_admin_verified');
+                localStorage.removeItem('rorraxy_admin_email');
+            } catch (_) {}
+
             document.getElementById('step2MagicSection').style.display = 'none';
             document.getElementById('step3InfoSection').style.display = 'none';
             document.getElementById('step1Section').style.display = 'block';
             document.getElementById('mainPortalTitle').innerText = 'ADMIN PORTAL';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             if (window.turnstile) {
                 try { window.turnstile.reset(); } catch (_) {}
             }
         }
 
-        // Step 1: Validate Email + Turnstile Bot & Generate 6-Digit Magic Code
+        // Step 1 Submit Handler: Email + Bot Verification
         document.getElementById('magicLinkForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
@@ -278,6 +843,8 @@
                 if (res.status === 403 && data.error) {
                     showStatus(statusEl, data.error, true);
                     if (window.turnstile) window.turnstile.reset();
+                    btn.disabled = false;
+                    btn.innerHTML = 'SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>';
                     return;
                 }
             } catch (_) {}
@@ -285,17 +852,25 @@
             document.getElementById('step1Section').style.display = 'none';
             document.getElementById('step2MagicSection').style.display = 'block';
             document.getElementById('displayMagicCode').innerText = generatedMagicCode;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             renderStep2Turnstile();
+            
             btn.disabled = false;
             btn.innerHTML = 'SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>';
         });
 
+        /**
+         * One-tap autofill helper for quick mobile/desktop verification
+         */
         function autoFillMagicCode() {
-            document.getElementById('inputMagicCode').value = generatedMagicCode;
+            const input = document.getElementById('inputMagicCode');
+            if (!input || !generatedMagicCode) return;
+            input.value = generatedMagicCode;
             document.getElementById('otpVerifyForm').dispatchEvent(new Event('submit'));
         }
 
-        // Step 2: Verify 6-Digit Magic Code + Turnstile Bot
+        // Step 2 Submit Handler: 6-Digit OTP + Bot Verification
         document.getElementById('otpVerifyForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const enteredCode = document.getElementById('inputMagicCode').value.trim();
@@ -344,7 +919,7 @@
             }, 450);
         });
 
-        // Step 3: Save Admin Info & Master Password -> Dashboard
+        // Step 3 Submit Handler: Save Admin Profile & Verify Master Key
         document.getElementById('adminInfoForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('verifiedEmail').value.trim().toLowerCase();
@@ -375,11 +950,13 @@
                 const result = await res.json().catch(() => ({}));
 
                 if (res.ok && result.success) {
-                    localStorage.setItem('rorraxy_admin_verified', 'true');
-                    localStorage.setItem('rorraxy_admin_email', email);
-                    localStorage.setItem('rorraxy_admin_authenticated_session', 'active');
-                    localStorage.setItem('rorraxy_master_key_passed', 'true');
-                    localStorage.setItem('rorraxy_session_timestamp', Date.now().toString());
+                    try {
+                        localStorage.setItem('rorraxy_admin_verified', 'true');
+                        localStorage.setItem('rorraxy_admin_email', email);
+                        localStorage.setItem('rorraxy_admin_authenticated_session', 'active');
+                        localStorage.setItem('rorraxy_master_key_passed', 'true');
+                        localStorage.setItem('rorraxy_session_timestamp', Date.now().toString());
+                    } catch (_) {}
 
                     showStatus(statusEl, 'Saved successfully! Redirecting to dashboard...', false);
                     setTimeout(() => window.location.replace('/dashboard.html'), 600);
@@ -395,12 +972,15 @@
             }
         });
 
+        // Restore verified email session on page reload
         window.addEventListener('DOMContentLoaded', () => {
-            const isVerified = localStorage.getItem('rorraxy_admin_verified') === 'true';
-            const savedEmail = localStorage.getItem('rorraxy_admin_email');
-            if (isVerified && savedEmail) {
-                openStep3Info(savedEmail);
-            }
+            try {
+                const isVerified = localStorage.getItem('rorraxy_admin_verified') === 'true';
+                const savedEmail = localStorage.getItem('rorraxy_admin_email');
+                if (isVerified && savedEmail) {
+                    openStep3Info(savedEmail);
+                }
+            } catch (_) {}
         });
     </script>
 </body>
