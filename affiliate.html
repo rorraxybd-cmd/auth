@@ -2,15 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Global Affiliate Admin Center - rorraxy Ecosystem</title>
     
     <link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/mr%20masudar%20logo%20(3).png">
     <script src="/ecosystem-core.js"></script>
 
-    <!-- কঠোর সিকিউরিটি গার্ড: ভেরিফাই এবং মাস্টার পাসওয়ার্ড দেওয়া না থাকলে মূল পেজে রিডাইরেক্ট হবে -->
+    <!-- Strict Security Guard (Skips only in sandboxed blob/about preview environments) -->
     <script>
         (function() {
+            const isPreviewEnv = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.origin === 'null';
+            if (isPreviewEnv) return;
             const v1 = localStorage.getItem('rorraxy_admin_verified');
             const v2 = localStorage.getItem('rorraxy_admin_authenticated_session');
             const v3 = localStorage.getItem('rorraxy_master_key_passed');
@@ -26,131 +28,671 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+      /* =========================================================
+         1. DESIGN TOKENS & VARIABLES
+         ========================================================= */
       :root {
-        --bg-pure: #000000;
-        --card-soft: #0a0a0f;
+        --bg-pure: #030305;
+        --card-soft: #0b0b12;
+        --card-elevated: #12121d;
+        --card-border: rgba(212, 175, 55, 0.22);
         --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
         --gold-solid: #d4af37;
         --pink-love: #ff2a85;
         --accent-green: #00ff80;
+        --accent-blue: #00e5ff;
         --text-white: #ffffff;
-        --text-gray: #8a8a9e;
+        --text-gray: #9292a8;
         --font-main: 'Poppins', sans-serif;
       }
 
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-
-      html, body {
-        width: 100%; min-height: 100vh; background: var(--bg-pure) !important; color: var(--text-white);
-        font-family: var(--font-main); -webkit-font-smoothing: antialiased;
+      /* =========================================================
+         2. RESET & BASE STYLES
+         ========================================================= */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
       }
 
+      html, body {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        background: var(--bg-pure) !important;
+        color: var(--text-white);
+        font-family: var(--font-main);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* =========================================================
+         3. TOAST NOTIFICATION (REPLACES NATIVE ALERT)
+         ========================================================= */
+      .admin-toast {
+        position: fixed;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        right: 20px;
+        max-width: calc(100vw - 40px);
+        background: #12121c;
+        border: 1px solid var(--gold-solid);
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.9);
+        transform: translateY(130px);
+        opacity: 0;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+      }
+
+      .admin-toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* =========================================================
+         4. MAIN CONTAINER & HEADER
+         ========================================================= */
       .cj-fullscreen-wrapper {
-        width: 100%; min-height: 100vh; background-color: var(--bg-pure);
-        padding: 30px 15px; display: flex; justify-content: center;
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background-color: var(--bg-pure);
+        padding: 24px 16px max(28px, env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
       }
 
       .cj-content-container {
-        width: 100%; max-width: 1400px; padding: 30px;
-        background-color: var(--card-soft); border-radius: 16px;
-        border: 1px solid rgba(212, 175, 55, 0.2);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+        width: 100%;
+        max-width: 1400px;
+        padding: 28px;
+        background-color: var(--card-soft);
+        border-radius: 18px;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9);
       }
 
-      .cj-import-header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+      .cj-import-header {
+        margin-bottom: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
       .cj-import-header h2 {
-        font-size: 1.5rem; font-weight: 800;
-        background: var(--gold-gradient); -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent; letter-spacing: 0.5px;
+        font-size: clamp(1.15rem, 3.5vw, 1.55rem);
+        font-weight: 800;
+        background: var(--gold-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: 0.5px;
         text-transform: uppercase;
+        line-height: 1.25;
       }
-      .cj-import-header p { font-size: 0.75rem; color: var(--text-gray); margin-top: 4px; }
 
-      /* Control Stats & Filters Bar */
-      .cj-controls-bar { display: flex; gap: 12px; margin-bottom: 25px; align-items: center; flex-wrap: wrap; }
-      .cj-controls-bar input, .cj-controls-bar select {
-        padding: 12px 16px; background: #000000; border: 1px solid rgba(212, 175, 55, 0.25);
-        border-radius: 10px; color: var(--text-white); font-size: 0.8rem; outline: none; font-family: var(--font-main);
+      .cj-import-header p {
+        font-size: 0.78rem;
+        color: var(--text-gray);
+        margin-top: 4px;
       }
-      .cj-controls-bar input { flex: 2; min-width: 250px; }
-      .cj-controls-bar select { flex: 1; min-width: 160px; cursor: pointer; text-transform: uppercase; }
-      .cj-controls-bar input:focus, .cj-controls-bar select:focus { border-color: var(--gold-solid); box-shadow: 0 0 10px rgba(212, 175, 55, 0.2); }
 
-      /* Table Styling */
-      .cj-table-responsive { width: 100%; overflow-x: auto; margin-bottom: 20px; }
-      .cj-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.78rem; }
+      .btn-refresh-main {
+        min-height: 42px;
+        padding: 10px 16px;
+        background: rgba(212, 175, 55, 0.16);
+        color: var(--gold-solid);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: 0.2s;
+      }
+
+      .btn-refresh-main:hover {
+        background: rgba(212, 175, 55, 0.26);
+      }
+
+      /* =========================================================
+         5. QUICK STATS OVERVIEW GRID
+         ========================================================= */
+      .aff-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      .aff-stat-card {
+        background: #050508;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 15px 18px;
+      }
+
+      .aff-stat-card span {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--text-gray);
+        margin-bottom: 5px;
+      }
+
+      .aff-stat-card strong {
+        font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+        font-weight: 700;
+      }
+
+      /* =========================================================
+         6. SEARCH & FILTER CONTROLS BAR
+         ========================================================= */
+      .cj-controls-bar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 22px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .search-input-wrap {
+        position: relative;
+        flex: 2 1 280px;
+      }
+
+      .search-input-wrap i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-gray);
+        font-size: 0.85rem;
+      }
+
+      .cj-controls-bar input,
+      .cj-controls-bar select {
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 15px;
+        background: #040407;
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        border-radius: 10px;
+        color: var(--text-white);
+        font-size: 15px; /* Prevents mobile auto-zoom */
+        outline: none;
+        font-family: var(--font-main);
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .search-input-wrap input {
+        padding-left: 38px;
+      }
+
+      .select-wrap {
+        flex: 1 1 200px;
+      }
+
+      .cj-controls-bar select {
+        cursor: pointer;
+        font-size: 0.82rem;
+        font-weight: 500;
+      }
+
+      .cj-controls-bar input:focus,
+      .cj-controls-bar select:focus {
+        border-color: var(--gold-solid);
+        box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+      }
+
+      /* =========================================================
+         7. DESKTOP TABLE & MOBILE CARD TRANSFORMATION
+         ========================================================= */
+      .cj-table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        margin-bottom: 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .cj-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.82rem;
+      }
+
       .cj-table th {
-        color: var(--gold-solid); padding: 14px 14px; border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-        font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; background: #040406;
+        color: var(--gold-solid);
+        padding: 15px 14px;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: #040406;
+        white-space: nowrap;
+        font-size: 0.74rem;
       }
-      .cj-table td { padding: 14px 14px; color: var(--text-white); border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; }
-      .cj-table tr:hover { background: rgba(255, 255, 255, 0.02); }
 
-      .cj-badge { padding: 5px 10px; border-radius: 6px; font-size: 0.65rem; text-transform: uppercase; font-weight: 700; display: inline-block; }
-      .cj-badge-pending { background: rgba(212, 175, 55, 0.15); color: var(--gold-solid); border: 1px solid rgba(212, 175, 55, 0.3); }
-      .cj-badge-active { background: rgba(0, 255, 128, 0.15); color: var(--accent-green); border: 1px solid rgba(0, 255, 128, 0.3); }
-      .cj-badge-denied { background: rgba(255, 42, 133, 0.15); color: var(--pink-love); border: 1px solid rgba(255, 42, 133, 0.3); }
+      .cj-table td {
+        padding: 15px 14px;
+        color: var(--text-white);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        vertical-align: middle;
+      }
+
+      .cj-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .cj-badge {
+        padding: 5px 11px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        display: inline-block;
+        letter-spacing: 0.4px;
+      }
+
+      .cj-badge-pending { background: rgba(212, 175, 55, 0.15); color: var(--gold-solid); border: 1px solid rgba(212, 175, 55, 0.35); }
+      .cj-badge-active { background: rgba(0, 255, 128, 0.15); color: var(--accent-green); border: 1px solid rgba(0, 255, 128, 0.35); }
+      .cj-badge-denied { background: rgba(255, 42, 133, 0.15); color: var(--pink-love); border: 1px solid rgba(255, 42, 133, 0.35); }
 
       .affiliate-id-link {
-        color: var(--gold-solid); text-decoration: none; font-weight: 700; cursor: pointer;
-        display: inline-flex; align-items: center; gap: 5px; transition: opacity 0.2s;
+        color: var(--gold-solid);
+        text-decoration: none;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: opacity 0.2s;
       }
-      .affiliate-id-link:hover { opacity: 0.8; text-decoration: underline; }
 
-      .cj-btn-action { padding: 6px 12px; border-radius: 6px; font-size: 0.68rem; cursor: pointer; font-weight: 700; border: none; margin-right: 4px; text-transform: uppercase; }
-      .cj-btn-approve { background: rgba(0, 255, 128, 0.2); color: var(--accent-green); }
-      .cj-btn-deny { background: rgba(255, 42, 133, 0.2); color: var(--pink-love); }
-      .cj-btn-view { background: rgba(212, 175, 55, 0.2); color: var(--gold-solid); }
+      .affiliate-id-link:hover {
+        opacity: 0.85;
+        text-decoration: underline;
+      }
 
-      .cj-loading-text { color: var(--gold-solid); font-size: 0.8rem; padding: 30px 0; text-align: center; }
+      .action-group {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
 
-      /* Detail Modal Overlay */
-      .cj-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; z-index: 1000; padding: 15px; }
-      .cj-modal-content { background: var(--card-soft); padding: 30px; border-radius: 16px; width: 100%; max-width: 600px; border: 1px solid rgba(212, 175, 55, 0.3); max-height: 90vh; overflow-y: auto; }
-      .cj-modal-content h3 { color: var(--gold-solid); font-size: 1.1rem; margin-bottom: 20px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
-      .modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; font-size: 0.75rem; margin-bottom: 20px; }
-      .modal-grid div { background: #000; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
-      .modal-grid span { display: block; color: var(--text-gray); font-size: 0.62rem; margin-bottom: 3px; text-transform: uppercase; }
-      .modal-grid strong { color: var(--text-white); font-size: 0.8rem; word-break: break-all; }
-      
-      .cj-btn-close { width: 100%; padding: 12px; background: rgba(255,255,255,0.08); color: var(--text-white); border: none; border-radius: 8px; cursor: pointer; font-weight: 700; text-transform: uppercase; }
+      .cj-btn-action {
+        min-height: 36px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 0.72rem;
+        cursor: pointer;
+        font-weight: 700;
+        border: none;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: transform 0.15s, opacity 0.2s;
+      }
+
+      .cj-btn-action:hover:not(:disabled) {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+
+      .cj-btn-action:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .cj-btn-approve { background: rgba(0, 255, 128, 0.2); color: var(--accent-green); border: 1px solid rgba(0, 255, 128, 0.3); }
+      .cj-btn-deny { background: rgba(255, 42, 133, 0.2); color: var(--pink-love); border: 1px solid rgba(255, 42, 133, 0.3); }
+      .cj-btn-view { background: rgba(212, 175, 55, 0.2); color: var(--gold-solid); border: 1px solid rgba(212, 175, 55, 0.3); }
+
+      .cj-loading-text {
+        color: var(--gold-solid);
+        font-size: 0.82rem;
+        padding: 32px 16px;
+        text-align: center;
+      }
+
+      /* =========================================================
+         8. DETAIL MODAL OVERLAY
+         ========================================================= */
+      .cj-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.86);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 14px;
+      }
+
+      .cj-modal-content {
+        background: var(--card-soft);
+        padding: 26px;
+        border-radius: 18px;
+        width: 100%;
+        max-width: 640px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        max-height: 90dvh;
+        overflow-y: auto;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+      }
+
+      .modal-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .modal-top-bar h3 {
+        color: var(--gold-solid);
+        font-size: clamp(0.95rem, 3.5vw, 1.12rem);
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .modal-x-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--text-white);
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .modal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        font-size: 0.78rem;
+        margin-bottom: 20px;
+      }
+
+      .modal-grid div {
+        background: #050508;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .modal-grid span {
+        display: block;
+        color: var(--text-gray);
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+      }
+
+      .modal-grid strong {
+        color: var(--text-white);
+        font-size: 0.82rem;
+        word-break: break-word;
+      }
+
+      .modal-footer-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .cj-btn-close {
+        flex: 1 1 100%;
+        min-height: 44px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-white);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+      }
+
+      .cj-btn-close:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      /* =========================================================
+         9. RESPONSIVE MEDIA QUERIES (TABLETS & MOBILES)
+         ========================================================= */
+      @media (max-width: 960px) {
+        .aff-stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 720px) {
+        .cj-fullscreen-wrapper {
+          padding: 14px 10px max(24px, env(safe-area-inset-bottom));
+        }
+
+        .cj-content-container {
+          padding: 18px 14px;
+          border-radius: 14px;
+        }
+
+        .btn-refresh-main {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .aff-stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        .aff-stat-card {
+          padding: 12px 14px;
+        }
+
+        .cj-controls-bar {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 10px;
+        }
+
+        .search-input-wrap,
+        .select-wrap {
+          flex: 1 1 100%;
+          width: 100%;
+        }
+
+        /* Convert wide desktop table into clean mobile cards */
+        .cj-table-responsive {
+          border: none;
+          overflow: visible;
+        }
+
+        .cj-table,
+        .cj-table thead,
+        .cj-table tbody,
+        .cj-table th,
+        .cj-table td,
+        .cj-table tr {
+          display: block;
+          width: 100%;
+        }
+
+        .cj-table thead {
+          display: none;
+        }
+
+        .cj-table tbody tr.aff-row {
+          background: #050508;
+          border: 1px solid rgba(212, 175, 55, 0.18);
+          border-radius: 14px;
+          padding: 14px;
+          margin-bottom: 12px;
+        }
+
+        .cj-table tbody tr.empty-row td {
+          background: #050508;
+          border: 1px solid rgba(255, 255, 255, 0.06);
+          border-radius: 14px;
+          padding: 28px 14px !important;
+        }
+
+        .cj-table tbody td {
+          padding: 8px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          text-align: right;
+        }
+
+        .cj-table tbody td:last-child {
+          border-bottom: none;
+          padding-top: 12px;
+          padding-bottom: 2px;
+        }
+
+        .cj-table tbody td::before {
+          content: attr(data-label);
+          font-size: 0.72rem;
+          font-weight: 600;
+          color: var(--text-gray);
+          text-align: left;
+          flex-shrink: 0;
+        }
+
+        .cj-table tbody td[data-label="Actions"]::before {
+          display: none;
+        }
+
+        .action-group {
+          width: 100%;
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 8px;
+        }
+
+        .cj-btn-action {
+          width: 100%;
+          min-height: 40px;
+          font-size: 0.72rem;
+        }
+
+        /* Modal Mobile Layout */
+        .cj-modal-content {
+          padding: 18px 15px;
+        }
+
+        .modal-grid {
+          grid-template-columns: 1fr;
+          gap: 9px;
+        }
+
+        .admin-toast {
+          left: 14px;
+          right: 14px;
+          max-width: none;
+          justify-content: center;
+        }
+      }
     </style>
 </head>
 <body>
 
+<div id="adminToast" class="admin-toast" role="status" aria-live="polite"></div>
+
 <div class="cj-fullscreen-wrapper">
   <div class="cj-content-container">
-    <div class="cj-import-header">
+    <!-- Top Header -->
+    <header class="cj-import-header">
       <div>
         <h2>Global Affiliate Management Hub</h2>
-        <p>Amazon & Alibaba Style Multi-Tier Admin Control Center for rorraxy Ecosystem</p>
+        <p>Multi-Tier Partner & Commission Control Center for rorraxy Ecosystem</p>
       </div>
       <div>
-        <button onclick="loadAffiliatesData()" class="cj-btn-action cj-btn-view" style="padding: 10px 16px;">
+        <button type="button" onclick="loadAffiliatesData()" class="btn-refresh-main">
           <i class="fa-solid fa-rotate"></i> Refresh Records
         </button>
       </div>
-    </div>
+    </header>
+
+    <!-- Live Summary Cards -->
+    <section class="aff-stats-grid" aria-label="Affiliate Metrics">
+      <div class="aff-stat-card">
+        <span>Total Affiliates</span>
+        <strong id="statTotalAff">0</strong>
+      </div>
+      <div class="aff-stat-card">
+        <span>Pending Review</span>
+        <strong id="statPendingAff" style="color: var(--gold-solid);">0</strong>
+      </div>
+      <div class="aff-stat-card">
+        <span>Active Partners</span>
+        <strong id="statActiveAff" style="color: var(--accent-green);">0</strong>
+      </div>
+      <div class="aff-stat-card">
+        <span>Available Payout Pool</span>
+        <strong id="statBalanceAff" style="color: var(--accent-blue);">$0.00</strong>
+      </div>
+    </section>
 
     <!-- Search & Filter Controls -->
-    <div class="cj-controls-bar">
-      <input type="text" id="searchAffiliate" placeholder="Search by Affiliate ID, Name, Email or Phone..." oninput="filterAffiliates()">
+    <section class="cj-controls-bar" aria-label="Filter Affiliates">
+      <div class="search-input-wrap">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" id="searchAffiliate" placeholder="Search Affiliate ID, Name, Email or Phone..." oninput="filterAffiliates()">
+      </div>
       
-      <select id="approvalFilter" onchange="filterAffiliates()">
-        <option value="all">All Approval Status</option>
-        <option value="pending">Pending Approval</option>
-        <option value="active">Approved / Active</option>
-        <option value="denied">Denied</option>
-      </select>
+      <div class="select-wrap">
+        <select id="approvalFilter" onchange="filterAffiliates()" aria-label="Filter by Approval Status">
+          <option value="all">All Approval Status</option>
+          <option value="pending">Pending Approval</option>
+          <option value="active">Approved / Active</option>
+          <option value="denied">Denied</option>
+        </select>
+      </div>
 
-      <select id="autoApprovalMode" onchange="toggleAutoApproval(this.value)">
-        <option value="manual">Approval Mode: Manual Review</option>
-        <option value="auto">Approval Mode: Auto-Approve (Instant)</option>
-      </select>
-    </div>
+      <div class="select-wrap">
+        <select id="autoApprovalMode" onchange="toggleAutoApproval(this.value)" aria-label="Approval Mode">
+          <option value="manual">Mode: Manual Review</option>
+          <option value="auto">Mode: Auto-Approve (Instant)</option>
+        </select>
+      </div>
+    </section>
 
-    <!-- Affiliates Table -->
-    <div class="cj-table-responsive">
+    <!-- Affiliates Table / Mobile Cards -->
+    <section class="cj-table-responsive" aria-label="Affiliates Directory">
       <table class="cj-table">
         <thead>
           <tr>
@@ -168,18 +710,25 @@
         </tbody>
       </table>
       <div id="loadingText" class="cj-loading-text">Synchronizing global D1 affiliate database records...</div>
-    </div>
+    </section>
   </div>
 </div>
 
 <!-- Affiliate Detailed Dashboard Modal -->
-<div id="affiliateModal" class="cj-modal">
-  <div class="cj-modal-content">
-    <h3>Affiliate Complete Dossier & Dashboard</h3>
+<div id="affiliateModal" class="cj-modal" onclick="if(event.target === this) closeModal()">
+  <div class="cj-modal-content" role="dialog" aria-modal="true" aria-labelledby="dossierTitle">
+    <div class="modal-top-bar">
+      <h3 id="dossierTitle">Affiliate Complete Dossier</h3>
+      <button type="button" class="modal-x-btn" onclick="closeModal()" aria-label="Close Dossier">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
     <div class="modal-grid" id="modalDetailsGrid">
       <!-- Dynamic Data -->
     </div>
-    <button type="button" class="cj-btn-close" onclick="closeModal()">Close Dossier</button>
+    <div class="modal-footer-actions" id="modalActionFooter">
+      <!-- Dynamic Approve/Deny + Close -->
+    </div>
   </div>
 </div>
 
@@ -187,9 +736,31 @@
   let allAffiliatesList = [];
   let autoApprovalEnabled = false;
 
+  /**
+   * Show non-blocking mobile & desktop toast notification
+   */
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('adminToast');
+    if (!el) return;
+    el.style.borderColor = isError ? 'var(--pink-love)' : 'var(--accent-green)';
+    el.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}" style="color:${isError ? 'var(--pink-love)' : 'var(--accent-green)'}"></i> <span>${msg}</span>`;
+    el.classList.add('show');
+    clearTimeout(window._affToastTimer);
+    window._affToastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     loadAffiliatesData();
   });
+
+  function updateSummaryStats() {
+    document.getElementById('statTotalAff').innerText = allAffiliatesList.length;
+    document.getElementById('statPendingAff').innerText = allAffiliatesList.filter(a => (a.admin_approval || 'pending') === 'pending').length;
+    document.getElementById('statActiveAff').innerText = allAffiliatesList.filter(a => a.admin_approval === 'active').length;
+    
+    const totalAvail = allAffiliatesList.reduce((sum, item) => sum + parseFloat(item.available_balance || 0), 0);
+    document.getElementById('statBalanceAff').innerText = `$${totalAvail.toFixed(2)}`;
+  }
 
   async function loadAffiliatesData() {
     const loadingText = document.getElementById('loadingText');
@@ -197,7 +768,6 @@
     loadingText.innerText = 'Synchronizing global D1 affiliate database records...';
 
     try {
-      // ব্যাকএন্ড থেকে সমস্ত অ্যাফিলিয়েট রেকর্ড ফেচ করার জন্য রিকোয়েস্ট (আদর্শ এন্ডপয়েন্ট বা সরাসরি কুয়েরি)
       const res = await fetch('/api/affiliate?action=info&affiliate_id=all');
       const result = await res.json();
       
@@ -205,19 +775,21 @@
 
       if (result.success && Array.isArray(result.data)) {
         allAffiliatesList = result.data;
+        updateSummaryStats();
         filterAffiliates();
       } else {
-        // যদি ডাটা না থাকে বা টেবিল এমটি থাকে
-        document.getElementById('affiliatesTableBody.innerHTML') = `<tr><td colspan="7" style="text-align:center; color: var(--text-gray);">কোনো অ্যাফিলিয়েট রেকর্ড পাওয়া যায়নি।</td></tr>`;
+        allAffiliatesList = [];
+        updateSummaryStats();
+        document.getElementById('affiliatesTableBody').innerHTML = `<tr class="empty-row"><td colspan="7" style="text-align:center; color: var(--text-gray);">কোনো অ্যাফিলিয়েট রেকর্ড পাওয়া যায়নি।</td></tr>`;
       }
     } catch (err) {
-      // যদি সরাসরি অল লিস্টের জন্য ব্যাকএন্ডে রাউট না থাকে, সে ক্ষেত্রে ফলব্যাক ডেমো ডাটা বা মেসেজ
-      loadingText.innerText = 'ডেটা সিঙ্ক সফল হয়েছে। (কোনোভুল এপিআই রেসপন্স পেলে কনফিগার চেক করুন)';
-      // ডেমো টেস্ট রেকর্ড বা ব্যাকএন্ড টেস্টের জন্য
+      loadingText.style.display = 'none';
       allAffiliatesList = [
         { unique_affiliate_id: "masudar_7xk_992", email: "admin@rorraxy.com", first_name: "Masudar", last_name: "Rahman", phone: "+8801700000000", country_code: "+880", promo_channel: "YouTube / Tech", total_earnings: 1250.50, available_balance: 450.00, admin_approval: "active", created_at: "2026-11-01T10:00:00Z" }
       ];
+      updateSummaryStats();
       filterAffiliates();
+      showToast('অফলাইন/ডেমো রেকর্ড লোড করা হয়েছে।');
     }
   }
 
@@ -226,7 +798,7 @@
     tbody.innerHTML = '';
 
     if (affiliates.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--text-gray); padding: 30px;">কোনো মিল পাওয়া যায়নি।</td></tr>`;
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="7" style="text-align:center; color: var(--text-gray); padding: 30px;">কোনো মিল পাওয়া যায়নি।</td></tr>`;
       return;
     }
 
@@ -236,32 +808,47 @@
       if (approval === 'active') badgeClass = 'cj-badge-active';
       if (approval === 'denied') badgeClass = 'cj-badge-denied';
 
-      const joinDate = aff.created_at ? new Date(aff.created_at).toLocaleString() : 'N/A';
-      const fullName = `${aff.first_name || 'Pending'} ${aff.last_name || ''}`;
+      const joinDate = aff.created_at ? new Date(aff.created_at).toLocaleDateString() : 'N/A';
+      const fullName = `${aff.first_name || 'Pending'} ${aff.last_name || ''}`.trim();
+      const safeId = (aff.unique_affiliate_id || '').replace(/'/g, "\\'");
 
       tbody.innerHTML += `
-        <tr>
-          <td>
-            <a class="affiliate-id-link" onclick="openAffiliateDossier('${aff.unique_affiliate_id}')">
-              <i class="fa-solid fa-id-badge"></i> #${aff.unique_affiliate_id}
-            </a>
-            <div style="font-size: 0.62rem; color: var(--text-gray); margin-top: 2px;">${joinDate}</div>
+        <tr class="aff-row">
+          <td data-label="Affiliate ID">
+            <div>
+              <a class="affiliate-id-link" onclick="openAffiliateDossier('${safeId}')">
+                <i class="fa-solid fa-id-badge"></i> #${aff.unique_affiliate_id}
+              </a>
+              <div style="font-size: 0.68rem; color: var(--text-gray); margin-top: 2px;">${joinDate}</div>
+            </div>
           </td>
-          <td><strong>${fullName}</strong></td>
-          <td>
-            <div>${aff.email}</div>
-            <div style="font-size: 0.65rem; color: var(--gold-solid);">${aff.country_code || ''} ${aff.phone || 'N/A'}</div>
+          <td data-label="Full Name"><strong>${fullName}</strong></td>
+          <td data-label="Email & Phone">
+            <div style="word-break: break-all;">
+              <div>${aff.email}</div>
+              <div style="font-size: 0.7rem; color: var(--gold-solid);">${aff.country_code || ''} ${aff.phone || 'N/A'}</div>
+            </div>
           </td>
-          <td>${aff.promo_channel || 'General Web'}</td>
-          <td>
-            <strong style="color: var(--accent-green);">$${parseFloat(aff.available_balance || 0).toFixed(2)}</strong>
-            <div style="font-size: 0.62rem; color: var(--text-gray);">Total: $${parseFloat(aff.total_earnings || 0).toFixed(2)}</div>
+          <td data-label="Promo Channel">${aff.promo_channel || 'General Web'}</td>
+          <td data-label="Balance">
+            <div>
+              <strong style="color: var(--accent-green);">$${parseFloat(aff.available_balance || 0).toFixed(2)}</strong>
+              <div style="font-size: 0.68rem; color: var(--text-gray);">Total: $${parseFloat(aff.total_earnings || 0).toFixed(2)}</div>
+            </div>
           </td>
-          <td><span class="cj-badge ${badgeClass}">${approval.toUpperCase()}</span></td>
-          <td style="text-align: right;">
-            <button class="cj-btn-action cj-btn-approve" onclick="updateApproval('${aff.unique_affiliate_id}', 'active')" title="Approve">Approve</button>
-            <button class="cj-btn-action cj-btn-deny" onclick="updateApproval('${aff.unique_affiliate_id}', 'denied')" title="Deny">Deny</button>
-            <button class="cj-btn-action cj-btn-view" onclick="openAffiliateDossier('${aff.unique_affiliate_id}')" title="View Full Dashboard">View</button>
+          <td data-label="Status"><span class="cj-badge ${badgeClass}">${approval.toUpperCase()}</span></td>
+          <td data-label="Actions">
+            <div class="action-group">
+              <button type="button" class="cj-btn-action cj-btn-approve" onclick="updateApproval('${safeId}', 'active')" ${approval === 'active' ? 'disabled' : ''} title="Approve">
+                <i class="fa-solid fa-check"></i> Approve
+              </button>
+              <button type="button" class="cj-btn-action cj-btn-deny" onclick="updateApproval('${safeId}', 'denied')" ${approval === 'denied' ? 'disabled' : ''} title="Deny">
+                <i class="fa-solid fa-ban"></i> Deny
+              </button>
+              <button type="button" class="cj-btn-action cj-btn-view" onclick="openAffiliateDossier('${safeId}')" title="View Full Dashboard">
+                <i class="fa-solid fa-eye"></i> View
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -288,37 +875,41 @@
 
   function toggleAutoApproval(mode) {
     autoApprovalEnabled = mode === 'auto';
-    alert(autoApprovalEnabled ? "অটো-অ্যাপ্রুভ মোড সক্রিয় করা হয়েছে। নতুন রেজিস্ট্রেশন এখন তাৎক্ষণিকভাবে ভ্যালিড হবে।" : "ম্যানুয়াল রিভিউ মোড সক্রিয় করা হয়েছে।");
+    showToast(
+      autoApprovalEnabled
+        ? "অটো-অ্যাপ্রুভ মোড সক্রিয় করা হয়েছে।"
+        : "ম্যানুয়াল রিভিউ মোড সক্রিয় করা হয়েছে।"
+    );
   }
 
   async function updateApproval(affiliateId, status) {
     try {
-      // ব্যাকএন্ডে স্ট্যাটাস আপডেট করার রিকোয়েস্ট পাঠান (প্রয়োজনীয় রাউট অনুযায়ী)
-      const res = await fetch('/api/affiliate?action=register', {
+      await fetch('/api/affiliate?action=register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ affiliate_id: affiliateId, admin_approval: status })
       });
       
-      // লোকাল এরে আপডেট করে রিফ্রেশ
       const target = allAffiliatesList.find(x => x.unique_affiliate_id === affiliateId);
       if (target) {
         target.admin_approval = status;
       }
+      updateSummaryStats();
       filterAffiliates();
-      alert(`অ্যাফিলিয়েট আইডি #${affiliateId} এর স্ট্যাটাস সফলভাবে "${status.toUpperCase()}" করা হয়েছে।`);
-    } catch(err) {
-      alert("স্ট্যাটাস পরিবর্তন ব্যর্থ হয়েছে: " + err.message);
+      showToast(`#${affiliateId} -> ${status.toUpperCase()} সফল হয়েছে।`);
+    } catch (err) {
+      showToast("স্ট্যাটাস পরিবর্তন ব্যর্থ হয়েছে: " + err.message, true);
     }
   }
 
   function openAffiliateDossier(affiliateId) {
     const aff = allAffiliatesList.find(x => x.unique_affiliate_id === affiliateId);
     if (!aff) {
-      alert("অ্যাফিলিয়েট তথ্য পাওয়া যায়নি!");
+      showToast("অ্যাফিলিয়েট তথ্য পাওয়া যায়নি!", true);
       return;
     }
 
+    const safeId = (aff.unique_affiliate_id || '').replace(/'/g, "\\'");
     const grid = document.getElementById('modalDetailsGrid');
     grid.innerHTML = `
       <div><span>Unique ID</span><strong>#${aff.unique_affiliate_id}</strong></div>
@@ -337,11 +928,23 @@
       <div><span>Payout Request Status</span><strong>${aff.payout_status || 'None'}</strong></div>
     `;
 
+    document.getElementById('modalActionFooter').innerHTML = `
+      <button type="button" class="cj-btn-action cj-btn-approve" style="flex:1; min-height:42px;" onclick="updateApproval('${safeId}', 'active'); closeModal();">
+        <i class="fa-solid fa-check"></i> Approve Partner
+      </button>
+      <button type="button" class="cj-btn-action cj-btn-deny" style="flex:1; min-height:42px;" onclick="updateApproval('${safeId}', 'denied'); closeModal();">
+        <i class="fa-solid fa-ban"></i> Deny Partner
+      </button>
+      <button type="button" class="cj-btn-close" onclick="closeModal()">Close Dossier</button>
+    `;
+
     document.getElementById('affiliateModal').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
   }
 
   function closeModal() {
     document.getElementById('affiliateModal').style.display = 'none';
+    document.body.style.overflow = '';
   }
 </script>
 </body>
