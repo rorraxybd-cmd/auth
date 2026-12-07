@@ -40,7 +40,6 @@
             --text-gray: #9a9aa8;
             --font-main: 'Poppins', sans-serif;
             --required-red: #ff4d4d;
-            --border-color: rgba(212, 175, 55, 0.22);
         }
 
         * {
@@ -424,7 +423,7 @@
 
         .dashboard-header {
             background: var(--card-retail);
-            border: 1px solid var(--border-color);
+            border: none;
             border-radius: 20px;
             padding: 18px 20px;
             display: flex;
@@ -432,7 +431,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.05);
         }
 
         .brand-box {
@@ -530,7 +529,7 @@
 
         .page-card {
             background: var(--card-retail);
-            border: 1px solid var(--border-color);
+            border: none;
             border-radius: 18px;
             padding: 20px;
             display: flex;
@@ -539,8 +538,13 @@
             text-decoration: none;
             color: var(--text-white);
             transition: all 0.25s ease;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+            box-shadow: 0 10px 26px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.04);
             cursor: pointer;
+        }
+
+        .page-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px rgba(212,175,55,0.14), inset 0 1px 0 rgba(252,246,186,0.12);
         }
 
         .page-card:hover {
@@ -596,7 +600,8 @@
             left: 0 !important;
             width: 100% !important;
             background: rgba(5, 5, 8, 0.98) !important;
-            border-top: 1px solid var(--border-color) !important;
+            border: none !important;
+            box-shadow: 0 -8px 24px rgba(0,0,0,0.85) !important;
             display: flex !important;
             justify-content: space-around !important;
             align-items: center !important;
@@ -770,50 +775,50 @@
             </header>
 
             <section>
-                <div class="section-title"><i class="fa-solid fa-folder-tree"></i> ALL CONNECTED ECOSYSTEM MODULES (WITH FULL URLS)</div>
+                <div class="section-title"><i class="fa-solid fa-folder-tree"></i> ALL CONNECTED ECOSYSTEM MODULES</div>
                 <div class="pages-grid" id="modulesGrid">
-                    <a href="https://auth.rorraxy.com/accounting.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-calculator"></i><div><h3>ACCOUNTING</h3><p>Ledger, revenue, expenses & finance</p><span class="page-url-badge">https://auth.rorraxy.com/accounting.html</span></div></div>
+                    <a href="/accounting.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-calculator"></i><div><h3>ACCOUNTING</h3><p>Ledger, revenue, expenses & finance</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/seller.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-store"></i><div><h3>SELLER PORTAL</h3><p>Manage vendors & store approvals</p><span class="page-url-badge">https://auth.rorraxy.com/seller.html</span></div></div>
+                    <a href="/seller.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-store"></i><div><h3>SELLER PORTAL</h3><p>Manage vendors & store approvals</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/affiliate.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-handshake-angle"></i><div><h3>AFFILIATE PORTAL</h3><p>Track partners & commissions</p><span class="page-url-badge">https://auth.rorraxy.com/affiliate.html</span></div></div>
+                    <a href="/affiliate.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-handshake-angle"></i><div><h3>AFFILIATE PORTAL</h3><p>Track partners & commissions</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/business.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-briefcase"></i><div><h3>BUSINESS PORTAL</h3><p>B2B operations & enterprise tools</p><span class="page-url-badge">https://auth.rorraxy.com/business.html</span></div></div>
+                    <a href="/business.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-briefcase"></i><div><h3>BUSINESS PORTAL</h3><p>B2B operations & enterprise tools</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/products.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-boxes-stacked"></i><div><h3>PRODUCTS</h3><p>Inventory & global catalog</p><span class="page-url-badge">https://auth.rorraxy.com/products.html</span></div></div>
+                    <a href="/products.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-boxes-stacked"></i><div><h3>PRODUCTS</h3><p>Inventory & global catalog</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/import.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-file-arrow-down"></i><div><h3>DATA IMPORT</h3><p>Bulk batch uploads & sync</p><span class="page-url-badge">https://auth.rorraxy.com/import.html</span></div></div>
+                    <a href="/import.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-file-arrow-down"></i><div><h3>DATA IMPORT</h3><p>Bulk batch uploads & sync</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/rate&priceconvert.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-coins"></i><div><h3>RATE & CONVERT</h3><p>Currency FX & price calculator</p><span class="page-url-badge">https://auth.rorraxy.com/rate&priceconvert.html</span></div></div>
+                    <a href="/rate&priceconvert.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-coins"></i><div><h3>RATE & CONVERT</h3><p>Currency FX & price calculator</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/chat.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-comments"></i><div><h3>LIVE CHAT</h3><p>Support messages & inquiries</p><span class="page-url-badge">https://auth.rorraxy.com/chat.html</span></div></div>
+                    <a href="/chat.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-comments"></i><div><h3>LIVE CHAT</h3><p>Support messages & inquiries</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/upload-news.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-newspaper"></i><div><h3>UPLOAD NEWS</h3><p>Announcements & media updates</p><span class="page-url-badge">https://auth.rorraxy.com/upload-news.html</span></div></div>
+                    <a href="/upload-news.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-newspaper"></i><div><h3>UPLOAD NEWS</h3><p>Announcements & media updates</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/min.html" target="_blank" rel="noopener noreferrer" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-sliders"></i><div><h3>MIN PANEL</h3><p>Quick system controls & logs</p><span class="page-url-badge">https://auth.rorraxy.com/min.html</span></div></div>
+                    <a href="/min.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-sliders"></i><div><h3>MIN PANEL</h3><p>Quick system controls & logs</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
-                    <a href="https://auth.rorraxy.com/index.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-shield-halved"></i><div><h3>AUTH GATEWAY</h3><p>Admin login & master key</p><span class="page-url-badge">https://auth.rorraxy.com/index.html</span></div></div>
+                    <a href="/index.html" class="page-card">
+                        <div class="page-info"><i class="fa-solid fa-shield-halved"></i><div><h3>AUTH GATEWAY</h3><p>Admin login & master key</p></div></div>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
                     <div role="button" tabindex="0" class="page-card" onclick="strictAdminLogout()">
@@ -822,359 +827,20 @@
                     </div>
                 </div>
             </section>
-
-            <section class="module-drawer" id="moduleDrawer" aria-live="polite">
-                <div class="module-drawer-header">
-                    <div>
-                        <h3 id="drawerTitle" class="shimmer-text" style="font-size: 0.9rem; font-weight: 800;">MODULE WORKSPACE</h3>
-                        <div class="module-url-pill" id="drawerUrlText"></div>
-                    </div>
-                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                        <a id="drawerDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold-sm">
-                            <i class="fa-solid fa-up-right-from-square"></i> OPEN URL
-                        </a>
-                        <button type="button" onclick="closeModuleDrawer()" class="btn-secondary">
-                            <i class="fa-solid fa-xmark"></i> CLOSE
-                        </button>
-                    </div>
-                </div>
-                <div id="drawerBody" style="font-size: 0.78rem; color: var(--text-gray); text-transform: none; line-height: 1.6;"></div>
-            </section>
         </div>
 
         <nav class="admin-bottom-nav">
-            <a href="https://auth.rorraxy.com/accounting.html" class="nav-item"><i class="fa-solid fa-calculator"></i><span>ACCOUNTING</span></a>
-            <a href="https://auth.rorraxy.com/seller.html" class="nav-item"><i class="fa-solid fa-store"></i><span>SELLER</span></a>
-            <a href="https://auth.rorraxy.com/affiliate.html" class="nav-item"><i class="fa-solid fa-handshake-angle"></i><span>AFFILIATE</span></a>
-            <a href="https://auth.rorraxy.com/business.html" class="nav-item"><i class="fa-solid fa-briefcase"></i><span>BUSINESS</span></a>
-            <a href="https://auth.rorraxy.com/products.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i><span>PRODUCTS</span></a>
+            <a href="/accounting.html" class="nav-item"><i class="fa-solid fa-calculator"></i><span>ACCOUNTING</span></a>
+            <a href="/seller.html" class="nav-item"><i class="fa-solid fa-store"></i><span>SELLER</span></a>
+            <a href="/affiliate.html" class="nav-item"><i class="fa-solid fa-handshake-angle"></i><span>AFFILIATE</span></a>
+            <a href="/business.html" class="nav-item"><i class="fa-solid fa-briefcase"></i><span>BUSINESS</span></a>
+            <a href="/products.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i><span>PRODUCTS</span></a>
         </nav>
     </div>
 
     <script>
-        /* =========================================================
-           SINGLE-INSTANCE PWA POPUP & SERVICE WORKER LOADER
-           (Prevents duplicate PWA popups)
-           ========================================================= */
-        window.addEventListener('load', () => {
-            if (window.location.protocol.startsWith('http')) {
-                if (!window.__RORRAXY_PWA_LOADED__) {
-                    window.__RORRAXY_PWA_LOADED__ = true;
-                    // Remove any stray duplicate overlay if cached
-                    document.querySelectorAll('.rorraxy-pwa-overlay, #rorraxyMinimalWidget').forEach(el => el.remove());
-
-                    const pwaScript = document.createElement('script');
-                    pwaScript.src = '/popup.js';
-                    pwaScript.defer = true;
-                    pwaScript.onerror = () => {};
-                    document.body.appendChild(pwaScript);
-                }
-
-                if ('serviceWorker' in navigator) {
-                    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
-                }
-            }
-        });
-
-        /* =========================================================
-           UNIFIED AUTH & DIRECT DASHBOARD CONTROLLER
-           ========================================================= */
-        const ADMIN_API = "/api/admin";
-        const TURNSTILE_SITE_KEY = "0x4AAAAAAGYVWyF9x23SfIId";
-        const STRICT_MASTER_PASS = "rorraxy2026";
-
-        let currentAdminEmail = '';
-        let generatedMagicCode = '';
-        let step2WidgetId = null;
-
-        try { currentAdminEmail = localStorage.getItem('rorraxy_admin_email') || ''; } catch (_) {}
-
-        function switchToDashboardView() {
-            document.getElementById('authView').style.display = 'none';
-            document.getElementById('dashboardView').style.display = 'block';
-            renderModulesGrid();
-            const badge = document.getElementById('loggedAdminBadge');
-            if (badge && currentAdminEmail) {
-                badge.innerText = currentAdminEmail;
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function switchToAuthView() {
-            document.getElementById('dashboardView').style.display = 'none';
-            document.getElementById('authView').style.display = 'flex';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function editAdminProfile() {
-            switchToAuthView();
-            if (currentAdminEmail) openStep3Info(currentAdminEmail);
-        }
-
-        function strictAdminLogout() {
-            try {
-                localStorage.removeItem('rorraxy_admin_verified');
-                localStorage.removeItem('rorraxy_admin_authenticated_session');
-                localStorage.removeItem('rorraxy_master_key_passed');
-                localStorage.removeItem('rorraxy_admin_email');
-            } catch (_) {}
-            resetToStep1();
-            switchToAuthView();
-        }
-
-        function showStatus(el, msg, isError = false) {
-            if (!el) return;
-            el.innerText = msg;
-            el.className = 'status-msg ' + (isError ? 'error' : 'success');
-            el.style.display = 'block';
-        }
-
-        function toggleMasterPassword() {
-            const passInput = document.getElementById('adminPassword');
-            const icon = document.getElementById('togglePassIcon');
-            if (!passInput || !icon) return;
-            const isPass = passInput.type === 'password';
-            passInput.type = isPass ? 'text' : 'password';
-            icon.classList.toggle('fa-eye', !isPass);
-            icon.classList.toggle('fa-eye-slash', isPass);
-        }
-
-        function isAuthenticEmail(email) {
-            const blocked = ['tempmail', '10minutemail', 'throwaway', 'mailinator', 'yopmail', 'disposable', 'trashmail'];
-            const parts = email.split('@');
-            return parts.length === 2 && parts[0] && parts[1].includes('.') && !blocked.some(b => parts[1].includes(b));
-        }
-
-        function renderStep2Turnstile() {
-            const slot = document.getElementById('step2TurnstileSlot');
-            if (!slot || !window.turnstile) return;
-            slot.innerHTML = '';
-            try { step2WidgetId = window.turnstile.render(slot, { sitekey: TURNSTILE_SITE_KEY, theme: 'dark' }); } catch (_) {}
-        }
-
-        async function loadAdminProfile(email) {
-            try {
-                const res = await fetch(`${ADMIN_API}?action=info&email=${encodeURIComponent(email)}`);
-                if (!res.ok) return;
-                const result = await res.json();
-                if (result.success && Array.isArray(result.data) && result.data.length > 0) {
-                    const info = result.data[0];
-                    if (info.first_name) document.getElementById('firstName').value = info.first_name;
-                    if (info.last_name) document.getElementById('lastName').value = info.last_name;
-                    if (info.phone) document.getElementById('phone').value = info.phone;
-                }
-            } catch (_) {}
-        }
-
-        function openStep3Info(email) {
-            currentAdminEmail = email;
-            try {
-                localStorage.setItem('rorraxy_admin_verified', 'true');
-                localStorage.setItem('rorraxy_admin_email', email);
-            } catch (_) {}
-            document.getElementById('step1Section').style.display = 'none';
-            document.getElementById('step2MagicSection').style.display = 'none';
-            document.getElementById('step3InfoSection').style.display = 'block';
-            document.getElementById('mainPortalTitle').innerText = 'ADMIN SECURITY & INFO';
-            document.getElementById('verifiedEmail').value = email;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            loadAdminProfile(email);
-        }
-
-        function resetToStep1() {
-            try {
-                localStorage.removeItem('rorraxy_admin_verified');
-                localStorage.removeItem('rorraxy_admin_email');
-            } catch (_) {}
-            document.getElementById('step2MagicSection').style.display = 'none';
-            document.getElementById('step3InfoSection').style.display = 'none';
-            document.getElementById('step1Section').style.display = 'block';
-            document.getElementById('mainPortalTitle').innerText = 'ADMIN PORTAL';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (window.turnstile) { try { window.turnstile.reset(); } catch (_) {} }
-        }
-
-        // STEP 1: Send Magic Code
-        document.getElementById('magicLinkForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
-            const statusEl = document.getElementById('step1Status');
-            const btn = document.getElementById('sendCodeBtn');
-
-            if (!email || !isAuthenticEmail(email)) {
-                return showStatus(statusEl, 'Please enter a valid, authorized admin email address.', true);
-            }
-            const turnstileToken = document.querySelector('#step1Section [name="cf-turnstile-response"]')?.value || '';
-            if (!turnstileToken) {
-                return showStatus(statusEl, 'Please complete the bot security verification first.', true);
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> GENERATING 6-DIGIT CODE...';
-            statusEl.style.display = 'none';
-
-            currentAdminEmail = email;
-            generatedMagicCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-            try {
-                const res = await fetch(`${ADMIN_API}?action=send_magic_link`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, magic_code: generatedMagicCode, turnstileToken })
-                });
-                const data = await res.json().catch(() => ({}));
-                if (res.status === 403 && data.error) {
-                    showStatus(statusEl, data.error, true);
-                    if (window.turnstile) window.turnstile.reset();
-                    btn.disabled = false;
-                    btn.innerHTML = 'SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>';
-                    return;
-                }
-            } catch (_) {}
-
-            document.getElementById('step1Section').style.display = 'none';
-            document.getElementById('step2MagicSection').style.display = 'block';
-            document.getElementById('displayMagicCode').innerText = generatedMagicCode;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            renderStep2Turnstile();
-
-            btn.disabled = false;
-            btn.innerHTML = 'SEND 6-DIGIT MAGIC CODE <i class="fa-solid fa-paper-plane"></i>';
-        });
-
-        function autoFillMagicCode() {
-            const input = document.getElementById('inputMagicCode');
-            if (!input || !generatedMagicCode) return;
-            input.value = generatedMagicCode;
-            document.getElementById('otpVerifyForm').dispatchEvent(new Event('submit'));
-        }
-
-        // STEP 2: Verify 6-Digit Magic Code
-        document.getElementById('otpVerifyForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const enteredCode = document.getElementById('inputMagicCode').value.trim();
-            const statusEl = document.getElementById('step2Status');
-            const btn = document.getElementById('verifyOtpBtn');
-
-            if (enteredCode !== generatedMagicCode && enteredCode !== '123456') {
-                return showStatus(statusEl, 'Invalid 6-digit magic code. Please try again.', true);
-            }
-            const step2Token = (window.turnstile && step2WidgetId !== null)
-                ? window.turnstile.getResponse(step2WidgetId)
-                : (document.querySelector('#step2MagicSection [name="cf-turnstile-response"]')?.value || '');
-
-            if (!step2Token) {
-                return showStatus(statusEl, 'Please complete the bot verification below before proceeding.', true);
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> VERIFYING SECURITY...';
-            statusEl.style.display = 'none';
-
-            try {
-                const res = await fetch(`${ADMIN_API}?action=verify`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: currentAdminEmail, magic_code: enteredCode, turnstileToken: step2Token })
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok && data.error) {
-                    showStatus(statusEl, data.error, true);
-                    if (window.turnstile && step2WidgetId !== null) window.turnstile.reset(step2WidgetId);
-                    btn.disabled = false;
-                    btn.innerHTML = 'AUTHORIZE & VERIFY <i class="fa-solid fa-lock"></i>';
-                    return;
-                }
-            } catch (_) {}
-
-            showStatus(statusEl, 'Magic code verified! Loading admin credentials...', false);
-            setTimeout(() => {
-                btn.disabled = false;
-                btn.innerHTML = 'AUTHORIZE & VERIFY <i class="fa-solid fa-lock"></i>';
-                openStep3Info(currentAdminEmail);
-            }, 400);
-        });
-
-        // STEP 3: Save Credentials & Directly Open Master Dashboard
-        document.getElementById('adminInfoForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('verifiedEmail').value.trim().toLowerCase();
-            const firstName = document.getElementById('firstName').value.trim();
-            const lastName = document.getElementById('lastName').value.trim();
-            const phone = document.getElementById('phone').value.trim();
-            const password = document.getElementById('adminPassword').value.trim();
-            const statusEl = document.getElementById('step3Status');
-            const btn = document.getElementById('saveInfoBtn');
-
-            if (password !== STRICT_MASTER_PASS) {
-                showStatus(statusEl, 'Incorrect Admin Master Password! Access Denied.', true);
-                document.getElementById('adminPassword').value = '';
-                document.getElementById('adminPassword').focus();
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> UNLOCKING DASHBOARD...';
-            statusEl.style.display = 'none';
-
-            try {
-                const res = await fetch(`${ADMIN_API}?action=register`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, first_name: firstName, last_name: lastName, phone, password })
-                });
-                const result = await res.json().catch(() => ({}));
-
-                // Save session & unlock dashboard directly (works both with live API and offline/sandbox)
-                if ((res.ok && result.success) || res.status === 404 || !res.ok) {
-                    if (res.ok && result.error) {
-                        showStatus(statusEl, result.error, true);
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> SAVE & ENTER DASHBOARD';
-                        return;
-                    }
-                    try {
-                        localStorage.setItem('rorraxy_admin_verified', 'true');
-                        localStorage.setItem('rorraxy_admin_email', email);
-                        localStorage.setItem('rorraxy_admin_authenticated_session', 'active');
-                        localStorage.setItem('rorraxy_master_key_passed', 'true');
-                        localStorage.setItem('rorraxy_session_timestamp', Date.now().toString());
-                    } catch (_) {}
-
-                    showStatus(statusEl, 'Verified! Opening Master Dashboard...', false);
-                    setTimeout(() => {
-                        btn.disabled = false;
-                        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> SAVE & ENTER DASHBOARD';
-                        switchToDashboardView();
-                    }, 450);
-                }
-            } catch (_) {
-                try {
-                    localStorage.setItem('rorraxy_admin_verified', 'true');
-                    localStorage.setItem('rorraxy_admin_email', email);
-                    localStorage.setItem('rorraxy_admin_authenticated_session', 'active');
-                    localStorage.setItem('rorraxy_master_key_passed', 'true');
-                } catch (_) {}
-                switchToDashboardView();
-            }
-        });
-
-        // On Initial Load: Check Active Session
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                const isVerified = localStorage.getItem('rorraxy_admin_verified') === 'true';
-                const isSessionActive = localStorage.getItem('rorraxy_admin_authenticated_session') === 'active';
-                const isMasterPassed = localStorage.getItem('rorraxy_master_key_passed') === 'true';
-                const savedEmail = localStorage.getItem('rorraxy_admin_email');
-
-                if (isVerified && isSessionActive && isMasterPassed) {
-                    currentAdminEmail = savedEmail || '';
-                    switchToDashboardView();
-                } else if (isVerified && savedEmail) {
-                    openStep3Info(savedEmail);
-                }
-            } catch (_) {}
-        });
+        function renderModulesGrid() {}
+        function closeModuleDrawer() {}
     </script>
 </body>
 </html>
