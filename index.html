@@ -581,6 +581,61 @@
             font-size: 0.82rem;
         }
 
+        .page-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .open-tab-btn {
+            background: rgba(212, 175, 55, 0.14);
+            color: var(--gold-solid);
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .open-tab-btn:hover {
+            background: var(--gold-gradient);
+            color: #030305;
+        }
+
+        .module-drawer {
+            display: none;
+            background: var(--card-retail);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+            animation: softFadeUp 0.25s ease;
+        }
+
+        .module-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+        }
+
+        .module-url-pill {
+            font-size: 0.68rem;
+            color: var(--gold-solid);
+            background: rgba(212, 175, 55, 0.08);
+            padding: 6px 10px;
+            border-radius: 8px;
+            text-transform: none;
+            word-break: break-all;
+        }
+
         .admin-bottom-nav {
             position: fixed !important;
             bottom: 0 !important;
@@ -761,53 +816,26 @@
             </header>
 
             <section>
-                <div class="section-title"><i class="fa-solid fa-folder-tree"></i> ALL CONNECTED ECOSYSTEM MODULES</div>
-                <div class="pages-grid">
-                    <a href="/accounting.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-calculator"></i><div><h3>ACCOUNTING</h3><p>Ledger, revenue, expenses & finance</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/seller.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-store"></i><div><h3>SELLER PORTAL</h3><p>Manage vendors & store approvals</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/affiliate.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-handshake-angle"></i><div><h3>AFFILIATE PORTAL</h3><p>Track partners & commissions</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/business.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-briefcase"></i><div><h3>BUSINESS PORTAL</h3><p>B2B operations & enterprise tools</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/products.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-boxes-stacked"></i><div><h3>PRODUCTS</h3><p>Inventory & global catalog</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/import.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-file-arrow-down"></i><div><h3>DATA IMPORT</h3><p>Bulk batch uploads & sync</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/rate&priceconvert.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-coins"></i><div><h3>RATE & CONVERT</h3><p>Currency FX & price calculator</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/chat.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-comments"></i><div><h3>LIVE CHAT</h3><p>Support messages & inquiries</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/upload-news.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-newspaper"></i><div><h3>UPLOAD NEWS</h3><p>Announcements & media updates</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <a href="/min.html" class="page-card">
-                        <div class="page-info"><i class="fa-solid fa-sliders"></i><div><h3>MIN PANEL</h3><p>Quick system controls & logs</p></div></div>
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </a>
-                    <div role="button" tabindex="0" class="page-card" onclick="strictAdminLogout()">
-                        <div class="page-info" style="color: #ff4d4d;"><i class="fa-solid fa-right-from-bracket" style="background: none; -webkit-text-fill-color: #ff4d4d;"></i><div><h3 style="color: #ff4d4d;">LOGOUT / LOCK</h3><p>End active admin session</p></div></div>
-                        <i class="fa-solid fa-chevron-right" style="color: #ff4d4d;"></i>
+                <div class="section-title"><i class="fa-solid fa-folder-tree"></i> ALL CONNECTED ECOSYSTEM MODULES (WITH FULL URLS)</div>
+                <div class="pages-grid" id="modulesGrid"></div>
+            </section>
+
+            <section class="module-drawer" id="moduleDrawer" aria-live="polite">
+                <div class="module-drawer-header">
+                    <div>
+                        <h3 id="drawerTitle" class="shimmer-text" style="font-size: 0.9rem; font-weight: 800;">MODULE WORKSPACE</h3>
+                        <div class="module-url-pill" id="drawerUrlText"></div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <a id="drawerDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold-sm">
+                            <i class="fa-solid fa-up-right-from-square"></i> OPEN URL
+                        </a>
+                        <button type="button" onclick="closeModuleDrawer()" class="btn-secondary">
+                            <i class="fa-solid fa-xmark"></i> CLOSE
+                        </button>
                     </div>
                 </div>
+                <div id="drawerBody" style="font-size: 0.78rem; color: var(--text-gray); text-transform: none; line-height: 1.6;"></div>
             </section>
         </div>
 
@@ -856,11 +884,150 @@
         let generatedMagicCode = '';
         let step2WidgetId = null;
 
+        const ECOSYSTEM_MODULES = [
+            { id: 'accounting', name: 'ACCOUNTING', path: '/accounting.html', icon: 'fa-calculator', desc: 'Ledger, revenue, expenses & finance' },
+            { id: 'seller', name: 'SELLER PORTAL', path: '/seller.html', icon: 'fa-store', desc: 'Manage vendors & store approvals' },
+            { id: 'affiliate', name: 'AFFILIATE PORTAL', path: '/affiliate.html', icon: 'fa-handshake-angle', desc: 'Track partners & commissions' },
+            { id: 'business', name: 'BUSINESS PORTAL', path: '/business.html', icon: 'fa-briefcase', desc: 'B2B operations & enterprise tools' },
+            { id: 'products', name: 'PRODUCTS', path: '/products.html', icon: 'fa-boxes-stacked', desc: 'Inventory & global catalog' },
+            { id: 'import', name: 'DATA IMPORT', path: '/import.html', icon: 'fa-file-arrow-down', desc: 'Bulk batch uploads & sync' },
+            { id: 'rate', name: 'RATE & CONVERT', path: '/rate&priceconvert.html', icon: 'fa-coins', desc: 'Currency FX & price calculator' },
+            { id: 'chat', name: 'LIVE CHAT', path: '/chat.html', icon: 'fa-comments', desc: 'Support messages & inquiries' },
+            { id: 'news', name: 'UPLOAD NEWS', path: '/upload-news.html', icon: 'fa-newspaper', desc: 'Announcements & media updates' },
+            { id: 'min', name: 'MIN PANEL', path: '/min.html', icon: 'fa-sliders', desc: 'Quick system controls & logs' }
+        ];
+
+        function buildFullUrl(path) {
+            try {
+                const origin = (window.location.origin && window.location.origin !== 'null')
+                    ? window.location.origin
+                    : 'https://auth.rorraxy.com';
+                return `${origin}${path}`;
+            } catch (_) {
+                return `https://auth.rorraxy.com${path}`;
+            }
+        }
+
+        function renderModulesGrid() {
+            const grid = document.getElementById('modulesGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            ECOSYSTEM_MODULES.forEach((mod) => {
+                const fullUrl = buildFullUrl(mod.path);
+                const card = document.createElement('div');
+                card.className = 'page-card';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.innerHTML = `
+                    <div class="page-info">
+                        <i class="fa-solid ${mod.icon}"></i>
+                        <div>
+                            <h3>${mod.name}</h3>
+                            <p>${mod.desc}</p>
+                            <p style="color: var(--gold-solid); margin-top: 3px; word-break: break-all;">${fullUrl}</p>
+                        </div>
+                    </div>
+                    <div class="page-meta-row">
+                        <a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="open-tab-btn" onclick="event.stopPropagation()" title="Open Direct URL">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModuleWorkspace(mod, fullUrl));
+                grid.appendChild(card);
+            });
+
+            const lockCard = document.createElement('div');
+            lockCard.className = 'page-card';
+            lockCard.setAttribute('role', 'button');
+            lockCard.setAttribute('tabindex', '0');
+            lockCard.onclick = strictAdminLogout;
+            lockCard.innerHTML = `
+                <div class="page-info" style="color: #ff4d4d;">
+                    <i class="fa-solid fa-right-from-bracket" style="background: none; -webkit-text-fill-color: #ff4d4d;"></i>
+                    <div>
+                        <h3 style="color: #ff4d4d;">LOGOUT / LOCK</h3>
+                        <p>End active admin session</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #ff4d4d;"></i>
+            `;
+            grid.appendChild(lockCard);
+        }
+
+        function openModuleWorkspace(mod, fullUrl) {
+            const drawer = document.getElementById('moduleDrawer');
+            const titleEl = document.getElementById('drawerTitle');
+            const urlEl = document.getElementById('drawerUrlText');
+            const linkEl = document.getElementById('drawerDirectLink');
+            const bodyEl = document.getElementById('drawerBody');
+            if (!drawer || !titleEl || !urlEl || !linkEl || !bodyEl) return;
+
+            titleEl.innerText = mod.name;
+            urlEl.innerText = `Target URL: ${fullUrl}`;
+            linkEl.href = fullUrl;
+            bodyEl.innerHTML = `
+                <p style="margin-bottom: 10px;">
+                    If <strong>${fullUrl}</strong> shows <em>"This site can't be reached"</em>, verify that your DNS / Cloudflare Pages / server hosts <strong>${mod.path}</strong> under the active domain or <code>ui/</code> directory.
+                </p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-secondary" onclick="copyModuleUrl('${fullUrl.replace(/'/g, "\\'")}')">
+                        <i class="fa-solid fa-copy"></i> Copy URL
+                    </button>
+                    <button type="button" class="btn-gold-sm" onclick="probeModuleUrl('${fullUrl.replace(/'/g, "\\'")}')">
+                        <i class="fa-solid fa-stethoscope"></i> Check Reachability
+                    </button>
+                </div>
+                <div id="probeResult" style="margin-top: 10px; font-weight: 600;"></div>
+            `;
+            drawer.style.display = 'block';
+            drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeModuleDrawer() {
+            const drawer = document.getElementById('moduleDrawer');
+            if (drawer) drawer.style.display = 'none';
+        }
+
+        function copyModuleUrl(url) {
+            try {
+                const temp = document.createElement('textarea');
+                temp.value = url;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                const resEl = document.getElementById('probeResult');
+                if (resEl) {
+                    resEl.style.color = '#4ade80';
+                    resEl.innerText = `Copied URL: ${url}`;
+                }
+            } catch (_) {}
+        }
+
+        async function probeModuleUrl(url) {
+            const resEl = document.getElementById('probeResult');
+            if (!resEl) return;
+            resEl.style.color = '#fcf6ba';
+            resEl.innerText = 'Checking URL reachability...';
+            try {
+                await fetch(url, { mode: 'no-cors', cache: 'no-store' });
+                resEl.style.color = '#4ade80';
+                resEl.innerText = `Network request reached ${url}. If browser still fails, check DNS / server routing for this path.`;
+            } catch (_) {
+                resEl.style.color = '#ff6b6b';
+                resEl.innerText = `Could not reach ${url}. Check domain DNS, SSL, or file deployment path.`;
+            }
+        }
+
         try { currentAdminEmail = localStorage.getItem('rorraxy_admin_email') || ''; } catch (_) {}
 
         function switchToDashboardView() {
             document.getElementById('authView').style.display = 'none';
             document.getElementById('dashboardView').style.display = 'block';
+            renderModulesGrid();
             const badge = document.getElementById('loggedAdminBadge');
             if (badge && currentAdminEmail) {
                 badge.innerText = currentAdminEmail;
