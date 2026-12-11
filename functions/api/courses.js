@@ -1,13 +1,3 @@
-/**
- * Cloudflare Pages Function: /api/courses
- * D1 Database Binding Name: DB (env.DB)
- * Supports:
- * - GET: Fetch all 35 courses + episodes + feed creatives
- * - POST: Bulk upload multiple YouTube Share links for a course & unlock it
- * - PUT: Edit existing episode (title, episode_no, youtube_url, show_in_feed) & update course keywords/category
- * - DELETE: Remove an episode (and auto-revert course to coming_soon if 0 episodes remain)
- */
-
 function extractYouTubeVideoId(rawUrl) {
   const str = String(rawUrl || '').trim();
   if (!str) return '';
