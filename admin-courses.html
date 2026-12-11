@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rorraxy Admin - 35 Craft Courses Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg: #050509;
+  --card: #0d0d16;
+  --surface: #151522;
+  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 45%, #b38728 100%);
+  --gold-solid: #d4af37;
+  --pink: #ff2a85;
+  --text: #ffffff;
+  --muted: #9ca3af;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+.admin-container { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top-header {
+  background: var(--card); border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand-title {
+  font-size: 1rem; font-weight: 800; letter-spacing: 0.6px;
+  background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.panel-card {
+  background: var(--card); border-radius: 14px; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.badge-pill {
+  font-size: 0.6rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+}
+.badge-unlocked { background: rgba(255, 42, 133, 0.2); color: #ff2a85; }
+.badge-coming { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+
+label { font-size: 0.68rem; font-weight: 700; color: #fcf6ba; display: block; margin-bottom: 4px; text-transform: uppercase; }
+input, select {
+  width: 100%; background: var(--surface); color: #fff; border: none;
+  border-radius: 10px; padding: 9px 12px; font-size: 0.8rem; outline: none;
+}
+
+.episode-draft-row, .existing-ep-row {
+  background: var(--surface); border-radius: 10px; padding: 8px;
+  display: grid; grid-template-columns: 64px 1fr 1.4fr auto auto; gap: 8px; align-items: center;
+}
+@media (max-width: 640px) {
+  .episode-draft-row, .existing-ep-row { grid-template-columns: 1fr; }
+}
+.btn-gold {
+  background: var(--gold); color: #000; font-weight: 800; font-size: 0.78rem;
+  padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer;
+}
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08); color: #fff; font-weight: 700; font-size: 0.72rem;
+  padding: 7px 12px; border-radius: 9px; border: none; cursor: pointer;
+}
+.btn-danger {
+  background: rgba(255, 42, 133, 0.16); color: #ff2a85; font-weight: 800; font-size: 0.72rem;
+  padding: 7px 10px; border-radius: 9px; border: none; cursor: pointer;
+}
+.toast {
+  position: fixed; top: 16px; right: 16px; background: #141422; color: #fcf6ba;
+  padding: 9px 16px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+  display: none; z-index: 9999;
+}
+</style>
+</head>
+<body>
+
+<div id="toastMsg" class="toast"></div>
+
+<div class="admin-container">
+  <div class="top-header">
+    <div class="brand-title">COURSE MANAGER</div>
+    <button type="button" class="btn-secondary" onclick="loadAllCourses()"><i class="fa-solid fa-rotate"></i> SYNC</button>
+  </div>
+
+  <!-- Course Dropdown Selector & Editor -->
+  <div class="panel-card" id="courseEditorPanel">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+      <div>
+        <label>COURSE (35)</label>
+        <select id="courseDropdownSelect" onchange="selectCourseForEditing(this.value)"></select>
+      </div>
+      <span id="editorCourseBadge" class="badge-pill badge-coming" style="margin-bottom:4px;">COMING SOON</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div>
+        <label>CATEGORY</label>
+        <select id="editorCategorySelect">
+          <option value="elements">ELEMENT</option>
+          <option value="tools-machine">TOOLS & MACHINE</option>
+          <option value="cloth">CLOTH</option>
+          <option value="jewelry">JEWELRY</option>
+          <option value="wall-art-decor">WALL ART & DECOR</option>
+          <option value="luxury-gifts">LUXURY GIFTS</option>
+          <option value="lamps-lighting">LAMPS & LIGHTING</option>
+          <option value="pottery-clay">POTTERY & CLAY</option>
+          <option value="watches">WATCHES & WOOD</option>
+          <option value="shoes">SHOES</option>
+          <option value="accessories">ACCESSORIES</option>
+        </select>
+      </div>
+      <div>
+        <label>ELEMENTS / TOOLS TAGS</label>
+        <input type="text" id="editorKeywordsInput" placeholder="yarn, hook, beads, clay">
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="btn-secondary" onclick="saveCourseMetadataOnly()">SAVE SETTINGS</button>
+    </div>
+
+    <!-- Existing Published Episodes (Editable & Deletable) -->
+    <div style="padding-top:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label style="margin:0;">EPISODES</label>
+        <span id="existingEpCount" style="font-size:0.68rem;color:var(--muted);">0</span>
+      </div>
+      <div id="existingEpisodesContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Bulk Add New Episodes -->
+    <div style="padding-top:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <label style="margin:0;color:#ff2a85;">YOUTUBE SHARE LINKS</label>
+        <button type="button" class="btn-secondary" onclick="addDraftEpisodeRow()"><i class="fa-solid fa-plus"></i> ADD LINK</button>
+      </div>
+      <div id="newEpisodesDraftList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button type="button" class="btn-gold" style="width:100%;margin-top:12px;" onclick="publishAllNewEpisodes()">
+        SAVE & UNLOCK
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COURSES_LOCAL_KEY = 'rorraxy_craft_courses_v1';
+
+const SEED_35_COURSES = [
+  { id: 'crs-1', title: 'Crochet Craft', mapped_category: 'cloth', element_keywords: 'yarn,crochet hook,needle,cotton thread,wool', icon: 'fa-solid fa-mitten', status: 'coming_soon', episodes: [] },
+  { id: 'crs-2', title: 'Jewelry Making', mapped_category: 'jewelry', element_keywords: 'beads,wire,clasp,pliers,gemstone,chain,pendant', icon: 'fa-solid fa-gem', status: 'coming_soon', episodes: [] },
+  { id: 'crs-3', title: 'Leather Craft', mapped_category: 'accessories', element_keywords: 'leather hide,stitching awl,waxed thread,rivet,buckle', icon: 'fa-solid fa-briefcase', status: 'coming_soon', episodes: [] },
+  { id: 'crs-4', title: 'Macrame Craft', mapped_category: 'wall-art-decor', element_keywords: 'macrame cord,wooden ring,dowel,cotton rope', icon: 'fa-solid fa-link', status: 'coming_soon', episodes: [] },
+  { id: 'crs-5', title: 'Sewing & Fabric Craft', mapped_category: 'cloth', element_keywords: 'fabric,sewing needle,thread,scissors,buttons,zipper', icon: 'fa-solid fa-scissors', status: 'coming_soon', episodes: [] },
+  { id: 'crs-6', title: 'Hand Embroidery', mapped_category: 'cloth', element_keywords: 'embroidery hoop,floss,needle,linen fabric', icon: 'fa-solid fa-shirt', status: 'coming_soon', episodes: [] },
+  { id: 'crs-7', title: 'Epoxy Resin Art', mapped_category: 'luxury-gifts', element_keywords: 'epoxy resin,hardener,silicone mold,pigment,mica powder', icon: 'fa-solid fa-droplet', status: 'coming_soon', episodes: [] },
+  { id: 'crs-8', title: 'Candle Making', mapped_category: 'lamps-lighting', element_keywords: 'soy wax,candle wick,fragrance oil,jar,melting pot', icon: 'fa-solid fa-fire-flame-curved', status: 'coming_soon', episodes: [] },
+  { id: 'crs-9', title: 'Pottery & Ceramics', mapped_category: 'pottery-clay', element_keywords: 'pottery clay,glaze,pottery wheel,carving tool,kiln', icon: 'fa-solid fa-hands-holding-circle', status: 'coming_soon', episodes: [] },
+  { id: 'crs-10', title: 'Woodworking & Carving', mapped_category: 'watches', element_keywords: 'wood block,chisel,sandpaper,wood varnish,carving knife', icon: 'fa-solid fa-tree', status: 'coming_soon', episodes: [] },
+  { id: 'crs-11', title: 'Handmade Paper Craft', mapped_category: 'luxury-gifts', element_keywords: 'cardstock,craft paper,glue,paper cutter,deckle', icon: 'fa-solid fa-scroll', status: 'coming_soon', episodes: [] },
+  { id: 'crs-12', title: 'Concrete & Jesmonite Craft', mapped_category: 'wall-art-decor', element_keywords: 'cement,jesmonite,silicone mold,sealer,pigment', icon: 'fa-solid fa-cubes', status: 'coming_soon', episodes: [] },
+  { id: 'crs-13', title: 'Polymer & Air Dry Clay', mapped_category: 'pottery-clay', element_keywords: 'polymer clay,air dry clay,sculpting tools,roller,varnish', icon: 'fa-solid fa-shapes', status: 'coming_soon', episodes: [] },
+  { id: 'crs-14', title: 'Hand Painting & Canvas Art', mapped_category: 'wall-art-decor', element_keywords: 'acrylic paint,paint brush,canvas,palette,easel', icon: 'fa-solid fa-palette', status: 'coming_soon', episodes: [] },
+  { id: 'crs-15', title: 'Miniature Diorama Craft', mapped_category: 'luxury-gifts', element_keywords: 'balsa wood,miniature lights,moss,craft glue,tweezers', icon: 'fa-solid fa-house-chimney', status: 'coming_soon', episodes: [] },
+  { id: 'crs-16', title: 'Artisan Soap Making', mapped_category: 'luxury-gifts', element_keywords: 'soap base,essential oil,soap mold,shea butter,colorant', icon: 'fa-solid fa-pump-soap', status: 'coming_soon', episodes: [] },
+  { id: 'crs-17', title: 'Artificial & Paper Flower Craft', mapped_category: 'luxury-gifts', element_keywords: 'crepe paper,floral wire,floral tape,ribbon,foam sheet', icon: 'fa-solid fa-spa', status: 'coming_soon', episodes: [] },
+  { id: 'crs-18', title: 'Origami & Paper Folding', mapped_category: 'wall-art-decor', element_keywords: 'origami paper,folding bone,washi paper,craft ruler', icon: 'fa-solid fa-paper-plane', status: 'coming_soon', episodes: [] },
+  { id: 'crs-19', title: 'Bamboo & Cane Craft', mapped_category: 'wall-art-decor', element_keywords: 'bamboo strips,cane reed,binding wire,wood polish', icon: 'fa-solid fa-leaf', status: 'coming_soon', episodes: [] },
+  { id: 'crs-20', title: 'Jute & Burlap Craft', mapped_category: 'accessories', element_keywords: 'jute twine,burlap fabric,hessian cloth,hot glue,handle', icon: 'fa-solid fa-bag-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-21', title: 'Dreamcatcher Making', mapped_category: 'wall-art-decor', element_keywords: 'metal hoop,feathers,suede lace,wooden beads,thread', icon: 'fa-solid fa-dharmachakra', status: 'coming_soon', episodes: [] },
+  { id: 'crs-22', title: 'Handmade Doll & Toy Making', mapped_category: 'luxury-gifts', element_keywords: 'plush fabric,fiberfill stuffing,safety eyes,felt sheet', icon: 'fa-solid fa-robot', status: 'coming_soon', episodes: [] },
+  { id: 'crs-23', title: 'Basket Weaving Craft', mapped_category: 'accessories', element_keywords: 'rattan reed,seagrass cord,weaving awl,basket base', icon: 'fa-solid fa-basket-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-24', title: 'Terracotta Art & Pottery', mapped_category: 'pottery-clay', element_keywords: 'terracotta clay,engraving tool,natural slip,clay pot', icon: 'fa-solid fa-jar', status: 'coming_soon', episodes: [] },
+  { id: 'crs-25', title: 'Upcycled & Recycled Craft', mapped_category: 'wall-art-decor', element_keywords: 'chalk paint,decoupage glue,varnish,stencil,brush', icon: 'fa-solid fa-recycle', status: 'coming_soon', episodes: [] },
+  { id: 'crs-26', title: 'Nokshi Kantha Stitch Art', mapped_category: 'cloth', element_keywords: 'cotton quilt fabric,kantha thread,long needle,embroidery frame', icon: 'fa-solid fa-rug', status: 'coming_soon', episodes: [] },
+  { id: 'crs-27', title: 'Handloom & Jamdani Weaving', mapped_category: 'cloth', element_keywords: 'handloom yarn,shuttle,reed,cotton thread,silk thread', icon: 'fa-solid fa-shirt', status: 'coming_soon', episodes: [] },
+  { id: 'crs-28', title: 'Block Print & Batik Dyeing', mapped_category: 'cloth', element_keywords: 'wooden block,fabric dye,batik wax,tjanting tool,cotton cloth', icon: 'fa-solid fa-stamp', status: 'coming_soon', episodes: [] },
+  { id: 'crs-29', title: 'Handmade Jute Bags & Accessories', mapped_category: 'accessories', element_keywords: 'laminated jute,bag handles,zipper,cotton webbing,rivets', icon: 'fa-solid fa-bag-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-30', title: 'Rattan & Cane Furniture Craft', mapped_category: 'wall-art-decor', element_keywords: 'rattan cane,bentwood frame,cane webbing,stapler,lacquer', icon: 'fa-solid fa-chair', status: 'coming_soon', episodes: [] },
+  { id: 'crs-31', title: 'Traditional Reed Mat Weaving', mapped_category: 'wall-art-decor', element_keywords: 'murta reed strips,natural dye,weaving loom,binding fiber', icon: 'fa-solid fa-border-all', status: 'coming_soon', episodes: [] },
+  { id: 'crs-32', title: 'Clay Dolls & Folk Sculpture', mapped_category: 'pottery-clay', element_keywords: 'earthen clay,modeling spatula,mineral paint,brush', icon: 'fa-solid fa-hands-holding-circle', status: 'coming_soon', episodes: [] },
+  { id: 'crs-33', title: 'Handmade Rugs & Floor Mats', mapped_category: 'wall-art-decor', element_keywords: 'tufting gun,monks cloth,rug yarn,carpet backing,trimmer', icon: 'fa-solid fa-layer-group', status: 'coming_soon', episodes: [] },
+  { id: 'crs-34', title: 'Eco Paper Bags & Gift Boxes', mapped_category: 'luxury-gifts', element_keywords: 'kraft paper,board sheet,ribbon handle,scoring board,glue', icon: 'fa-solid fa-bag-shopping', status: 'coming_soon', episodes: [] },
+  { id: 'crs-35', title: 'Boutique Gift Hampers & Floral Decor', mapped_category: 'luxury-gifts', element_keywords: 'gift box,satin ribbon,dried flowers,shredded filler,tag', icon: 'fa-solid fa-gift', status: 'coming_soon', episodes: [] }
+];
+
+let coursesState = [];
+let selectedCourseId = 'crs-1';
+
+function getApiUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('api') || '/api/courses';
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._t);
+  window._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+}
+
+function extractYouTubeId(url) {
+  const s = String(url || '').trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  const patterns = [
+    /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/i,
+    /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
+    /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/i,
+    /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/i,
+    /[?&]v=([a-zA-Z0-9_-]{11})/i
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m && m[1]) return m[1];
+  }
+  return '';
+}
+
+function saveLocalCoursesCache() {
+  try {
+    localStorage.setItem(COURSES_LOCAL_KEY, JSON.stringify(coursesState));
+  } catch (_) {}
+}
+
+function loadLocalCoursesCache() {
+  try {
+    const raw = localStorage.getItem(COURSES_LOCAL_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(SEED_35_COURSES));
+}
+
+async function loadAllCourses() {
+  coursesState = loadLocalCoursesCache();
+  renderCourseSidebar();
+  selectCourseForEditing(selectedCourseId || (coursesState[0] && coursesState[0].id) || 'crs-1');
+
+  try {
+    const res = await fetch(getApiUrl() + (getApiUrl().includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.success && Array.isArray(json.courses) && json.courses.length) {
+        coursesState = json.courses;
+        saveLocalCoursesCache();
+        renderCourseSidebar();
+        selectCourseForEditing(selectedCourseId || coursesState[0].id);
+      }
+    }
+  } catch (_) {}
+}
+
+function renderCourseSidebar() {
+  const unlockedCount = coursesState.filter(c => (c.episodes && c.episodes.length > 0) || c.status === 'unlocked').length;
+  const sel = document.getElementById('courseDropdownSelect');
+  if (!sel) return;
+  sel.innerHTML = coursesState.map((c, idx) => {
+    const epCount = Array.isArray(c.episodes) ? c.episodes.length : 0;
+    const isUnlocked = epCount > 0 || c.status === 'unlocked';
+    const tag = isUnlocked ? `(${epCount} EP)` : '(COMING SOON)';
+    return `<option value="${c.id}" ${c.id === selectedCourseId ? 'selected' : ''}>${idx + 1}. ${c.title} ${tag}</option>`;
+  }).join('');
+  document.title = `Course Manager (${unlockedCount}/35)`;
+}
+
+function selectCourseForEditing(courseId) {
+  selectedCourseId = courseId;
+  const course = coursesState.find(c => c.id === courseId);
+  if (!course) return;
+
+  const eps = Array.isArray(course.episodes) ? course.episodes : [];
+  const isUnlocked = eps.length > 0 || course.status === 'unlocked';
+
+  const badge = document.getElementById('editorCourseBadge');
+  badge.textContent = isUnlocked ? `UNLOCKED (${eps.length})` : 'COMING SOON';
+  badge.className = `badge-pill ${isUnlocked ? 'badge-unlocked' : 'badge-coming'}`;
+
+  document.getElementById('editorCategorySelect').value = course.mapped_category || 'elements';
+  document.getElementById('editorKeywordsInput').value = course.element_keywords || '';
+  document.getElementById('existingEpCount').textContent = `${eps.length} Episode(s)`;
+
+  const existingBox = document.getElementById('existingEpisodesContainer');
+  if (!eps.length) {
+    existingBox.innerHTML = `<div style="font-size:0.72rem;color:var(--muted);padding:6px;">No videos added yet.</div>`;
+  } else {
+    existingBox.innerHTML = eps.map((ep, idx) => `
+      <div class="existing-ep-row" data-ep-id="${ep.id || idx}">
+        <input type="number" class="edit-ep-no" value="${ep.episode_no || (idx + 1)}" min="1">
+        <input type="text" class="edit-ep-title" value="${String(ep.title || '').replace(/"/g, '&quot;')}" placeholder="Episode title">
+        <input type="url" class="edit-ep-url" value="${String(ep.youtube_url || '').replace(/"/g, '&quot;')}" placeholder="YouTube share link">
+        <button type="button" class="btn-secondary" onclick="updateExistingEpisode(${idx}, ${ep.id || 'null'})">UPDATE</button>
+        <button type="button" class="btn-danger" onclick="deleteExistingEpisode(${idx}, ${ep.id || 'null'})"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('newEpisodesDraftList').innerHTML = '';
+  addDraftEpisodeRow();
+}
+
+function addDraftEpisodeRow() {
+  const course = coursesState.find(c => c.id === selectedCourseId);
+  const existingLen = course && Array.isArray(course.episodes) ? course.episodes.length : 0;
+  const draftLen = document.querySelectorAll('#newEpisodesDraftList .episode-draft-row').length;
+  const nextNo = existingLen + draftLen + 1;
+
+  const row = document.createElement('div');
+  row.className = 'episode-draft-row';
+  row.innerHTML = `
+    <input type="number" class="draft-ep-no" value="${nextNo}" min="1" title="Episode No">
+    <input type="text" class="draft-ep-title" placeholder="Episode ${nextNo} title">
+    <input type="url" class="draft-ep-url" placeholder="YouTube share link">
+    <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:0.64rem;cursor:pointer;">
+      <input type="checkbox" class="draft-ep-feed" checked style="width:14px;height:14px;"> Feed
+    </label>
+    <button type="button" class="btn-danger" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+  `;
+  document.getElementById('newEpisodesDraftList').appendChild(row);
+}
+
+async function saveCourseMetadataOnly() {
+  const course = coursesState.find(c => c.id === selectedCourseId);
+  if (!course) return;
+  course.mapped_category = document.getElementById('editorCategorySelect').value;
+  course.element_keywords = document.getElementById('editorKeywordsInput').value.trim();
+  saveLocalCoursesCache();
+  showToast('Settings Saved');
+
+  try {
+    await fetch(getApiUrl(), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        course_id: selectedCourseId,
+        mapped_category: course.mapped_category,
+        element_keywords: course.element_keywords
+      })
+    });
+  } catch (_) {}
+}
+
+async function updateExistingEpisode(epIdx, epId) {
+  const course = coursesState.find(c => c.id === selectedCourseId);
+  if (!course || !Array.isArray(course.episodes) || !course.episodes[epIdx]) return;
+  const rows = Array.from(document.querySelectorAll('#existingEpisodesContainer .existing-ep-row'));
+  const row = rows[epIdx];
+  if (!row) return;
+
+  const episodeNo = Math.max(1, parseInt(row.querySelector('.edit-ep-no').value, 10) || (epIdx + 1));
+  const title = (row.querySelector('.edit-ep-title').value || `Episode ${episodeNo}`).trim();
+  const youtubeUrl = (row.querySelector('.edit-ep-url').value || '').trim();
+  const youtubeId = extractYouTubeId(youtubeUrl);
+
+  if (!youtubeId) {
+    showToast('Invalid YouTube link');
+    return;
+  }
+
+  course.episodes[epIdx] = {
+    ...course.episodes[epIdx],
+    episode_no: episodeNo,
+    title,
+    youtube_url: youtubeUrl,
+    youtube_id: youtubeId
+  };
+  course.status = 'unlocked';
+  saveLocalCoursesCache();
+  renderCourseSidebar();
+  selectCourseForEditing(selectedCourseId);
+  showToast('Episode Updated');
+
+  if (epId) {
+    try {
+      await fetch(getApiUrl(), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          episode_id: epId,
+          course_id: selectedCourseId,
+          episode_no: episodeNo,
+          title,
+          youtube_url: youtubeUrl,
+          show_in_feed: 1
+        })
+      });
+    } catch (_) {}
+  }
+}
+
+async function deleteExistingEpisode(epIdx, epId) {
+  const course = coursesState.find(c => c.id === selectedCourseId);
+  if (!course || !Array.isArray(course.episodes)) return;
+
+  course.episodes.splice(epIdx, 1);
+  if (course.episodes.length === 0) {
+    course.status = 'coming_soon';
+  }
+  saveLocalCoursesCache();
+  renderCourseSidebar();
+  selectCourseForEditing(selectedCourseId);
+  showToast('Episode Removed');
+
+  if (epId) {
+    try {
+      await fetch(`${getApiUrl()}?episode_id=${encodeURIComponent(epId)}&course_id=${encodeURIComponent(selectedCourseId)}`, {
+        method: 'DELETE'
+      });
+    } catch (_) {}
+  }
+}
+
+async function publishAllNewEpisodes() {
+  const mappedCategory = document.getElementById('editorCategorySelect').value;
+  const elementKeywords = document.getElementById('editorKeywordsInput').value.trim();
+  const rows = Array.from(document.querySelectorAll('#newEpisodesDraftList .episode-draft-row'));
+
+  const episodes = rows.map((r, idx) => {
+    const rawUrl = (r.querySelector('.draft-ep-url').value || '').trim();
+    const ytId = extractYouTubeId(rawUrl);
+    return {
+      episode_no: parseInt(r.querySelector('.draft-ep-no').value, 10) || (idx + 1),
+      title: (r.querySelector('.draft-ep-title').value || `Episode ${idx + 1}`).trim(),
+      youtube_url: rawUrl,
+      youtube_id: ytId,
+      show_in_feed: r.querySelector('.draft-ep-feed').checked ? 1 : 0
+    };
+  }).filter(ep => ep.youtube_url !== '' && ep.youtube_id !== '');
+
+  if (!episodes.length) {
+    showToast('Paste a valid YouTube share link first');
+    return;
+  }
+
+  const course = coursesState.find(c => c.id === selectedCourseId);
+  if (course) {
+    course.mapped_category = mappedCategory;
+    course.element_keywords = elementKeywords;
+    course.episodes = Array.isArray(course.episodes) ? course.episodes.concat(episodes) : episodes;
+    course.status = 'unlocked';
+    saveLocalCoursesCache();
+    renderCourseSidebar();
+    selectCourseForEditing(selectedCourseId);
+    showToast('Saved & Unlocked');
+  }
+
+  try {
+    await fetch(getApiUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        course_id: selectedCourseId,
+        mapped_category: mappedCategory,
+        element_keywords: elementKeywords,
+        episodes
+      })
+    });
+  } catch (_) {}
+}
+
+window.addEventListener('DOMContentLoaded', loadAllCourses);
+</script>
+</body>
+</html>
