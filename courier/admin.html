@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>Courier Admin Panel - Approvals, Commissions &amp; Settlements</title>
+<link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+:root {
+  --bg: #000000;
+  --card: #08080e;
+  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  --shimmer: linear-gradient(110deg, #bf953f 0%, #fcf6ba 20%, #b38728 40%, #fff8d6 50%, #aa771c 65%, #fcf6ba 85%, #bf953f 100%);
+  --gold-solid: #d4af37;
+  --pink: #ff2a85;
+  --pink-grad: linear-gradient(135deg, #ff2a85 0%, #ff479b 100%);
+  --white: #ffffff;
+  --gray: #9ca3af;
+  --font: 'Poppins', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #000000;
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 14px 96px 14px;
+  text-transform: uppercase;
+}
+
+.main-container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.shimmer-text, .gold-title {
+  font-weight: 800;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s ease-in-out infinite;
+}
+
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  background: #000000;
+  border-radius: 12px;
+}
+
+.soft-card {
+  background: linear-gradient(160deg, #0b0b12 0%, #06060a 100%);
+  border-radius: 18px;
+  padding: 20px 16px;
+  width: 100%;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+  animation: fadeIn 0.24s ease-out;
+}
+
+.card-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+.stat-tile {
+  background: linear-gradient(155deg, #0e0e18 0%, #08080e 100%);
+  border-radius: 16px;
+  padding: 15px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+.stat-tile span:first-child {
+  font-size: 0.58rem;
+  color: var(--gray);
+  font-weight: 700;
+}
+
+.stat-tile .num {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.tab-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: none;
+  border-radius: 12px;
+  padding: 9px 14px;
+  color: #d1d5db;
+  font-weight: 800;
+  font-size: 0.68rem;
+  font-family: var(--font);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.tab-btn.active {
+  background: var(--gold);
+  color: #000000;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; gap: 10px; }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #e5e7eb;
+}
+
+.field, .select-field {
+  width: 100%;
+  background: #0e0e16;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  outline: none;
+  text-transform: none;
+}
+
+.field:focus, .select-field:focus {
+  background: #131320;
+  box-shadow: 0 0 0 1.5px rgba(212, 175, 55, 0.35);
+}
+
+.btn-gold {
+  background: var(--shimmer);
+  background-size: 220% auto;
+  animation: goldShimmer 3.5s ease-in-out infinite;
+  border: none;
+  border-radius: 11px;
+  padding: 9px 14px;
+  color: #000000;
+  font-weight: 800;
+  font-size: 0.68rem;
+  font-family: var(--font);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.btn-gold:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-pink {
+  background: var(--pink-grad);
+  border: none;
+  border-radius: 11px;
+  padding: 9px 13px;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.68rem;
+  font-family: var(--font);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.btn-soft {
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  border-radius: 11px;
+  padding: 8px 12px;
+  color: #e5e7eb;
+  font-weight: 700;
+  font-size: 0.66rem;
+  font-family: var(--font);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: uppercase;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.56rem;
+  font-weight: 800;
+}
+
+.badge-ok { background: rgba(74, 222, 128, 0.14); color: #4ade80; }
+.badge-warn { background: rgba(250, 204, 21, 0.14); color: #facc15; }
+.badge-gold { background: rgba(212, 175, 55, 0.16); color: #fcf6ba; }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.data-table th, .data-table td {
+  padding: 10px 9px;
+  text-align: left;
+}
+
+.data-table th {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--gold-solid);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.data-table td {
+  text-transform: none;
+  color: #f3f4f6;
+}
+
+.api-key-reveal {
+  background: rgba(74, 222, 128, 0.1);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  text-transform: none;
+}
+
+.toast-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0d0d16;
+  color: #ffffff;
+  padding: 11px 18px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.24s ease;
+  z-index: 99999;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+}
+
+.toast-bar.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.turnstile-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+<div class="main-container">
+  <header class="top-header">
+    <div class="brand-left">
+      <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="Rorraxy" class="brand-logo" onerror="this.src='https://placehold.co/50x50/08080e/d4af37?text=RX'">
+      <div>
+        <h1 class="shimmer-text" style="font-size:1.12rem;letter-spacing:1px">COURIER ADMIN PANEL</h1>
+        <p style="font-size:0.64rem;color:var(--gray);text-transform:none">Staff &amp; Merchant Approvals, Commissions &amp; COD Settlements</p>
+      </div>
+    </div>
+    <div id="adminSessionBar" style="display:none;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn-soft" onclick="refreshAdminAll()"><i class="fa-solid fa-rotate"></i> REFRESH</button>
+      <button type="button" class="btn-soft" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> LOGOUT</button>
+    </div>
+  </header>
+
+  <!-- ADMIN LOGIN CARD -->
+  <section id="adminLoginCard" class="soft-card">
+    <div class="card-title">
+      <span class="shimmer-text"><i class="fa-solid fa-lock"></i> ADMIN LOGIN (PASSKEY OR 6-DIGIT CODE)</span>
+      <span style="font-size:0.62rem;color:#4ade80;text-transform:none">Direct Admin Access • Authenticated Session</span>
+    </div>
+
+    <div id="admStep1">
+      <form class="form-grid" onsubmit="loginAdminWithPasskey(event)" style="margin-bottom:14px">
+        <div class="form-group full">
+          <label>ADMIN ACCESS PASSKEY</label>
+          <input type="password" id="admPasskeyInput" class="field" placeholder="Enter admin passkey" required>
+        </div>
+        <div class="form-group full">
+          <button type="submit" id="admPasskeyBtn" class="btn-gold" style="width:100%;padding:12px">
+            UNLOCK ADMIN PANEL DIRECTLY <i class="fa-solid fa-key"></i>
+          </button>
+        </div>
+      </form>
+
+      <div style="border-top:1px solid rgba(212,175,55,0.1);padding-top:12px;margin-bottom:10px;font-size:0.62rem;color:var(--gray);text-transform:none">
+        Or sign in with 2-step Email + Mobile verification:
+      </div>
+
+      <form class="form-grid" onsubmit="requestAdminCode(event)">
+        <div class="form-group">
+          <label>ADMIN EMAIL</label>
+          <input type="email" id="admEmail" class="field" placeholder="admin@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>ADMIN MOBILE</label>
+          <input type="tel" id="admMobile" class="field" placeholder="+8801700000000" required>
+        </div>
+        <div class="form-group full">
+          <div class="turnstile-wrap">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYVWyF9x23SfIId" data-theme="dark"></div>
+          </div>
+        </div>
+        <div class="form-group full">
+          <button type="submit" id="admSendBtn" class="btn-gold" style="width:100%;padding:12px">
+            SEND 6-DIGIT ADMIN CODE <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div id="admStep2" style="display:none;max-width:420px;margin:0 auto">
+      <form onsubmit="verifyAdminCode(event)" style="display:flex;flex-direction:column;gap:10px">
+        <input type="text" id="admCodeInput" class="field" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="000000" required style="text-align:center;letter-spacing:6px;font-size:1.15rem;font-weight:800">
+        <button type="submit" id="admVerifyBtn" class="btn-gold" style="width:100%;padding:12px">
+          VERIFY &amp; OPEN ADMIN CONSOLE <i class="fa-solid fa-shield-check"></i>
+        </button>
+        <button type="button" class="btn-soft" onclick="resetAdminLogin()">BACK</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADMIN CONSOLE -->
+  <div id="adminWorkspace" style="display:none;flex-direction:column;gap:14px">
+    <section class="stats-grid">
+      <div class="stat-tile">
+        <span>TOTAL PARCELS</span>
+        <span class="num" id="admTotalShipments">0</span>
+      </div>
+      <div class="stat-tile">
+        <span>DELIVERED PARCELS</span>
+        <span class="num" id="admDeliveredCount" style="color:#4ade80">0</span>
+      </div>
+      <div class="stat-tile">
+        <span>LOCKED RIDER COMMISSION</span>
+        <span class="num gold-title" id="admLockedCommission">৳0</span>
+      </div>
+      <div class="stat-tile">
+        <span>COD COLLECTED</span>
+        <span class="num" id="admCodCollected" style="color:#fcf6ba">৳0</span>
+      </div>
+    </section>
+
+    <div class="tab-strip">
+      <button type="button" class="tab-btn active" id="atabStaff" onclick="switchAdminTab('staff')"><i class="fa-solid fa-users-gear"></i> STAFF &amp; COMMISSIONS</button>
+      <button type="button" class="tab-btn" id="atabMerchants" onclick="switchAdminTab('merchants')"><i class="fa-solid fa-store"></i> MERCHANTS &amp; API KEYS</button>
+      <button type="button" class="tab-btn" id="atabShipments" onclick="switchAdminTab('shipments')"><i class="fa-solid fa-truck-fast"></i> ALL SHIPMENTS &amp; PAYOUTS</button>
+    </div>
+
+    <!-- TAB 1: STAFF & COMMISSION RATES -->
+    <div id="apane-staff" style="display:flex;flex-direction:column;gap:14px">
+      <section class="soft-card">
+        <div class="card-title">
+          <span class="shimmer-text"><i class="fa-solid fa-percent"></i> SET RIDER / STAFF COMMISSION RATE</span>
+          <span style="font-size:0.62rem;color:var(--gray);text-transform:none">Locks on future deliveries; past locked payouts remain untouched</span>
+        </div>
+        <form class="form-grid" onsubmit="saveCommissionRate(event)">
+          <div class="form-group">
+            <label>SELECT STAFF</label>
+            <select id="commStaffSelect" class="select-field" required></select>
+          </div>
+          <div class="form-group">
+            <label>COMMISSION TYPE</label>
+            <select id="commTypeSelect" class="select-field">
+              <option value="fixed">FIXED PER DELIVERY (BDT)</option>
+              <option value="percentage">PERCENTAGE (% OF COD / CHARGE)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>RATE VALUE</label>
+            <input type="number" step="0.01" min="0" id="commValueInput" class="field" value="40" required>
+          </div>
+          <div class="form-group" style="justify-content:flex-end">
+            <button type="submit" class="btn-gold"><i class="fa-solid fa-floppy-disk"></i> SAVE COMMISSION RATE</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="soft-card">
+        <div class="card-title">
+          <span class="shimmer-text"><i class="fa-solid fa-id-badge"></i> STAFF DIRECTORY &amp; APPROVALS</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STAFF ID</th>
+                <th>NAME &amp; CONTACT</th>
+                <th>ROLE &amp; ZONE</th>
+                <th>RATE</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="adminStaffBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: MERCHANTS & API KEYS -->
+    <div id="apane-merchants" style="display:none;flex-direction:column;gap:14px">
+      <section class="soft-card">
+        <div class="card-title">
+          <span class="shimmer-text"><i class="fa-solid fa-store"></i> MERCHANT APPLICATIONS &amp; API KEYS</span>
+        </div>
+        <div id="issuedApiKeyBox" class="api-key-reveal">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <strong style="color:#4ade80">NEW MERCHANT API KEY ISSUED (COPY NOW — SHOWN ONCE):</strong>
+            <button type="button" class="btn-soft" onclick="copyIssuedApiKey()"><i class="fa-solid fa-copy"></i> COPY KEY</button>
+          </div>
+          <code id="issuedApiKeyValue" style="font-size:0.85rem;color:#fcf6ba;user-select:all"></code>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>MERCHANT ID</th>
+                <th>BUSINESS &amp; CONTACT</th>
+                <th>ZONE &amp; PICKUP</th>
+                <th>API PREFIX</th>
+                <th>APPROVAL</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="adminMerchantsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: ALL SHIPMENTS & LOCKED COMMISSIONS -->
+    <div id="apane-shipments" style="display:none;flex-direction:column;gap:14px">
+      <section class="soft-card">
+        <div class="card-title">
+          <span class="shimmer-text"><i class="fa-solid fa-sack-dollar"></i> RIDER SETTLEMENT BREAKDOWN</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>RIDER</th>
+                <th>DELIVERED PARCELS</th>
+                <th>COD COLLECTED</th>
+                <th>LOCKED COMMISSION</th>
+              </tr>
+            </thead>
+            <tbody id="adminRiderSettlementsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="soft-card">
+        <div class="card-title">
+          <span class="shimmer-text"><i class="fa-solid fa-boxes-stacked"></i> ALL COURIER SHIPMENTS &amp; LOCKED COMMISSIONS</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TRACKING</th>
+                <th>ROUTE &amp; SELLER</th>
+                <th>STATUS &amp; HOLDER</th>
+                <th>COD</th>
+                <th>LOCKED COMMISSION</th>
+              </tr>
+            </thead>
+            <tbody id="adminShipmentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="toastBar" class="toast-bar"></div>
+
+<script>
+const ADMIN_TOKEN_KEY = 'rorraxy_admin_session_token';
+let adminToken = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+let adminStaffList = [];
+let adminMerchantsList = [];
+let adminShipmentsList = [];
+let adminRiderSettlements = [];
+
+/**
+ * Resolves API base URL safely across local, preview, and production origins.
+ */
+function getApiBase() {
+  const origin = window.location.origin;
+  if (!origin || origin === 'null' || window.location.protocol === 'file:' || window.location.protocol === 'blob:') {
+    return 'https://rorraxy.com';
+  }
+  return origin;
+}
+
+/**
+ * Displays a non-blocking status toast message.
+ */
+function showToast(msg, ok = true) {
+  const bar = document.getElementById('toastBar');
+  bar.innerHTML = `<i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-exclamation'}" style="color:${ok ? '#4ade80' : '#ff2a85'}"></i> <span>${msg}</span>`;
+  bar.classList.add('show');
+  clearTimeout(window._admToastTimer);
+  window._admToastTimer = setTimeout(() => bar.classList.remove('show'), 3200);
+}
+
+/**
+ * Performs an authenticated JSON request against Courier APIs.
+ */
+async function adminApi(path, options = {}) {
+  try {
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+    if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+    const resp = await fetch(`${getApiBase()}${path}`, Object.assign({}, options, { headers, cache: 'no-store' }));
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok && !data.error) {
+      return { success: false, error: `Request failed (${resp.status})` };
+    }
+    return data;
+  } catch (err) {
+    return { success: false, error: err?.message || 'Network error.' };
+  }
+}
+
+/**
+ * Switches between Admin console tabs.
+ */
+function switchAdminTab(tab) {
+  ['staff', 'merchants', 'shipments'].forEach((t) => {
+    const pane = document.getElementById(`apane-${t}`);
+    if (pane) pane.style.display = t === tab ? 'flex' : 'none';
+  });
+  document.getElementById('atabStaff').classList.toggle('active', tab === 'staff');
+  document.getElementById('atabMerchants').classList.toggle('active', tab === 'merchants');
+  document.getElementById('atabShipments').classList.toggle('active', tab === 'shipments');
+}
+
+/**
+ * Unlocks Admin panel via direct passkey login.
+ */
+async function loginAdminWithPasskey(ev) {
+  ev.preventDefault();
+  const passkey = document.getElementById('admPasskeyInput').value.trim();
+  const btn = document.getElementById('admPasskeyBtn');
+  btn.disabled = true;
+  try {
+    const res = await adminApi('/api/courier/auth', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'passkey_login',
+        passkey,
+        email: document.getElementById('admEmail')?.value.trim().toLowerCase() || '',
+        mobile_number: document.getElementById('admMobile')?.value.trim() || '',
+      }),
+    });
+    if (!res.success || !res.session_token) {
+      showToast(res.error || 'Invalid passkey.', false);
+      return;
+    }
+    adminToken = res.session_token;
+    localStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
+    document.getElementById('admPasskeyInput').value = '';
+    showToast('Admin unlocked!', true);
+    await enterAdminWorkspace();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/**
+ * Step 1: Sends 6-digit verification code for Admin email + mobile.
+ */
+async function requestAdminCode(ev) {
+  ev.preventDefault();
+  const email = document.getElementById('admEmail').value.trim().toLowerCase();
+  const mobile = document.getElementById('admMobile').value.trim();
+  const turnstileToken = document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+
+  const btn = document.getElementById('admSendBtn');
+  btn.disabled = true;
+  try {
+    const res = await adminApi('/api/courier/auth', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'request_code',
+        account_type: 'staff',
+        role: 'manager',
+        email,
+        mobile_number: mobile,
+        turnstile_token: turnstileToken,
+      }),
+    });
+    if (!res.success) {
+      showToast(res.error || 'Could not send code.', false);
+      return;
+    }
+    document.getElementById('admStep1').style.display = 'none';
+    document.getElementById('admStep2').style.display = 'block';
+    showToast('6-digit code sent.', true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function resetAdminLogin() {
+  document.getElementById('admStep2').style.display = 'none';
+  document.getElementById('admStep1').style.display = 'block';
+}
+
+/**
+ * Step 2: Verifies 6-digit code and opens Admin workspace.
+ */
+async function verifyAdminCode(ev) {
+  ev.preventDefault();
+  const email = document.getElementById('admEmail').value.trim().toLowerCase();
+  const mobile = document.getElementById('admMobile').value.trim();
+  const code = document.getElementById('admCodeInput').value.trim();
+
+  const btn = document.getElementById('admVerifyBtn');
+  btn.disabled = true;
+  try {
+    const res = await adminApi('/api/courier/auth', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'verify_code', email, mobile_number: mobile, code }),
+    });
+    if (!res.success || !res.session_token) {
+      showToast(res.error || 'Verification failed.', false);
+      return;
+    }
+    adminToken = res.session_token;
+    localStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
+    await enterAdminWorkspace();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/**
+ * Validates session role is `admin` and displays the Admin workspace.
+ */
+async function enterAdminWorkspace() {
+  const sess = await adminApi('/api/courier/auth?action=session');
+  if (!sess.success || !sess.authenticated || sess.user?.role !== 'admin') {
+    showToast('Admin role session required.', false);
+    logoutAdmin();
+    return;
+  }
+  document.getElementById('adminLoginCard').style.display = 'none';
+  document.getElementById('adminWorkspace').style.display = 'flex';
+  document.getElementById('adminSessionBar').style.display = 'flex';
+  await refreshAdminAll();
+}
+
+/**
+ * Fetches analytics overview, staff, merchants, and shipments in parallel.
+ */
+async function refreshAdminAll() {
+  const [adminOverviewRes, staffRes, merchRes, shipRes] = await Promise.all([
+    adminApi('/api/courier/admin'),
+    adminApi('/api/courier/auth?action=staff_list'),
+    adminApi('/api/courier/auth?action=merchants'),
+    adminApi('/api/courier/dispatch?action=list'),
+  ]);
+
+  adminStaffList = staffRes.staff || [];
+  adminMerchantsList = merchRes.merchants || [];
+  adminShipmentsList = shipRes.shipments || [];
+  adminRiderSettlements = adminOverviewRes.rider_settlements || [];
+
+  const summary = adminOverviewRes.summary || null;
+  if (summary) {
+    document.getElementById('admTotalShipments').innerText = Number(summary.total_shipments || 0);
+    document.getElementById('admDeliveredCount').innerText = Number(summary.delivered_count || 0);
+    document.getElementById('admLockedCommission').innerText = `৳${Number(summary.total_locked_commission || 0).toFixed(0)}`;
+    document.getElementById('admCodCollected').innerText = `৳${Number(summary.total_cod_delivered || 0).toFixed(0)}`;
+  } else {
+    const delivered = adminShipmentsList.filter((s) => s.current_status === 'delivered');
+    const totalComm = delivered.reduce((acc, s) => acc + Number(s.locked_commission_amount || 0), 0);
+    const totalCod = delivered.reduce((acc, s) => acc + Number(s.cod_amount || 0), 0);
+    document.getElementById('admTotalShipments').innerText = adminShipmentsList.length;
+    document.getElementById('admDeliveredCount').innerText = delivered.length;
+    document.getElementById('admLockedCommission').innerText = `৳${totalComm.toFixed(0)}`;
+    document.getElementById('admCodCollected').innerText = `৳${totalCod.toFixed(0)}`;
+  }
+
+  renderStaffTable();
+  renderMerchantsTable();
+  renderRiderSettlementsTable();
+  renderShipmentsTable();
+}
+
+/**
+ * Renders staff approval table and populates commission selector.
+ */
+function renderStaffTable() {
+  const sel = document.getElementById('commStaffSelect');
+  const prevVal = sel.value;
+  sel.innerHTML = adminStaffList
+    .map((s) => `<option value="${s.staff_id}">${s.full_name} (${s.role.toUpperCase()} • ${s.zone_name})</option>`)
+    .join('');
+  if (prevVal) sel.value = prevVal;
+
+  const tbody = document.getElementById('adminStaffBody');
+  if (!adminStaffList.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--gray);padding:16px">NO STAFF FOUND</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = adminStaffList.map((s) => {
+    const rateLabel = s.commission_type === 'percentage'
+      ? `${Number(s.commission_value || 0)}%`
+      : `৳${Number(s.commission_value || 0)}`;
+    const badgeCls = s.approval_status === 'approved' ? 'badge-ok' : 'badge-warn';
+    return `
+      <tr>
+        <td style="font-family:monospace;color:#fcf6ba">${s.staff_id}</td>
+        <td><strong>${s.full_name}</strong><div style="font-size:0.6rem;color:var(--gray)">${s.email} • ${s.mobile_number}</div></td>
+        <td><span class="badge badge-gold">${s.role.toUpperCase()}</span> • ${s.zone_name}</td>
+        <td style="font-weight:800;color:#4ade80">${rateLabel}</td>
+        <td><span class="badge ${badgeCls}">${(s.approval_status || '').toUpperCase()}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-gold" onclick="setApproval('staff', '${s.staff_id}', 'approved')">APPROVE</button>
+          <button type="button" class="btn-pink" onclick="setApproval('staff', '${s.staff_id}', 'suspended')">SUSPEND</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+/**
+ * Updates commission type and value for a staff member.
+ */
+async function saveCommissionRate(ev) {
+  ev.preventDefault();
+  const staffId = document.getElementById('commStaffSelect').value;
+  const commissionType = document.getElementById('commTypeSelect').value;
+  const commissionValue = Number(document.getElementById('commValueInput').value);
+
+  const res = await adminApi('/api/courier/auth', {
+    method: 'POST',
+    body: JSON.stringify({
+      action: 'update_commission',
+      staff_id: staffId,
+      commission_type: commissionType,
+      commission_value: commissionValue,
+    }),
+  });
+  if (res.success) {
+    showToast('Commission rate saved for future deliveries.', true);
+    await refreshAdminAll();
+  } else {
+    showToast(res.error || 'Failed to update commission.', false);
+  }
+}
+
+/**
+ * Renders merchant onboarding and API key status table.
+ */
+function renderMerchantsTable() {
+  const tbody = document.getElementById('adminMerchantsBody');
+  if (!adminMerchantsList.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--gray);padding:16px">NO MERCHANTS YET</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = adminMerchantsList.map((m) => {
+    const badgeCls = m.approval_status === 'approved' ? 'badge-ok' : 'badge-warn';
+    return `
+      <tr>
+        <td style="font-family:monospace;color:#fcf6ba">${m.merchant_id}</td>
+        <td><strong>${m.business_name}</strong><div style="font-size:0.6rem;color:var(--gray)">${m.owner_name} • ${m.mobile_number}</div></td>
+        <td>${m.pickup_zone}<div style="font-size:0.6rem;color:var(--gray)">${m.pickup_address}</div></td>
+        <td style="font-family:monospace">${m.api_key_prefix || 'NONE'}</td>
+        <td><span class="badge ${badgeCls}">${(m.approval_status || '').toUpperCase()}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-gold" onclick="setApproval('merchant', '${m.merchant_id}', 'approved', false)">APPROVE + API</button>
+          <button type="button" class="btn-soft" onclick="setApproval('merchant', '${m.merchant_id}', 'approved', true)">ROTATE KEY</button>
+          <button type="button" class="btn-pink" onclick="setApproval('merchant', '${m.merchant_id}', 'suspended', false)">SUSPEND</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+/**
+ * Approves or suspends a staff or merchant account and reveals newly issued API keys once.
+ */
+async function setApproval(targetType, targetId, decision, rotateApiKey = false) {
+  const res = await adminApi('/api/courier/auth', {
+    method: 'POST',
+    body: JSON.stringify({
+      action: 'admin_approve',
+      target_type: targetType,
+      target_id: targetId,
+      decision,
+      enable_api: decision === 'approved',
+      rotate_api_key: rotateApiKey,
+    }),
+  });
+  if (res.success) {
+    if (res.api_key) {
+      document.getElementById('issuedApiKeyValue').innerText = res.api_key;
+      document.getElementById('issuedApiKeyBox').style.display = 'flex';
+    }
+    showToast(res.message || 'Updated.', true);
+    await refreshAdminAll();
+  } else {
+    showToast(res.error || 'Approval failed.', false);
+  }
+}
+
+/**
+ * Copies newly generated merchant API key to clipboard.
+ */
+function copyIssuedApiKey() {
+  const keyText = document.getElementById('issuedApiKeyValue')?.innerText || '';
+  if (!keyText) return;
+  const helper = document.createElement('textarea');
+  helper.value = keyText;
+  document.body.appendChild(helper);
+  helper.select();
+  try {
+    document.execCommand('copy');
+    showToast('API key copied to clipboard.', true);
+  } catch (_) {
+    showToast('Select and copy the API key manually.', false);
+  } finally {
+    document.body.removeChild(helper);
+  }
+}
+
+/**
+ * Renders per-rider locked commission and COD settlement rows.
+ */
+function renderRiderSettlementsTable() {
+  const tbody = document.getElementById('adminRiderSettlementsBody');
+  if (!adminRiderSettlements.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--gray);padding:16px">NO RIDER SETTLEMENTS YET</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = adminRiderSettlements.map((r) => `
+    <tr>
+      <td><strong>${r.rider_name || r.rider_id}</strong> <span style="font-family:monospace;color:var(--gray);font-size:0.6rem">(${r.rider_id})</span></td>
+      <td>${Number(r.delivered_parcels || 0)}</td>
+      <td style="font-weight:700;color:#fcf6ba">৳${Number(r.cod_collected || 0).toFixed(0)}</td>
+      <td style="font-weight:800;color:#4ade80">৳${Number(r.locked_commission || 0).toFixed(2)}</td>
+    </tr>
+  `).join('');
+}
+
+/**
+ * Renders master shipments and locked delivery commissions.
+ */
+function renderShipmentsTable() {
+  const tbody = document.getElementById('adminShipmentsBody');
+  if (!adminShipmentsList.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--gray);padding:16px">NO SHIPMENTS YET</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = adminShipmentsList.map((s) => `
+    <tr>
+      <td style="font-family:monospace;font-weight:800;color:#fcf6ba">${s.tracking_code}</td>
+      <td><span class="badge badge-gold">${(s.route_type || 'local').toUpperCase()}</span> • ${s.seller_name || s.seller_id}</td>
+      <td>${s.current_status}<div style="font-size:0.6rem;color:var(--gray)">Holder: ${s.current_holder_name || '-'}</div></td>
+      <td style="font-weight:700">৳${Number(s.cod_amount || 0).toFixed(0)}</td>
+      <td style="font-weight:800;color:#4ade80">৳${Number(s.locked_commission_amount || 0).toFixed(2)}</td>
+    </tr>
+  `).join('');
+}
+
+function logoutAdmin() {
+  localStorage.removeItem(ADMIN_TOKEN_KEY);
+  adminToken = '';
+  document.getElementById('adminWorkspace').style.display = 'none';
+  document.getElementById('adminSessionBar').style.display = 'none';
+  document.getElementById('adminLoginCard').style.display = 'block';
+  resetAdminLogin();
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  if (adminToken) {
+    await enterAdminWorkspace();
+  }
+});
+</script>
+</body>
+</html>
