@@ -238,6 +238,7 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+/* 4 Standard Maker Categories Grid */
 .core-maker-trio-wrap {
   margin-bottom: 14px;
   padding: 12px;
@@ -248,9 +249,16 @@ body {
 
 .core-maker-trio-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   width: 100%;
+}
+
+@media (max-width: 640px) {
+  .core-maker-trio-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
 }
 
 .category-grid {
@@ -284,7 +292,7 @@ body {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  min-height: 80px;
+  min-height: 82px;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -1226,11 +1234,13 @@ input[type=number] {
 <button type="button" class="btn-secondary" onclick="prevUploadStep(1)" style="margin-bottom:12px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
 <input type="hidden" id="selected-category-input" value="">
 
+<!-- 4 STANDARD MAKER CATEGORIES -->
 <div class="core-maker-trio-wrap" id="maker-core-trio-section">
   <div class="core-maker-trio-grid" id="core-maker-trio-grid">
-    <div class="cat-box featured-core" data-category-key="element" onclick="pickFlatCategory(this,'element')"><i class="fa-solid fa-cubes"></i><span>ELEMENT</span></div>
     <div class="cat-box featured-core" data-category-key="tools" onclick="pickFlatCategory(this,'tools')"><i class="fa-solid fa-screwdriver-wrench"></i><span>TOOLS</span></div>
-    <div class="cat-box featured-core" data-category-key="machine" onclick="pickFlatCategory(this,'machine')"><i class="fa-solid fa-gears"></i><span>MACHINE</span></div>
+    <div class="cat-box featured-core" data-category-key="machinery" onclick="pickFlatCategory(this,'machinery')"><i class="fa-solid fa-gears"></i><span>MACHINERY</span></div>
+    <div class="cat-box featured-core" data-category-key="raw_materials" onclick="pickFlatCategory(this,'raw_materials')"><i class="fa-solid fa-cubes"></i><span>RAW MATERIALS</span></div>
+    <div class="cat-box featured-core" data-category-key="components_accessories" onclick="pickFlatCategory(this,'components_accessories')"><i class="fa-solid fa-puzzle-piece"></i><span>COMPONENTS &amp; ACCESSORIES</span></div>
   </div>
 </div>
 
@@ -1315,7 +1325,6 @@ input[type=number] {
 </div>
 </div>
 
-<!-- FIXED: MISSING NEXT BUTTON IN STEP 3 -->
 <div class="step-nav-footer">
   <span id="mediaStatusCountText" style="font-size:.64rem;color:#9ca3af;font-weight:700">0 IMAGES UPLOADED</span>
   <button type="button" id="upload-next-btn-3" class="btn-gold" onclick="nextUploadStep(4)" disabled>NEXT: PRICING <i class="fa-solid fa-arrow-right"></i></button>
@@ -1538,7 +1547,8 @@ input[type=number] {
 
 <script>
 const COUNTRY_DATA=[{c:'bd',d:'+880',n:'Bangladesh'},{c:'us',d:'+1',n:'United States'},{c:'gb',d:'+44',n:'United Kingdom'},{c:'in',d:'+91',n:'India'},{c:'cn',d:'+86',n:'China'},{c:'ae',d:'+971',n:'United Arab Emirates'},{c:'sa',d:'+966',n:'Saudi Arabia'},{c:'ca',d:'+1',n:'Canada'},{c:'au',d:'+61',n:'Australia'},{c:'de',d:'+49',n:'Germany'},{c:'fr',d:'+33',n:'France'},{c:'jp',d:'+81',n:'Japan'},{c:'kr',d:'+82',n:'South Korea'},{c:'sg',d:'+65',n:'Singapore'},{c:'my',d:'+60',n:'Malaysia'},{c:'tr',d:'+90',n:'Turkey'},{c:'it',d:'+39',n:'Italy'},{c:'es',d:'+34',n:'Spain'}];
-const MAKER_ONLY_CATEGORIES=['element','tools','machine'];
+const MAKER_ONLY_CATEGORIES=['tools','machinery','raw_materials','components_accessories'];
+const LEGACY_MAKER_ALIASES={element:'components_accessories',machine:'machinery'};
 
 const ITEMS_PER_PAGE=20,RETAIL_COMMISSION_RATE=15,RETAIL_NET_MULTIPLIER=(100-RETAIL_COMMISSION_RATE)/100,WHOLESALE_COMMISSION_RATE=7,WHOLESALE_NET_MULTIPLIER=(100-WHOLESALE_COMMISSION_RATE)/100,BDT_AUTO_RATE=120,MAX_VIDEO_SECONDS=45,MIN_REQUIRED_IMAGES=1;
 let cachedSellerProducts=[],currentProductPage=1;
@@ -1548,6 +1558,11 @@ let draggedMediaType=null,draggedMediaIndex=null;
 let makerYouTubeInputMode='share';
 window.selectedCategoryValue="";
 let autoDetectedCountryData={code:'bd',dialCode:'+880',name:'Bangladesh'};
+
+function normalizeMakerCategoryKey(raw){
+  const k=String(raw||'').toLowerCase().trim();
+  return LEGACY_MAKER_ALIASES[k]||k;
+}
 
 function getFlag(code){
   const cc=String(code||'bd').toUpperCase();
@@ -1683,14 +1698,14 @@ function applyModeCategoryVisibility(){
   if(isMakerModeActive()){
     if(makerSec)makerSec.style.display='block';
     if(mainCats)mainCats.style.display='none';
-    if(window.selectedCategoryValue&&!MAKER_ONLY_CATEGORIES.includes(window.selectedCategoryValue)){
+    if(window.selectedCategoryValue&&!MAKER_ONLY_CATEGORIES.includes(normalizeMakerCategoryKey(window.selectedCategoryValue))){
       window.selectedCategoryValue='';
       syncFlatCategorySelection('');
     }
   }else{
     if(makerSec)makerSec.style.display='none';
     if(mainCats)mainCats.style.display='grid';
-    if(window.selectedCategoryValue&&MAKER_ONLY_CATEGORIES.includes(window.selectedCategoryValue)){
+    if(window.selectedCategoryValue&&MAKER_ONLY_CATEGORIES.includes(normalizeMakerCategoryKey(window.selectedCategoryValue))){
       window.selectedCategoryValue='';
       syncFlatCategorySelection('');
     }
@@ -1866,7 +1881,8 @@ function renderProductPage(page){
   const start=(currentProductPage-1)*ITEMS_PER_PAGE,items=cachedSellerProducts.slice(start,start+ITEMS_PER_PAGE);
   document.getElementById('desktopTableBody').innerHTML=items.map((p,i)=>{
     const serial=start+i+1,safeId=p.id||p.product_code||p.sku,skuText=p.sku||p.product_code||'N/A';
-    const isMakerItem=(p.upload_mode==='maker')||MAKER_ONLY_CATEGORIES.includes(String(p.category||'').toLowerCase());
+    const normCat=normalizeMakerCategoryKey(p.category);
+    const isMakerItem=(p.upload_mode==='maker')||MAKER_ONLY_CATEGORIES.includes(normCat);
     const rBdt=Math.round(parseFloat(p.retail_price_bdt??p.retail_min_price_bdt??p.price_bdt??((parseFloat(p.retail_min_price??p.price??0)||0)*BDT_AUTO_RATE))||0);
     const rUsd=Number(parseFloat(p.retail_min_price??p.price??0)||0);
     const w1Bdt=Math.round(parseFloat(p.wholesale_min_price_bdt??((parseFloat(p.wholesale_min_price||0))*BDT_AUTO_RATE))||0);
@@ -1877,23 +1893,24 @@ function renderProductPage(page){
     const flag=getFlag(p.target_country||'bd');
     const isWholesaleMode=(p.upload_mode==='wholesale'||p.upload_mode==='both');
     const stockBadge=(!p.stock||Number(p.stock)>=999)?`<span style="font-size:.6rem;background:rgba(212,175,55,.15);color:#fcf6ba;padding:3px 7px;border-radius:6px;font-weight:800">MADE TO ORDER</span>`:`${p.stock}`;
+    const catDisplayLabel=normCat==='components_accessories'?'COMPONENTS & ACCESSORIES':normCat.toUpperCase().replace(/[-_]/g,' ');
     const priceCellHtml=isMakerItem
       ? `<div style="font-weight:700;color:#fcf6ba;">মেকার খুচরা: ৳${rBdt.toLocaleString('en-IN')}</div><div style="font-size:.58rem;color:#4ade80">পাইকারি: ৳${w1Bdt.toLocaleString('en-IN')} / ৳${w2Bdt.toLocaleString('en-IN')}</div>`
       : `<div style="font-weight:700">Retail: $${rUsd.toFixed(2)} <span style="color:var(--gold-solid)">• Auto ৳${rBdt.toLocaleString('en-US')}</span></div><div style="font-size:.58rem;color:#4ade80">Net: $${netUsd}</div>${isWholesaleMode?`<div style="font-size:.58rem;color:#fcf6ba">W: Sample $${rUsd.toFixed(2)} • ${q1}+: $${w1} • ${q2}+: $${w2}</div>`:''}`;
-    return `<tr><td style="color:var(--gold-solid);font-weight:800">${serial}</td><td><div style="display:flex;align-items:center;gap:8px"><img src="${p.image_url||'https://placehold.co/38x38/000/d4af37?text=PRD'}" class="prod-thumb" alt="prd"><div><strong>${p.title}</strong><div style="font-size:.58rem;color:var(--gold-solid);font-weight:700">SKU: ${skuText} • ${flag} ${p.discount_rate||0}% OFF</div></div></div></td><td>${(p.category||'').toUpperCase().replace(/-/g,' ')}</td><td>${priceCellHtml}</td><td>${stockBadge}</td><td><button onclick="editProduct('${safeId}')" style="background:rgba(212,175,55,.14);border:none;color:var(--gold-solid);padding:5px 9px;border-radius:7px;cursor:pointer;margin-right:4px"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${safeId}')" style="background:rgba(255,42,133,.14);border:none;color:var(--pink);padding:5px 9px;border-radius:7px;cursor:pointer"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+    return `<tr><td style="color:var(--gold-solid);font-weight:800">${serial}</td><td><div style="display:flex;align-items:center;gap:8px"><img src="${p.image_url||'https://placehold.co/38x38/000/d4af37?text=PRD'}" class="prod-thumb" alt="prd"><div><strong>${p.title}</strong><div style="font-size:.58rem;color:var(--gold-solid);font-weight:700">SKU: ${skuText} • ${flag} ${p.discount_rate||0}% OFF</div></div></div></td><td>${catDisplayLabel}</td><td>${priceCellHtml}</td><td>${stockBadge}</td><td><button onclick="editProduct('${safeId}')" style="background:rgba(212,175,55,.14);border:none;color:var(--gold-solid);padding:5px 9px;border-radius:7px;cursor:pointer;margin-right:4px"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${safeId}')" style="background:rgba(255,42,133,.14);border:none;color:var(--pink);padding:5px 9px;border-radius:7px;cursor:pointer"><i class="fa-solid fa-trash"></i></button></td></tr>`;
   }).join('');
   const pagBar=document.getElementById('productPaginationBar');
   pagBar.innerHTML=totalPages<=1?'':Array.from({length:totalPages},(_,i)=>`<button type="button" class="page-btn ${i+1===currentProductPage?'active':''}" onclick="renderProductPage(${i+1})">${i+1}</button>`).join('');
 }
 
 function pickFlatCategory(el,key){
-  const k=(key||'').toLowerCase().trim();
+  const k=normalizeMakerCategoryKey(key);
   if(isMakerModeActive()&&!MAKER_ONLY_CATEGORIES.includes(k)){
-    showCustomNotify("মেকার মোডে শুধু এলিমেন্ট, টুলস ও মেশিন সিলেক্ট করুন।",false);
+    showCustomNotify("মেকার মোডে শুধু Tools, Machinery, Raw Materials বা Components & Accessories সিলেক্ট করুন।",false);
     return;
   }
   if(!isMakerModeActive()&&MAKER_ONLY_CATEGORIES.includes(k)){
-    showCustomNotify("এলিমেন্ট, টুলস ও মেশিন শুধু মেকার মোডের জন্য আলাদা।",false);
+    showCustomNotify("Tools, Machinery, Raw Materials ও Components & Accessories শুধু মেকার মোডের জন্য আলাদা।",false);
     return;
   }
   window.selectedCategoryValue=k;
@@ -1903,11 +1920,15 @@ function pickFlatCategory(el,key){
 }
 
 function syncFlatCategorySelection(key){
-  const k=(key||'').toLowerCase().trim(),inp=document.getElementById('selected-category-input');
+  const k=normalizeMakerCategoryKey(key),inp=document.getElementById('selected-category-input');
   if(inp)inp.value=k;
   document.querySelectorAll('#core-maker-trio-grid .cat-box, #main-categories .cat-box').forEach(b=>b.classList.toggle('clicked',Boolean(k)&&(b.dataset.categoryKey||'').toLowerCase()===k));
   const badge=document.getElementById('activeSelectedCatBadge');
-  if(badge)badge.innerText=k?k.toUpperCase().replace(/-/g,' '):'NONE SELECTED';
+  if(badge){
+    if(!k)badge.innerText='NONE SELECTED';
+    else if(k==='components_accessories')badge.innerText='COMPONENTS & ACCESSORIES';
+    else badge.innerText=k.toUpperCase().replace(/[-_]/g,' ');
+  }
 }
 
 function openMultiDeviceSyncModal(){
@@ -2269,7 +2290,6 @@ window.handleImageSelection=async function(ev){
         showCustomNotify(d.error||"Image upload failed.",false);
       }
     }catch(e){
-      // Fallback to local preview if API endpoint is unreachable in standalone preview
       uploadedImageUrls.push(localUrl);
       card.remove();
       renderImagePreviews();
@@ -2402,7 +2422,8 @@ async function editProduct(pid){
     document.getElementById('editingProductId').value=p.id||p.product_code||p.sku;
     const sku=p.sku||p.product_code||generateSKU();document.getElementById('product_sku').value=sku;currentProductSKU=sku;
     document.getElementById('product_title').value=p.title||"";document.getElementById('product_description').value=p.description||"";
-    const isMaker=(p.upload_mode==='maker')||MAKER_ONLY_CATEGORIES.includes(String(p.category||'').toLowerCase());
+    const normCat=normalizeMakerCategoryKey(p.category);
+    const isMaker=(p.upload_mode==='maker')||MAKER_ONLY_CATEGORIES.includes(normCat);
     selectedModeValue=isMaker?'maker':((p.upload_mode||"retail").toLowerCase());
     if(isMaker){
       const rBdt=Math.round(parseFloat(p.retail_price_bdt??p.retail_min_price_bdt??p.price_bdt??0)||0);
@@ -2441,7 +2462,7 @@ async function editProduct(pid){
     const showW=!isMaker&&(selectedModeValue==='wholesale'||selectedModeValue==='both');
     document.getElementById('wholesale-price-row').style.display=showW?'block':'none';
 
-    window.selectedCategoryValue=p.category||"";syncFlatCategorySelection(window.selectedCategoryValue);
+    window.selectedCategoryValue=normCat||"";syncFlatCategorySelection(window.selectedCategoryValue);
     uploadedImageUrls=p.images_json?JSON.parse(p.images_json):(p.image_url?[p.image_url]:[]);
     syncImageVariantSkus();
     renderImagePreviews();
@@ -2549,7 +2570,7 @@ async function submitMasterForm(ev){
   const ytInfo=extractYouTubeVideoInfo(rawYtInput);
   const makerYtUrl=ytInfo.canonicalUrl||String(rawYtInput||'').trim();
   const videoUrlsArray=uploadedVideoItems.map(v=>v.url);
-  const chosenCategory=window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||(isMaker?'element':'jewelry');
+  const chosenCategory=normalizeMakerCategoryKey(window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||(isMaker?'tools':'jewelry'));
 
   const payload={
     id:editingId||undefined,
