@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>Admin Unlimited Upload Studio - rorraxy</title>
+<link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#000000">
+<script src="/ecosystem-core.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root {
+  --bg: #000000;
+  --card: #08080e;
+  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  --shimmer: linear-gradient(110deg, #bf953f 0%, #fcf6ba 20%, #b38728 40%, #fff8d6 50%, #aa771c 65%, #fcf6ba 85%, #bf953f 100%);
+  --gold-solid: #d4af37;
+  --pink: #ff2a85;
+  --pink-grad: linear-gradient(135deg, #ff2a85 0%, #ff479b 100%);
+  --white: #ffffff;
+  --gray: #9ca3af;
+  --surface: rgba(255, 255, 255, 0.032);
+  --font: 'Poppins', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: #000000 !important;
+  color: var(--white);
+  font-family: var(--font);
+  min-height: 100vh;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px 12px 92px 12px;
+  text-transform: uppercase;
+}
+
+.main-container {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-view {
+  display: none;
+  width: 100%;
+  animation: fadeIn 0.22s ease-out;
+}
+
+.app-view.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes cardSweep {
+  0% { left: -100%; }
+  60%, 100% { left: 160%; }
+}
+
+@keyframes goldenSpring {
+  0% { transform: scale(0.62); opacity: 0.65; box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+  100% { transform: scale(1.12); opacity: 1; box-shadow: 0 0 18px 4px rgba(252, 246, 186, 0.35); }
+}
+
+.shimmer-text, .gold-title {
+  font-weight: 800;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s ease-in-out infinite;
+}
+
+.dashboard-header {
+  text-align: center;
+  margin: 0 auto 14px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.header-logo-img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  background: #000000;
+}
+
+.dashboard-header h1 {
+  font-size: 1.15rem;
+  letter-spacing: 1.2px;
+}
+
+.admin-badge-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #fcf6ba;
+  letter-spacing: 0.5px;
+}
+
+.info-card {
+  background: linear-gradient(160deg, #0b0b12 0%, #06060a 100%);
+  border: none;
+  border-radius: 18px;
+  padding: 18px 15px;
+  margin-bottom: 14px;
+  width: 100%;
+  text-align: left;
+  position: relative;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+}
+
+.info-card-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s infinite;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.mode-box {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: none;
+  border-radius: 14px;
+  padding: 18px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s, background 0.22s;
+  text-align: center;
+}
+
+.mode-box::after, .cat-box::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.09), transparent);
+  transform: skewX(-20deg);
+  animation: cardSweep 4.2s infinite;
+  pointer-events: none;
+}
+
+.mode-box i {
+  font-size: 1.4rem;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mode-box span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.mode-box:hover, .mode-box.clicked {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.18) 0%, rgba(255, 42, 133, 0.12) 100%);
+  transform: translateY(-2px);
+}
+
+.mode-box.clicked i, .mode-box.clicked span {
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.core-maker-trio-wrap {
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.07) 0%, rgba(255, 42, 133, 0.04) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.core-maker-trio-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #fcf6ba;
+  letter-spacing: 0.6px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.core-maker-trio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .category-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cat-box {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.038) 0%, rgba(255, 255, 255, 0.012) 100%);
+  border: none;
+  border-radius: 14px;
+  padding: 15px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s, background 0.22s, box-shadow 0.22s;
+}
+
+.cat-box.featured-core {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.13) 0%, rgba(16, 16, 26, 0.96) 100%);
+  box-shadow: inset 0 0 0 1px rgba(252, 246, 186, 0.22);
+}
+
+.cat-box i {
+  font-size: 1.3rem;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+
+.cat-box span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.cat-box:hover, .cat-box.clicked {
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.22) 0%, rgba(255, 42, 133, 0.16) 100%);
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1.5px var(--pink);
+}
+
+.cat-box.clicked i, .cat-box.clicked span {
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.commission-notice {
+  background: rgba(212, 175, 55, 0.06);
+  border: none;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  color: #e5e7eb;
+}
+
+.net-preview-strip {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(46, 213, 115, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.65rem;
+  color: #4ade80;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.free-shipping-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(52, 211, 153, 0.14);
+  color: #34d399;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.page-btn {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: none;
+  color: var(--gray);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-btn.active {
+  background: var(--gold);
+  color: #000;
+}
+
+.step-progress-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: var(--card);
+  border-radius: 14px;
+}
+
+.step-prog-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+
+.step-prog-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gray);
+}
+
+.step-prog-item.active .step-prog-circle {
+  background: var(--gold);
+  color: #000;
+}
+
+.step-prog-item.completed .step-prog-circle {
+  background: rgba(46, 213, 115, 0.22);
+  color: #4ade80;
+}
+
+.step-prog-title {
+  font-size: 0.54rem;
+  font-weight: 600;
+  color: var(--gray);
+}
+
+.step-prog-item.active .step-prog-title {
+  color: var(--gold-solid);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group.full-width {
+  grid-column: span 2;
+}
+
+.form-group label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #e5e7eb;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.3px;
+}
+
+.req-star {
+  color: #ff2a85;
+  font-weight: 900;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.form-control, .form-select, textarea.form-control {
+  width: 100%;
+  background: #0e0e16 !important;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: #ffffff !important;
+  font-size: 0.82rem;
+  outline: none;
+  font-family: var(--font);
+  text-transform: none;
+  transition: border-color 0.2s, background 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-control::placeholder, textarea.form-control::placeholder {
+  color: #6b7280 !important;
+  opacity: 1;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: rgba(212, 175, 55, 0.38);
+  background: #12121d !important;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.flag-discount-group {
+  display: flex;
+  align-items: center;
+  background: #0e0e16;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.flag-discount-group:focus-within {
+  border-color: rgba(212, 175, 55, 0.38);
+}
+
+.flag-country-select {
+  background: rgba(212, 175, 55, 0.08);
+  color: #fff;
+  border: none;
+  padding: 11px 8px 11px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  max-width: 145px;
+}
+
+.flag-country-select option {
+  background: #09090f;
+  color: #fff;
+}
+
+.flag-discount-input {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  flex: 1;
+}
+
+.preview-container {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.preview-card {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #12121b, #09090f);
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  cursor: grab;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+  border: 1.5px solid transparent;
+  user-select: none;
+}
+
+.preview-card:active {
+  cursor: grabbing;
+}
+
+.preview-card.is-cover-media {
+  border-color: rgba(212, 175, 55, 0.72);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.25);
+}
+
+.preview-card.dragging {
+  opacity: 0.45;
+  transform: scale(0.95);
+}
+
+.preview-card.drag-over {
+  border-color: var(--pink);
+  transform: scale(1.04);
+  box-shadow: 0 0 18px rgba(255, 42, 133, 0.35);
+}
+
+.preview-card.video-card {
+  width: 142px;
+  height: 92px;
+}
+
+.preview-card img, .preview-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.preview-cover-tag {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  background: var(--gold);
+  color: #000;
+  font-size: 0.5rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  letter-spacing: 0.4px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.preview-order-arrows {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  display: flex;
+  gap: 3px;
+  z-index: 2;
+}
+
+.preview-card.is-cover-media .preview-order-arrows {
+  top: 23px;
+}
+
+.preview-move-btn {
+  background: rgba(0, 0, 0, 0.82);
+  color: #fcf6ba;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 5px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.preview-move-btn:hover {
+  background: var(--gold-solid);
+  color: #000;
+}
+
+.reorder-hint-bar {
+  font-size: 0.6rem;
+  color: var(--gold-solid);
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.preview-dur-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 5px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fcf6ba;
+  font-size: 0.55rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.preview-del-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  z-index: 2;
+}
+
+.preview-del-btn:hover {
+  background: var(--pink);
+}
+
+.preview-card.uploading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 14, 0.68);
+  z-index: 2;
+}
+
+.preview-card.uploading::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  z-index: 3;
+  animation: goldenSpring 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}
+
+.publish-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, 0.88);
+  backdrop-filter: blur(8px);
+  z-index: 99998;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 20px;
+}
+
+.publish-overlay.active {
+  display: flex;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.publish-orb {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  color: #000;
+  animation: goldenSpring 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate, goldShimmer 2.5s infinite;
+}
+
+.upload-box {
+  border: none !important;
+  border-radius: 16px;
+  padding: 18px 12px;
+  text-align: center;
+  cursor: pointer;
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.24s;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.upload-box::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(252, 246, 186, 0.1), transparent);
+  transform: skewX(-20deg);
+  animation: cardSweep 3.8s infinite;
+}
+
+.upload-box:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.13) 0%, rgba(255, 255, 255, 0.03) 100%);
+}
+
+.upload-box i {
+  font-size: 1.55rem;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 3.5s infinite;
+}
+
+.upload-box p {
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 3.5s infinite;
+  letter-spacing: 0.4px;
+}
+
+.video-max-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #fcf6ba;
+  letter-spacing: 0.5px;
+  margin: 4px 0 6px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sku-auto-strip {
+  background: rgba(212, 175, 55, 0.045);
+  border-radius: 12px;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.btn-gold {
+  background: var(--shimmer);
+  background-size: 220% auto;
+  animation: goldShimmer 3.5s ease-in-out infinite;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: #000;
+  font-weight: 800;
+  font-size: 0.76rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.18);
+  transition: transform 0.18s;
+}
+
+.btn-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-gold:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  animation: none;
+}
+
+.btn-pink {
+  background: var(--pink-grad);
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  border: none;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+  width: 100%;
+}
+
+.stat-card {
+  background: linear-gradient(155deg, #0e0e18 0%, #08080e 100%);
+  border: none;
+  border-radius: 18px;
+  padding: 22px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 142px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), transparent, rgba(252, 246, 186, 0.16));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.stat-card h3 {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+.stat-card .value {
+  font-size: 1.52rem;
+  font-weight: 800;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s infinite;
+  word-break: break-word;
+}
+
+.graph-container {
+  width: 100%;
+  height: 54px;
+  position: relative;
+  margin-top: 2px;
+}
+
+.graph-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .stat-card {
+    padding: 16px 10px;
+    min-height: 124px;
+  }
+  .stat-card h3 {
+    font-size: 0.6rem;
+  }
+  .stat-card .value {
+    font-size: 1.25rem;
+  }
+  .graph-container {
+    height: 44px;
+  }
+}
+
+.qr-mini-btn {
+  background: var(--shimmer);
+  background-size: 220% auto;
+  animation: goldShimmer 3.5s ease-in-out infinite;
+  border: none;
+  border-radius: 99px;
+  padding: 7px 18px;
+  color: #000;
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.seller-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.seller-table th, .seller-table td {
+  padding: 10px 8px;
+}
+
+.seller-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.seller-table th {
+  font-weight: 800;
+  background: var(--gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.seller-table td {
+  text-transform: none;
+  color: var(--white);
+}
+
+.prod-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #000;
+}
+
+.pricing-sub-box {
+  background: rgba(255, 255, 255, 0.022);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 12px;
+}
+
+.pricing-sub-header {
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s infinite;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seller-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #050508;
+  border-top: 1px solid rgba(212, 175, 55, 0.14);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px)) 4px;
+  z-index: 1000;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  padding: 4px 2px;
+  position: relative;
+}
+
+.nav-item i {
+  font-size: 1.22rem;
+  margin-bottom: 3px;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 3.5s ease-in-out infinite;
+  transition: transform 0.2s;
+}
+
+.nav-item span {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 3.5s ease-in-out infinite;
+}
+
+.nav-item.active i {
+  transform: translateY(-2px);
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: var(--pink) !important;
+  color: var(--pink) !important;
+  animation: none !important;
+}
+
+.nav-item.active span {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: var(--pink) !important;
+  color: var(--pink) !important;
+  animation: none !important;
+}
+
+.slim-toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(12, 12, 18, 0.97);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #fff;
+  padding: 11px 18px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: none;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  max-width: 92vw;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+}
+
+.slim-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; gap: 8px; }
+  .form-group.full-width { grid-column: span 1; }
+  body { padding: 14px 10px 84px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="main-container">
+<header class="dashboard-header">
+<img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="Logo" class="header-logo-img">
+<h1 id="mainPortalTitle" class="shimmer-text">ADMIN UNLIMITED UPLOAD</h1>
+<div class="admin-badge-strip">
+  <span><i class="fa-solid fa-infinity"></i> DIRECT UNLIMITED ADMIN PAGE</span>
+</div>
+</header>
+
+<!-- PRIMARY VIEW: DIRECT UNLIMITED UPLOAD PAGE -->
+<div id="view-upload" class="app-view active">
+<div class="step-progress-bar">
+<div class="step-prog-item active" id="prog-ind-1"><div class="step-prog-circle">1</div><div class="step-prog-title">MODE</div></div>
+<div class="step-prog-item" id="prog-ind-2"><div class="step-prog-circle">2</div><div class="step-prog-title">CATEGORY</div></div>
+<div class="step-prog-item" id="prog-ind-3"><div class="step-prog-circle">3</div><div class="step-prog-title">MEDIA</div></div>
+<div class="step-prog-item" id="prog-ind-4"><div class="step-prog-circle">4</div><div class="step-prog-title">PRICING</div></div>
+<div class="step-prog-item" id="prog-ind-5"><div class="step-prog-circle">5</div><div class="step-prog-title">DETAILS</div></div>
+</div>
+
+<form id="masterUniversalForm" onsubmit="submitMasterForm(event)" style="width:100%" novalidate>
+<input type="hidden" id="editingProductId" value="">
+
+<!-- STEP 1: MODE -->
+<div class="step-section active-step" id="upload-step-1" style="width:100%">
+<div class="info-card">
+<div class="info-card-title">
+  <span><i class="fa-solid fa-layer-group"></i> STEP 1: SELECT UPLOAD MODE</span>
+  <span id="uploadSlotCounter" style="font-size:.64rem;color:#4ade80">UNLIMITED POSTS</span>
+</div>
+<div class="mode-grid">
+<div class="mode-box" data-mode="retail" onclick="selectUploadMode('retail',this)"><i class="fa-solid fa-store"></i><span>RETAIL</span></div>
+<div class="mode-box" data-mode="wholesale" onclick="selectUploadMode('wholesale',this)"><i class="fa-solid fa-boxes-stacked"></i><span>WHOLESALE</span></div>
+<div class="mode-box" data-mode="both" onclick="selectUploadMode('both',this)"><i class="fa-solid fa-circle-nodes"></i><span>BOTH</span></div>
+<div class="mode-box" data-mode="maker" onclick="selectUploadMode('maker',this)" style="grid-column:span 3;background:linear-gradient(145deg,rgba(212,175,55,0.14) 0%,rgba(255,42,133,0.1) 100%);"><i class="fa-solid fa-wand-magic-sparkles"></i><span>MAKER</span></div>
+</div>
+</div>
+</div>
+
+<!-- STEP 2: CATEGORY -->
+<div class="step-section" id="upload-step-2" style="display:none;width:100%">
+<div class="info-card">
+<div class="info-card-title">
+  <span><i class="fa-solid fa-border-all"></i> STEP 2: SELECT CATEGORY</span>
+  <span style="font-size:.62rem;color:#fcf6ba" id="activeSelectedCatBadge">NONE SELECTED</span>
+</div>
+<button type="button" class="btn-secondary" onclick="prevUploadStep(1)" style="margin-bottom:12px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+<input type="hidden" id="selected-category-input" value="">
+
+<div class="core-maker-trio-wrap" id="maker-core-trio-section">
+  <div class="core-maker-trio-grid" id="core-maker-trio-grid">
+    <div class="cat-box featured-core" data-category-key="element" onclick="pickFlatCategory(this,'element')"><i class="fa-solid fa-cubes"></i><span>ELEMENT</span></div>
+    <div class="cat-box featured-core" data-category-key="tools" onclick="pickFlatCategory(this,'tools')"><i class="fa-solid fa-screwdriver-wrench"></i><span>TOOLS</span></div>
+    <div class="cat-box featured-core" data-category-key="machine" onclick="pickFlatCategory(this,'machine')"><i class="fa-solid fa-gears"></i><span>MACHINE</span></div>
+  </div>
+</div>
+
+<div id="main-categories" class="category-grid">
+<div class="cat-box" data-category-key="watches" onclick="pickFlatCategory(this,'watches')"><i class="fa-solid fa-clock"></i><span>WATCHES</span></div>
+<div class="cat-box" data-category-key="jewelry" onclick="pickFlatCategory(this,'jewelry')"><i class="fa-solid fa-gem"></i><span>JEWELRY</span></div>
+<div class="cat-box" data-category-key="bracelets" onclick="pickFlatCategory(this,'bracelets')"><i class="fa-solid fa-ring"></i><span>BRACELETS</span></div>
+<div class="cat-box" data-category-key="clocks" onclick="pickFlatCategory(this,'clocks')"><i class="fa-solid fa-clock-rotate-left"></i><span>CLOCKS</span></div>
+<div class="cat-box" data-category-key="lamps-lighting" onclick="pickFlatCategory(this,'lamps-lighting')"><i class="fa-solid fa-lightbulb"></i><span>LAMPS &amp; LIGHTING</span></div>
+<div class="cat-box" data-category-key="wall-art-decor" onclick="pickFlatCategory(this,'wall-art-decor')"><i class="fa-solid fa-image"></i><span>WALL ART &amp; DECOR</span></div>
+<div class="cat-box" data-category-key="luxury-gifts" onclick="pickFlatCategory(this,'luxury-gifts')"><i class="fa-solid fa-gift"></i><span>LUXURY GIFTS</span></div>
+<div class="cat-box" data-category-key="accessories" onclick="pickFlatCategory(this,'accessories')"><i class="fa-solid fa-crown"></i><span>ACCESSORIES</span></div>
+<div class="cat-box" data-category-key="cloth" onclick="pickFlatCategory(this,'cloth')"><i class="fa-solid fa-shirt"></i><span>CLOTH</span></div>
+<div class="cat-box" data-category-key="sports" onclick="pickFlatCategory(this,'sports')"><i class="fa-solid fa-trophy"></i><span>SPORTS</span></div>
+<div class="cat-box" data-category-key="pottery-clay" onclick="pickFlatCategory(this,'pottery-clay')"><i class="fa-solid fa-hands-holding-circle"></i><span>POTTERY &amp; CLAY</span></div>
+<div class="cat-box" data-category-key="shoes" onclick="pickFlatCategory(this,'shoes')"><i class="fa-solid fa-shoe-prints"></i><span>SHOES</span></div>
+<div class="cat-box" data-category-key="materials" onclick="pickFlatCategory(this,'materials')"><i class="fa-solid fa-layer-group"></i><span>MATERIALS</span></div>
+</div>
+</div>
+</div>
+
+<!-- STEP 3: MEDIA & AUTOMATIC SKU -->
+<div class="step-section" id="upload-step-3" style="display:none;width:100%">
+<div class="info-card">
+<div class="info-card-title">
+<span><i class="fa-solid fa-images"></i> STEP 3: MEDIA &amp; SKU</span>
+<span id="videoDurationCounter" style="font-size:.64rem;color:var(--gold-solid)">0.0S / 45S</span>
+</div>
+<button type="button" class="btn-secondary" onclick="prevUploadStep(2)" style="margin-bottom:10px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+<div class="sku-auto-strip">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<label style="font-size:.65rem;font-weight:800;color:var(--gold-solid)">AUTO PRODUCT SKU<span class="req-star">*</span></label>
+<span id="variantSkuBadge" style="font-size:.6rem;color:#4ade80;font-weight:700">AUTO-GENERATED</span>
+</div>
+<input type="text" class="form-control" id="product_sku" maxlength="32" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9\-_]/g,'');currentProductSKU=this.value;syncImageVariantSkus();renderImagePreviews()" required style="text-transform:uppercase;font-weight:800;letter-spacing:.8px">
+</div>
+
+<div id="image-reorder-hint" class="reorder-hint-bar" style="display:none">
+<i class="fa-solid fa-arrows-left-right"></i> DRAG &amp; DROP OR USE ARROWS TO REORDER #1 COVER IMAGE
+</div>
+<div class="preview-container" id="image-preview"></div>
+<div class="upload-box" onclick="document.getElementById('image-file-input').click()" style="margin-bottom:14px">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+<p id="imgUploadText">UPLOAD IMAGES</p>
+<input type="file" id="image-file-input" accept="image/*" multiple style="display:none" onchange="handleImageSelection(event)">
+</div>
+
+<div class="video-max-label">
+<span><i class="fa-solid fa-video" style="color:var(--gold-solid)"></i> OPTIONAL • MAX 45 SECONDS</span>
+</div>
+<div id="video-reorder-hint" class="reorder-hint-bar" style="display:none">
+<i class="fa-solid fa-arrows-left-right"></i> DRAG &amp; DROP OR USE ARROWS TO REORDER VIDEOS #1 MAIN
+</div>
+<div class="preview-container" id="video-preview"></div>
+<div class="upload-box" onclick="document.getElementById('video-file-input').click()" style="margin-bottom:10px">
+<i class="fa-solid fa-film"></i>
+<p id="vidUploadText">UPLOAD VIDEOS</p>
+<input type="file" id="video-file-input" accept="video/*" multiple style="display:none" onchange="handleVideoSelection(event)">
+</div>
+
+<div id="maker-youtube-link-box" style="margin-top:10px">
+<div class="pricing-sub-box" style="margin-bottom:0">
+<div class="pricing-sub-header">
+<span><i class="fa-brands fa-youtube" style="color:#ff2a85"></i> YOUTUBE SHORTS &amp; LONG VIDEO</span>
+<span id="makerYoutubeFormatBadge" style="font-size:.58rem;color:#4ade80;font-weight:800">AUTO DETECT</span>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button type="button" class="btn-secondary" id="ytSourceBtnShare" onclick="setMakerYouTubeInputMode('share')" style="background:rgba(212,175,55,0.18);color:#fcf6ba"><i class="fa-solid fa-share-nodes"></i> SHARE LINK</button>
+<button type="button" class="btn-secondary" id="ytSourceBtnEmbed" onclick="setMakerYouTubeInputMode('embed')"><i class="fa-solid fa-code"></i> EMBED LINK</button>
+</div>
+<div class="form-group full-width" style="margin-bottom:8px">
+<label id="makerYoutubeInputLabel">YOUTUBE SHARE LINK</label>
+<textarea class="form-control" id="maker_youtube_url" rows="2" placeholder="Paste Share Link or Embed Link..." oninput="syncMakerYoutubeShortsLink(this.value)"></textarea>
+</div>
+<div id="makerYoutubePreviewBox" style="display:none;margin-top:8px;border-radius:12px;overflow:hidden;background:#050508;border:1px solid rgba(212,175,55,0.16);padding:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.6rem;font-weight:800;color:#fcf6ba">
+<span id="makerYoutubeTypeLabel">VIDEO READY</span>
+<span id="makerYoutubeIdLabel" style="color:#4ade80"></span>
+</div>
+<div id="makerYoutubeFrameHost" style="width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- STEP 4: PRICING -->
+<div class="step-section" id="upload-step-4" style="display:none;width:100%">
+<div class="info-card">
+<div class="info-card-title"><span id="step4PricingHeading"><i class="fa-solid fa-tag"></i> STEP 4: PRICING</span></div>
+<button type="button" class="btn-secondary" onclick="prevUploadStep(3)" style="margin-bottom:10px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+<div class="commission-notice">
+<span><i class="fa-solid fa-circle-info" style="color:var(--gold-solid)"></i> AFFILIATE FEE: <strong style="color:var(--gold-solid)">15%</strong></span>
+<span style="color:#4ade80;font-weight:700">WHOLESALE FEE: 7%</span>
+</div>
+
+<div class="pricing-sub-box" id="maker-bdt-price-row" style="display:none">
+<div class="pricing-sub-header">
+<span><i class="fa-solid fa-wand-magic-sparkles"></i> MAKER BDT TIERS</span>
+</div>
+<div class="form-grid">
+<div class="form-group">
+<label>TIER 1 QTY<span class="req-star">*</span></label>
+<input type="number" step="1" min="1" class="form-control" id="maker_qty1" value="1" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>TIER 1 PRICE ৳<span class="req-star">*</span></label>
+<input type="number" step="1" min="0" class="form-control" id="maker_retail_bdt" placeholder="৳" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>TIER 2 QTY<span class="req-star">*</span></label>
+<input type="number" step="1" min="1" class="form-control" id="maker_moq_bdt" value="20" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>TIER 2 PRICE ৳<span class="req-star">*</span></label>
+<input type="number" step="1" min="0" class="form-control" id="maker_wholesale1_bdt" placeholder="৳" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>TIER 3 QTY<span class="req-star">*</span></label>
+<input type="number" step="1" min="1" class="form-control" id="maker_qty3_bdt" value="50" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>TIER 3 PRICE ৳<span class="req-star">*</span></label>
+<input type="number" step="1" min="0" class="form-control" id="maker_wholesale2_bdt" placeholder="৳" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+</div>
+<div class="net-preview-strip" id="makerTierSummaryStrip">
+<span id="makerNetPreviewText">1 PCS: ৳0 • 20 PCS: ৳0 • 50 PCS: ৳0</span>
+</div>
+</div>
+
+<div class="pricing-sub-box" id="retail-price-row">
+<div class="pricing-sub-header">
+<span><i class="fa-solid fa-store"></i> RETAIL &amp; SAMPLE PRICE</span>
+<span class="free-shipping-pill"><i class="fa-solid fa-truck-fast"></i> FREE SHIPPING</span>
+</div>
+<div class="form-group full-width" style="margin-bottom:0">
+<label>PRICE IN USD $<span class="req-star">*</span></label>
+<input type="number" step="0.01" min="0" class="form-control" id="retail_min_price" placeholder="Enter price in USD" inputmode="decimal" oninput="syncAllPricingLive()">
+<input type="hidden" id="retail_max_price" value="0">
+<input type="hidden" id="retail_min_price_bdt" value="0">
+<input type="hidden" id="retail_max_price_bdt" value="0">
+</div>
+<div class="net-preview-strip">
+<span>Retail Net Payout:</span>
+<span id="retailNetPreviewText">$0.00 • Auto ৳0</span>
+</div>
+</div>
+
+<div class="pricing-sub-box" id="wholesale-price-row" style="display:none">
+<div class="pricing-sub-header">
+<span><i class="fa-solid fa-boxes-stacked"></i> WHOLESALE BULK TIERS</span>
+<span class="free-shipping-pill" id="wholesaleSampleMirrorBadge"><i class="fa-solid fa-truck-fast"></i> SAMPLE: $0.00 • FREE SHIPPING</span>
+</div>
+<div class="form-grid">
+<div class="form-group">
+<label>100+ QUANTITY<span class="req-star">*</span></label>
+<input type="number" min="1" class="form-control" id="moq_units" placeholder="100" value="100" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>100+ PRICE IN USD $<span class="req-star">*</span></label>
+<input type="number" step="0.01" min="0" class="form-control" id="wholesale_min_price" placeholder="Enter price for 100+ pcs" inputmode="decimal" oninput="syncAllPricingLive()">
+<input type="hidden" id="wholesale_min_price_bdt" value="0">
+</div>
+</div>
+<div class="form-grid" style="margin-bottom:0">
+<div class="form-group">
+<label>300+ QUANTITY<span class="req-star">*</span></label>
+<input type="number" min="1" class="form-control" id="wholesale_tier2_qty" placeholder="300" value="300" inputmode="numeric" oninput="syncAllPricingLive()">
+</div>
+<div class="form-group">
+<label>300+ PRICE IN USD $<span class="req-star">*</span></label>
+<input type="number" step="0.01" min="0" class="form-control" id="wholesale_max_price" placeholder="Enter price for 300+ pcs" inputmode="decimal" oninput="syncAllPricingLive()">
+<input type="hidden" id="wholesale_max_price_bdt" value="0">
+</div>
+</div>
+<div class="net-preview-strip">
+<span>Wholesale Net Payout:</span>
+<span id="wholesaleNetPreviewText">Sample: $0.00 • 100+: $0.00 • 300+: $0.00</span>
+</div>
+</div>
+
+<div class="form-grid" style="margin-top:8px">
+<div class="form-group">
+<label>COUNTRY &amp; DISCOUNT %<span class="req-star">*</span></label>
+<div class="flag-discount-group">
+<select id="target_country" class="flag-country-select" aria-label="Target Country"></select>
+<input type="number" min="0" max="100" class="form-control flag-discount-input" id="discount_rate" placeholder="Discount %" required inputmode="numeric">
+</div>
+</div>
+<div class="form-group">
+<label>STOCK<span style="font-size:.58rem;color:#4ade80;font-weight:700">MADE TO ORDER</span></label>
+<input type="number" min="0" class="form-control" id="stock_count" placeholder="Leave blank for Made-to-Order" inputmode="numeric">
+</div>
+</div>
+<div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+<button type="button" id="quickSavePricingBtn" class="btn-pink" style="display:none" onclick="submitMasterForm(event)"><i class="fa-solid fa-floppy-disk"></i> SAVE PRICE NOW</button>
+<button type="button" class="btn-gold" onclick="nextUploadStep(5)">NEXT <i class="fa-solid fa-arrow-right"></i></button>
+</div>
+</div>
+</div>
+
+<!-- STEP 5: DETAILS -->
+<div class="step-section" id="upload-step-5" style="display:none;width:100%">
+<div class="info-card">
+<div class="info-card-title"><span id="step5DetailsHeading"><i class="fa-solid fa-circle-info"></i> STEP 5: DETAILS</span></div>
+<button type="button" class="btn-secondary" onclick="prevUploadStep(4)" style="margin-bottom:10px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
+<div class="form-group full-width" style="margin-bottom:10px">
+<label id="labelProductTitle">TITLE<span class="req-star">*</span></label>
+<input type="text" class="form-control" id="product_title" maxlength="250" placeholder="Enter full product title" required>
+</div>
+<div class="form-group full-width" style="margin-bottom:10px">
+<label id="labelProductDesc">DESCRIPTION<span class="req-star">*</span></label>
+<textarea class="form-control" id="product_description" rows="4" placeholder="Enter complete product specifications and details..." required></textarea>
+</div>
+<div class="form-group full-width" style="background:rgba(212,175,55,.03);padding:11px;border-radius:12px;margin-bottom:12px">
+<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="custom_size_note" checked style="width:16px;height:16px;accent-color:var(--gold-solid)"><span id="labelCustomSizeNote" style="font-size:.7rem;color:#fff;font-weight:700">ENABLE CUSTOM SIZE &amp; NOTE FOR BUYERS</span></label>
+</div>
+<button type="submit" class="btn-gold" id="publishProductBtn" style="width:100%"><i class="fa-solid fa-check"></i> PUBLISH UNLIMITED</button>
+</div>
+</div>
+</form>
+</div>
+
+<!-- VIEW 2: PRODUCT LIST -->
+<div id="view-list" class="app-view">
+<div class="info-card">
+<div class="info-card-title">
+<span><i class="fa-solid fa-rectangle-list"></i> PRODUCT LIST (<span id="listCountPill">0</span> / ∞)</span>
+</div>
+<div class="table-responsive">
+<table class="seller-table">
+<thead><tr><th>#</th><th>PRODUCT</th><th>CATEGORY</th><th>PRICING</th><th>STOCK</th><th>ACTIONS</th></tr></thead>
+<tbody id="desktopTableBody"><tr><td colspan="6" style="text-align:center;padding:18px;color:var(--gray)">LOADING PRODUCTS...</td></tr></tbody>
+</table>
+</div>
+<div class="pagination-bar" id="productPaginationBar"></div>
+</div>
+</div>
+
+<!-- VIEW 3: SHIPMENTS -->
+<div id="view-shipment" class="app-view">
+<div class="info-card">
+<div class="info-card-title"><span><i class="fa-solid fa-truck-ramp-box"></i> SHIPMENTS</span></div>
+<div class="form-grid" style="margin-bottom:10px">
+<div class="stat-card" style="min-height:auto;padding:14px"><h3 class="gold-title">PENDING</h3><span id="statPendingShipments" style="font-size:1rem;font-weight:800;color:#facc15">0</span></div>
+<div class="stat-card" style="min-height:auto;padding:14px"><h3 class="gold-title">COMPLETED</h3><span id="statCompletedOrders" style="font-size:1rem;font-weight:800;color:#4ade80">0</span></div>
+<div class="stat-card" style="grid-column:span 2;min-height:auto;padding:14px"><h3 class="gold-title">NET EARNINGS</h3><span id="statStoreEarnings" style="font-size:1.1rem;font-weight:800;color:var(--gold-solid)">$0.00</span></div>
+</div>
+<div class="table-responsive">
+<table class="seller-table">
+<thead><tr><th>ORDER ID</th><th>TITLE</th><th>QTY</th><th>ACTION</th><th>STATUS</th></tr></thead>
+<tbody id="sellerOrdersTableBody"><tr><td colspan="5" style="text-align:center;padding:18px;color:var(--gray)">NO SHIPMENTS</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- VIEW 4: ADMIN DASHBOARD -->
+<div id="view-dashboard" class="app-view">
+<div style="text-align:center;margin-bottom:14px;width:100%;display:flex;justify-content:center">
+<button type="button" class="qr-mini-btn" onclick="openMultiDeviceSyncModal()"><i class="fa-solid fa-qrcode"></i> QR</button>
+</div>
+<section class="stats-grid">
+<div class="stat-card"><h3 class="gold-title">TOTAL REVENUE</h3><div class="value" id="statRevenueVal">$0.00</div><div class="graph-container"><canvas id="chartRevenue"></canvas></div></div>
+<div class="stat-card"><h3 class="gold-title">NET BALANCE</h3><div class="value" id="statBalanceVal">$0.00</div><div class="graph-container"><canvas id="chartBalance"></canvas></div></div>
+<div class="stat-card"><h3 class="gold-title">PRODUCTS</h3><div class="value" id="statProductsVal">0 / ∞</div><div class="graph-container"><canvas id="chartProducts"></canvas></div></div>
+<div class="stat-card"><h3 class="gold-title">ACTIVE SHIPMENTS</h3><div class="value" id="statOrdersVal">0</div><div class="graph-container"><canvas id="chartOrders"></canvas></div></div>
+</section>
+</div>
+</div>
+
+<!-- QR MODAL -->
+<div id="deviceSyncModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;justify-content:center;align-items:center;padding:12px">
+<div style="background:#09090f;border:none;border-radius:18px;padding:20px 16px;width:100%;max-width:300px;text-align:center">
+<h3 class="gold-title" style="font-size:.82rem;margin-bottom:10px">QR SYNC</h3>
+<div id="qrcodeContainer" style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:12px"></div>
+<button type="button" onclick="closeMultiDeviceSyncModal()" class="btn-gold" style="width:100%">CLOSE</button>
+</div>
+</div>
+
+<!-- PUBLISH OVERLAY -->
+<div id="publishOverlay" class="publish-overlay">
+<div class="publish-orb"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+<h3 id="publishOverlayTitle" class="shimmer-text" style="font-size:1.05rem;letter-spacing:1.2px">PUBLISHING PRODUCT...</h3>
+<p id="publishOverlaySub" style="font-size:0.72rem;color:#d1d5db;text-transform:none">Syncing images to cloud storage &amp; database</p>
+</div>
+
+<!-- TOAST -->
+<div id="slimToast" class="slim-toast"></div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="seller-bottom-nav">
+<button type="button" class="nav-item" id="nav-btn-shipment" onclick="switchTab('shipment')"><i class="fa-solid fa-truck-fast"></i><span>SHIPMENT</span></button>
+<button type="button" class="nav-item active" id="nav-btn-upload" onclick="switchTab('upload')"><i class="fa-solid fa-circle-plus"></i><span>UPLOAD</span></button>
+<button type="button" class="nav-item" id="nav-btn-list" onclick="switchTab('list')"><i class="fa-solid fa-rectangle-list"></i><span>LIST</span></button>
+<button type="button" class="nav-item" id="nav-btn-dashboard" onclick="switchTab('dashboard')"><i class="fa-solid fa-house"></i><span>HOME</span></button>
+</nav>
+
+<script>
+const COUNTRY_DATA=[{c:'bd',d:'+880',n:'Bangladesh'},{c:'us',d:'+1',n:'United States'},{c:'gb',d:'+44',n:'United Kingdom'},{c:'in',d:'+91',n:'India'},{c:'cn',d:'+86',n:'China'},{c:'ae',d:'+971',n:'United Arab Emirates'},{c:'sa',d:'+966',n:'Saudi Arabia'},{c:'ca',d:'+1',n:'Canada'},{c:'au',d:'+61',n:'Australia'},{c:'de',d:'+49',n:'Germany'},{c:'fr',d:'+33',n:'France'},{c:'jp',d:'+81',n:'Japan'},{c:'kr',d:'+82',n:'South Korea'},{c:'sg',d:'+65',n:'Singapore'},{c:'my',d:'+60',n:'Malaysia'},{c:'tr',d:'+90',n:'Turkey'},{c:'it',d:'+39',n:'Italy'},{c:'es',d:'+34',n:'Spain'}];
+const MAKER_ONLY_CATEGORIES=['element','tools','machine'];
+
+const ITEMS_PER_PAGE=20,RETAIL_COMMISSION_RATE=15,RETAIL_NET_MULTIPLIER=(100-RETAIL_COMMISSION_RATE)/100,WHOLESALE_COMMISSION_RATE=7,WHOLESALE_NET_MULTIPLIER=(100-WHOLESALE_COMMISSION_RATE)/100,BDT_AUTO_RATE=120,MAX_VIDEO_SECONDS=45,MIN_REQUIRED_IMAGES=3;
+let cachedSellerProducts=[],currentProductPage=1;
+const chartInstances={};
+let currentUploadStep=1,selectedModeValue="retail",uploadedImageUrls=[],uploadedVideoItems=[],currentProductSKU="",variantsSkuList=[];
+let draggedMediaType=null,draggedMediaIndex=null;
+let makerYouTubeInputMode='share';
+window.selectedCategoryValue="";
+let autoDetectedCountryData={code:'bd',dialCode:'+880',name:'Bangladesh'};
+
+function getFlag(code){
+  const cc=String(code||'bd').toUpperCase();
+  if(cc.length!==2)return '🌍';
+  return String.fromCodePoint(...[...cc].map(ch=>127397+ch.charCodeAt(0)));
+}
+
+function populateCountrySelects(){
+  const tSel=document.getElementById('target_country');
+  if(tSel){
+    tSel.innerHTML=COUNTRY_DATA.map(c=>`<option value="${c.c}"${c.c==='bd'?' selected':''}>${getFlag(c.c)} ${c.n.toUpperCase()}</option>`).join('');
+  }
+}
+
+function getApiUrl(path){
+  const origin=window.location.origin;
+  if(!origin||origin==='null'||window.location.protocol==='blob:'||window.location.protocol==='file:')return `https://rorraxy.com${path}`;
+  return `${origin}${path}`;
+}
+
+function showCustomNotify(msg,ok=true,hot=false){
+  const t=document.getElementById('slimToast');
+  if(!t)return;
+  t.style.borderColor=hot?'rgba(255,87,34,.85)':(ok?'rgba(74,222,128,.55)':'rgba(255,42,133,.65)');
+  const iconHtml=hot?`<span style="font-size:1rem">🔥</span>`:`<i class="fa-solid ${ok?'fa-circle-check':'fa-circle-exclamation'}" style="color:${ok?'#4ade80':'#ff2a85'}"></i>`;
+  t.innerHTML=`${iconHtml}<span>${msg}</span>`;
+  t.classList.add('show');
+  clearTimeout(window._slimToastTimer);
+  window._slimToastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function isMakerModeActive(){
+  return selectedModeValue==='maker';
+}
+
+function extractYouTubeVideoInfo(rawInput){
+  const text=String(rawInput||'').trim();
+  if(!text)return {id:'',isShort:false,sourceType:'share',embedUrl:'',canonicalUrl:''};
+  const hasIframe=/<iframe/i.test(text)||/\/embed\//i.test(text);
+  const srcMatch=text.match(/src=["']([^"']+)["']/i);
+  const candidate=srcMatch&&srcMatch[1]?srcMatch[1]:text;
+  const isShort=/youtube\.com\/shorts\//i.test(text)||/youtube\.com\/shorts\//i.test(candidate);
+  let id='';
+  if(/^[a-zA-Z0-9_-]{11}$/.test(candidate.trim())){
+    id=candidate.trim();
+  }else{
+    const patterns=[
+      /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/i,
+      /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/i,
+      /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
+      /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/i,
+      /[?&]v=([a-zA-Z0-9_-]{11})/i
+    ];
+    for(const re of patterns){
+      const m=candidate.match(re)||text.match(re);
+      if(m&&m[1]){id=m[1];break;}
+    }
+  }
+  const sourceType=hasIframe?'embed':'share';
+  const embedUrl=id?`https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`:'';
+  const canonicalUrl=id?(isShort?`https://www.youtube.com/shorts/${id}`:`https://www.youtube.com/watch?v=${id}`):text;
+  return {id,isShort,sourceType,embedUrl,canonicalUrl};
+}
+
+function setMakerYouTubeInputMode(mode){
+  makerYouTubeInputMode=mode==='embed'?'embed':'share';
+  const shareBtn=document.getElementById('ytSourceBtnShare');
+  const embedBtn=document.getElementById('ytSourceBtnEmbed');
+  const lbl=document.getElementById('makerYoutubeInputLabel');
+  const ta=document.getElementById('maker_youtube_url');
+  if(shareBtn){
+    shareBtn.style.background=makerYouTubeInputMode==='share'?'rgba(212,175,55,0.18)':'rgba(255,255,255,0.04)';
+    shareBtn.style.color=makerYouTubeInputMode==='share'?'#fcf6ba':'#ffffff';
+  }
+  if(embedBtn){
+    embedBtn.style.background=makerYouTubeInputMode==='embed'?'rgba(212,175,55,0.18)':'rgba(255,255,255,0.04)';
+    embedBtn.style.color=makerYouTubeInputMode==='embed'?'#fcf6ba':'#ffffff';
+  }
+  if(lbl){
+    lbl.textContent=makerYouTubeInputMode==='embed'
+      ?'YOUTUBE EMBED LINK'
+      :'YOUTUBE SHARE LINK';
+  }
+  if(ta){
+    ta.placeholder=makerYouTubeInputMode==='embed'
+      ?'Paste Embed code or https://www.youtube.com/embed/...'
+      :'Paste Share Link https://youtu.be/... or https://youtube.com/shorts/...';
+  }
+}
+
+function renderMakerYouTubePreview(rawVal){
+  const box=document.getElementById('makerYoutubePreviewBox');
+  const host=document.getElementById('makerYoutubeFrameHost');
+  const typeLbl=document.getElementById('makerYoutubeTypeLabel');
+  const idLbl=document.getElementById('makerYoutubeIdLabel');
+  const badge=document.getElementById('makerYoutubeFormatBadge');
+  if(!box||!host)return;
+
+  const info=extractYouTubeVideoInfo(rawVal);
+  if(!info.id){
+    box.style.display='none';
+    host.innerHTML='';
+    if(badge)badge.textContent='AUTO DETECT';
+    return;
+  }
+
+  box.style.display='block';
+  const formatText=info.isShort?'YOUTUBE SHORTS':'YOUTUBE LONG VIDEO';
+  const modeText=info.sourceType==='embed'?'EMBED':'SHARE LINK';
+  if(typeLbl)typeLbl.textContent=`${formatText} • ${modeText}`;
+  if(idLbl)idLbl.textContent=`ID: ${info.id}`;
+  if(badge)badge.textContent=`${formatText} • ${modeText}`;
+  host.innerHTML=`<iframe src="${info.embedUrl}" style="width:100%;height:100%;border:0;display:block" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+}
+
+function syncMakerYoutubeShortsLink(val){
+  const el=document.getElementById('maker_youtube_url');
+  const info=extractYouTubeVideoInfo(val);
+  if(info.sourceType==='embed'&&makerYouTubeInputMode!=='embed'){
+    setMakerYouTubeInputMode('embed');
+  }
+  if(el&&makerYouTubeInputMode==='share'&&info.id&&info.canonicalUrl!==String(val||'').trim()&&!/<iframe/i.test(String(val||''))){
+    el.value=info.canonicalUrl;
+  }
+  renderMakerYouTubePreview(el?el.value:val);
+}
+
+function applyModeCategoryVisibility(){
+  const makerSec=document.getElementById('maker-core-trio-section');
+  const mainCats=document.getElementById('main-categories');
+  const ytBox=document.getElementById('maker-youtube-link-box');
+  if(ytBox)ytBox.style.display='block';
+  if(isMakerModeActive()){
+    if(makerSec)makerSec.style.display='block';
+    if(mainCats)mainCats.style.display='none';
+    if(window.selectedCategoryValue&&!MAKER_ONLY_CATEGORIES.includes(window.selectedCategoryValue)){
+      window.selectedCategoryValue='';
+      syncFlatCategorySelection('');
+    }
+  }else{
+    if(makerSec)makerSec.style.display='none';
+    if(mainCats)mainCats.style.display='grid';
+    if(window.selectedCategoryValue&&MAKER_ONLY_CATEGORIES.includes(window.selectedCategoryValue)){
+      window.selectedCategoryValue='';
+      syncFlatCategorySelection('');
+    }
+  }
+}
+
+function applyMakerLanguageLabels(){
+  const s4=document.getElementById('step4PricingHeading');
+  const s5=document.getElementById('step5DetailsHeading');
+  const lblTitle=document.getElementById('labelProductTitle');
+  const lblDesc=document.getElementById('labelProductDesc');
+  const lblCustom=document.getElementById('labelCustomSizeNote');
+  const titleInp=document.getElementById('product_title');
+  const descInp=document.getElementById('product_description');
+
+  if(s4)s4.innerHTML='<i class="fa-solid fa-tag"></i> STEP 4: RETAIL &amp; WHOLESALE PRICING';
+  if(s5)s5.innerHTML='<i class="fa-solid fa-circle-info"></i> STEP 5: DETAILS';
+  if(lblTitle)lblTitle.innerHTML='TITLE<span class="req-star">*</span>';
+  if(lblDesc)lblDesc.innerHTML='DESCRIPTION<span class="req-star">*</span>';
+  if(lblCustom)lblCustom.textContent='ENABLE CUSTOM SIZE & NOTE FOR BUYERS';
+  if(titleInp)titleInp.placeholder='Enter full product title';
+  if(descInp)descInp.placeholder='Enter complete product specifications and details...';
+}
+
+function syncAllPricingLive(){
+  const maker=isMakerModeActive();
+  const makerBox=document.getElementById('maker-bdt-price-row');
+  const retailBox=document.getElementById('retail-price-row');
+  const wholesaleBox=document.getElementById('wholesale-price-row');
+
+  if(maker){
+    if(makerBox)makerBox.style.display='block';
+    if(retailBox)retailBox.style.display='none';
+    if(wholesaleBox)wholesaleBox.style.display='none';
+
+    const q1=Math.max(1,parseInt(document.getElementById('maker_qty1')?.value||1,10));
+    const mRetail=Math.round(parseFloat(document.getElementById('maker_retail_bdt')?.value)||0);
+    const q2=Math.max(1,parseInt(document.getElementById('maker_moq_bdt')?.value||20,10));
+    const mW1=Math.round(parseFloat(document.getElementById('maker_wholesale1_bdt')?.value)||0);
+    const q3=Math.max(1,parseInt(document.getElementById('maker_qty3_bdt')?.value||50,10));
+    const mW2=Math.round(parseFloat(document.getElementById('maker_wholesale2_bdt')?.value)||0);
+
+    document.getElementById('retail_min_price').value=0;
+    document.getElementById('retail_max_price').value=0;
+    document.getElementById('retail_min_price_bdt').value=mRetail;
+    document.getElementById('retail_max_price_bdt').value=mRetail;
+    document.getElementById('wholesale_min_price').value=0;
+    document.getElementById('wholesale_max_price').value=0;
+    document.getElementById('wholesale_min_price_bdt').value=mW1;
+    document.getElementById('wholesale_max_price_bdt').value=mW2;
+    document.getElementById('moq_units').value=q2;
+    document.getElementById('wholesale_tier2_qty').value=q3;
+
+    const mNetEl=document.getElementById('makerNetPreviewText');
+    if(mNetEl){
+      mNetEl.innerText=`${q1} PCS: ৳${mRetail.toLocaleString('en-IN')} • ${q2} PCS: ৳${mW1.toLocaleString('en-IN')} • ${q3} PCS: ৳${mW2.toLocaleString('en-IN')}`;
+    }
+    applyMakerLanguageLabels();
+    return;
+  }
+
+  if(makerBox)makerBox.style.display='none';
+  if(retailBox)retailBox.style.display='block';
+  const showW=selectedModeValue==='wholesale'||selectedModeValue==='both';
+  if(wholesaleBox)wholesaleBox.style.display=showW?'block':'none';
+
+  const rUsd=Number(parseFloat(document.getElementById('retail_min_price').value)||0);
+  const rBdt=Math.round(rUsd*BDT_AUTO_RATE);
+  document.getElementById('retail_max_price').value=rUsd;
+  document.getElementById('retail_min_price_bdt').value=rBdt;
+  document.getElementById('retail_max_price_bdt').value=rBdt;
+
+  const mirror=document.getElementById('wholesaleSampleMirrorBadge');
+  if(mirror){
+    mirror.innerHTML=`<i class="fa-solid fa-truck-fast"></i> SAMPLE: $${rUsd.toFixed(2)} • FREE SHIPPING`;
+  }
+
+  document.getElementById('retailNetPreviewText').innerText=`$${(rUsd*RETAIL_NET_MULTIPLIER).toFixed(2)} • Auto ৳${Math.round(rBdt*RETAIL_NET_MULTIPLIER).toLocaleString('en-US')}`;
+
+  const q1=parseInt(document.getElementById('moq_units')?.value||100,10);
+  const q2=parseInt(document.getElementById('wholesale_tier2_qty')?.value||300,10);
+  const w1=Number(parseFloat(document.getElementById('wholesale_min_price').value)||0);
+  const w2=Number(parseFloat(document.getElementById('wholesale_max_price').value)||0);
+
+  const w1Bdt=Math.round(w1*BDT_AUTO_RATE);
+  const w2Bdt=Math.round(w2*BDT_AUTO_RATE);
+  const w1BdtEl=document.getElementById('wholesale_min_price_bdt');
+  const w2BdtEl=document.getElementById('wholesale_max_price_bdt');
+  if(w1BdtEl)w1BdtEl.value=w1Bdt;
+  if(w2BdtEl)w2BdtEl.value=w2Bdt;
+
+  document.getElementById('wholesaleNetPreviewText').innerText=`Sample: $${rUsd.toFixed(2)} (Free Shipping) | ${q1}+: $${(w1*WHOLESALE_NET_MULTIPLIER).toFixed(2)} (৳${Math.round(w1Bdt*WHOLESALE_NET_MULTIPLIER)}) | ${q2}+: $${(w2*WHOLESALE_NET_MULTIPLIER).toFixed(2)} (৳${Math.round(w2Bdt*WHOLESALE_NET_MULTIPLIER)})`;
+  applyMakerLanguageLabels();
+}
+
+async function autoDetectCountryCode(){
+  try{
+    const res=await fetch('https://ipapi.co/json/').catch(()=>null);
+    if(res&&res.ok){
+      const d=await res.json();
+      autoDetectedCountryData={code:(d.country_code||'BD').toLowerCase(),dialCode:d.country_calling_code||'+880',name:d.country_name||'Bangladesh'};
+      applyAutoTargetCountry();
+    }
+  }catch(_){}
+}
+
+function applyAutoTargetCountry(){
+  const t=document.getElementById('target_country');
+  if(!t||!autoDetectedCountryData.code)return;
+  for(let o of t.options)if(o.value.toLowerCase()===autoDetectedCountryData.code.toLowerCase()){t.value=o.value;break;}
+}
+
+function activateTabDirectly(tabName){
+  document.querySelectorAll('.app-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.seller-bottom-nav .nav-item').forEach(n=>n.classList.remove('active'));
+  const v=document.getElementById('view-'+tabName),n=document.getElementById('nav-btn-'+tabName);
+  if(v)v.classList.add('active');
+  if(n)n.classList.add('active');
+  const titles={
+    upload:document.getElementById('editingProductId').value!==""?'EDIT PRODUCT':'ADMIN UNLIMITED UPLOAD',
+    list:'PRODUCT LIST',
+    shipment:'SHIPMENTS',
+    dashboard:'ADMIN DASHBOARD'
+  };
+  document.getElementById('mainPortalTitle').innerText=titles[tabName]||'ADMIN UNLIMITED UPLOAD';
+  if(tabName==='dashboard')renderDashboardCharts();
+  else if(tabName==='list')loadProductsIntoTable();
+  else if(tabName==='upload'){
+    if(document.getElementById('editingProductId').value===""){
+      resetUploadForm();
+      updateUploadStepUI(1);
+    }else{
+      ensureAutoSKU();
+      updateUploadStepUI(currentUploadStep||4);
+    }
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function switchTab(tabName,isEditAction=false){
+  if(tabName==='upload'&&!isEditAction){
+    document.getElementById('editingProductId').value="";
+    currentUploadStep=1;
+  }
+  activateTabDirectly(tabName);
+}
+
+async function loadProductsIntoTable(){
+  const sellerId=localStorage.getItem('seller_id')||"ADMIN-UNLIMITED",tbody=document.getElementById('desktopTableBody');
+  tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--gray)">LOADING PRODUCTS...</td></tr>`;
+  try{
+    const res=await fetch(getApiUrl(`/api/products?seller_id=${encodeURIComponent(sellerId)}&t=${Date.now()}`),{cache:'no-store'});
+    const result=await res.json();
+    cachedSellerProducts=result.success?(result.data||[]):[];
+    const cnt=`${cachedSellerProducts.length} / ∞`;
+    document.getElementById('statProductsVal').innerText=cnt;
+    document.getElementById('listCountPill').innerText=cachedSellerProducts.length;
+    document.getElementById('uploadSlotCounter').innerText=`${cachedSellerProducts.length} POSTED • ∞`;
+    if(cachedSellerProducts.length===0){
+      tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--gray)">NO PRODUCTS YET — UPLOAD UNLIMITED ITEMS</td></tr>`;
+      document.getElementById('productPaginationBar').innerHTML='';
+      return;
+    }
+    renderProductPage(currentProductPage);
+  }catch(e){
+    tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:18px;color:#ff4d4d">LOAD FAILED</td></tr>`;
+  }
+}
+
+function renderProductPage(page){
+  const totalPages=Math.max(1,Math.ceil(cachedSellerProducts.length/ITEMS_PER_PAGE));
+  currentProductPage=Math.min(Math.max(1,page),totalPages);
+  const start=(currentProductPage-1)*ITEMS_PER_PAGE,items=cachedSellerProducts.slice(start,start+ITEMS_PER_PAGE);
+  document.getElementById('desktopTableBody').innerHTML=items.map((p,i)=>{
+    const serial=start+i+1,safeId=p.id||p.product_code||p.sku,skuText=p.sku||p.product_code||'N/A';
+    const isMakerItem=(p.upload_mode==='maker')||MAKER_ONLY_CATEGORIES.includes(String(p.category||'').toLowerCase());
+    const rBdt=Math.round(parseFloat(p.retail_price_bdt??p.retail_min_price_bdt??p.price_bdt??((parseFloat(p.retail_min_price??p.price??0)||0)*BDT_AUTO_RATE))||0);
+    const rUsd=Number(parseFloat(p.retail_min_price??p.price??0)||0);
+    const w1Bdt=Math.round(parseFloat(p.wholesale_min_price_bdt??((parseFloat(p.wholesale_min_price||0))*BDT_AUTO_RATE))||0);
+    const w2Bdt=Math.round(parseFloat(p.wholesale_max_price_bdt??((parseFloat(p.wholesale_max_price||0))*BDT_AUTO_RATE))||0);
+    const netUsd=(rUsd*RETAIL_NET_MULTIPLIER).toFixed(2);
+    const q1=p.moq||100,q2=p.wholesale_tier2_qty||300;
+    const w1=Number(parseFloat(p.wholesale_min_price||0)).toFixed(2),w2=Number(parseFloat(p.wholesale_max_price||0)).toFixed(2);
+    const flag=getFlag(p.target_country||'bd');
+    const isWholesaleMode=(p.upload_mode==='wholesale'||p.upload_mode==='both');
+    const stockBadge=(!p.stock||Number(p.stock)>=999)?`<span style="font-size:.6rem;background:rgba(212,175,55,.15);color:#fcf6ba;padding:3px 7px;border-radius:6px;font-weight:800">MADE TO ORDER</span>`:`${p.stock}`;
+    const priceCellHtml=isMakerItem
+      ? `<div style="font-weight:700;color:#fcf6ba;">মেকার খুচরা: ৳${rBdt.toLocaleString('en-IN')}</div><div style="font-size:.58rem;color:#4ade80">পাইকারি: ৳${w1Bdt.toLocaleString('en-IN')} / ৳${w2Bdt.toLocaleString('en-IN')}</div>`
+      : `<div style="font-weight:700">Retail: $${rUsd.toFixed(2)} <span style="color:var(--gold-solid)">• Auto ৳${rBdt.toLocaleString('en-US')}</span></div><div style="font-size:.58rem;color:#4ade80">Net: $${netUsd}</div>${isWholesaleMode?`<div style="font-size:.58rem;color:#fcf6ba">W: Sample $${rUsd.toFixed(2)} • ${q1}+: $${w1} • ${q2}+: $${w2}</div>`:''}`;
+    return `<tr><td style="color:var(--gold-solid);font-weight:800">${serial}</td><td><div style="display:flex;align-items:center;gap:8px"><img src="${p.image_url||'https://placehold.co/38x38/000/d4af37?text=PRD'}" class="prod-thumb" alt="prd"><div><strong>${p.title}</strong><div style="font-size:.58rem;color:var(--gold-solid);font-weight:700">SKU: ${skuText} • ${flag} ${p.discount_rate||0}% OFF</div></div></div></td><td>${(p.category||'').toUpperCase().replace(/-/g,' ')}</td><td>${priceCellHtml}</td><td>${stockBadge}</td><td><button onclick="editProduct('${safeId}')" style="background:rgba(212,175,55,.14);border:none;color:var(--gold-solid);padding:5px 9px;border-radius:7px;cursor:pointer;margin-right:4px"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${safeId}')" style="background:rgba(255,42,133,.14);border:none;color:var(--pink);padding:5px 9px;border-radius:7px;cursor:pointer"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+  }).join('');
+  const pagBar=document.getElementById('productPaginationBar');
+  pagBar.innerHTML=totalPages<=1?'':Array.from({length:totalPages},(_,i)=>`<button type="button" class="page-btn ${i+1===currentProductPage?'active':''}" onclick="renderProductPage(${i+1})">${i+1}</button>`).join('');
+}
+
+function pickFlatCategory(el,key){
+  const k=(key||'').toLowerCase().trim();
+  if(isMakerModeActive()&&!MAKER_ONLY_CATEGORIES.includes(k)){
+    showCustomNotify("মেকার মোডে শুধু এলিমেন্ট, টুলস ও মেশিন সিলেক্ট করুন।",false);
+    return;
+  }
+  if(!isMakerModeActive()&&MAKER_ONLY_CATEGORIES.includes(k)){
+    showCustomNotify("এলিমেন্ট, টুলস ও মেশিন শুধু মেকার মোডের জন্য আলাদা।",false);
+    return;
+  }
+  window.selectedCategoryValue=k;
+  syncFlatCategorySelection(k);
+  ensureAutoSKU();
+  setTimeout(()=>nextUploadStep(3),140);
+}
+
+function syncFlatCategorySelection(key){
+  const k=(key||'').toLowerCase().trim(),inp=document.getElementById('selected-category-input');
+  if(inp)inp.value=k;
+  document.querySelectorAll('#core-maker-trio-grid .cat-box, #main-categories .cat-box').forEach(b=>b.classList.toggle('clicked',Boolean(k)&&(b.dataset.categoryKey||'').toLowerCase()===k));
+  const badge=document.getElementById('activeSelectedCatBadge');
+  if(badge)badge.innerText=k?k.toUpperCase().replace(/-/g,' '):'NONE SELECTED';
+}
+
+function openMultiDeviceSyncModal(){
+  document.getElementById('deviceSyncModal').style.display='flex';
+  const d=document.getElementById('qrcodeContainer');d.innerHTML='';
+  new QRCode(d,{text:window.location.origin+"/seller/index.html?admin_unlimited=1&sync_token=rorraxy_"+Math.random().toString(36).substring(2)+Date.now().toString(36),width:130,height:130,colorDark:"#000",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.H});
+}
+function closeMultiDeviceSyncModal(){document.getElementById('deviceSyncModal').style.display='none';}
+
+function updateUploadStepUI(step){
+  currentUploadStep=step;
+  document.querySelectorAll('#view-upload .step-section').forEach(s=>s.style.display='none');
+  document.getElementById(`upload-step-${step}`).style.display='block';
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById(`prog-ind-${i}`);
+    el.className=i<step?'step-prog-item completed':(i===step?'step-prog-item active':'step-prog-item');
+  }
+  if(step===3){ensureAutoSKU();updateVideoCounterUI();checkMediaButtonState();}
+  if(step===4){
+    const showW=!isMakerModeActive()&&(selectedModeValue==='wholesale'||selectedModeValue==='both');
+    document.getElementById('wholesale-price-row').style.display=showW?'block':'none';
+    const qBtn=document.getElementById('quickSavePricingBtn');
+    if(qBtn)qBtn.style.display=document.getElementById('editingProductId').value?'inline-flex':'none';
+    syncAllPricingLive();
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextUploadStep(t){
+  if(t===2&&!selectedModeValue){showCustomNotify("Select upload mode.",false);return;}
+  if(t===2)applyModeCategoryVisibility();
+  if(t===3&&!window.selectedCategoryValue){showCustomNotify("Select category.",false);return;}
+  if(t===4){
+    if(uploadedImageUrls.length<MIN_REQUIRED_IMAGES){showCustomNotify(`Please upload at least ${MIN_REQUIRED_IMAGES} images.`,false);return;}
+    if(getTotalVideoSeconds()>MAX_VIDEO_SECONDS){showCustomNotify(`Maximum ${MAX_VIDEO_SECONDS} seconds video allowed.`,false,true);return;}
+  }
+  if(t===5){
+    if(isMakerModeActive()){
+      const mRet=Math.round(parseFloat(document.getElementById('maker_retail_bdt')?.value)||0);
+      const mW1=Math.round(parseFloat(document.getElementById('maker_wholesale1_bdt')?.value)||0);
+      const mW2=Math.round(parseFloat(document.getElementById('maker_wholesale2_bdt')?.value)||0);
+      if(mRet<=0||mW1<=0||mW2<=0){showCustomNotify("Enter all 3 BDT (৳) prices.",false);return;}
+    }else{
+      const rUsd=parseFloat(document.getElementById('retail_min_price').value)||0;
+      if(rUsd<=0){showCustomNotify("Enter valid Retail / Sample USD price.",false);return;}
+      if(selectedModeValue==='wholesale'||selectedModeValue==='both'){
+        const w1=parseFloat(document.getElementById('wholesale_min_price').value)||0;
+        const w2=parseFloat(document.getElementById('wholesale_max_price').value)||0;
+        if(w1<=0||w2<=0){showCustomNotify("Enter both 100+ and 300+ Wholesale prices.",false);return;}
+      }
+    }
+  }
+  updateUploadStepUI(t);
+}
+
+function prevUploadStep(t){
+  if(t===2)applyModeCategoryVisibility();
+  updateUploadStepUI(t);
+}
+
+function selectUploadMode(mode,el){
+  document.querySelectorAll('.mode-box').forEach(b=>b.classList.remove('clicked'));
+  if(el)el.classList.add('clicked');
+  selectedModeValue=mode;
+  applyModeCategoryVisibility();
+  syncAllPricingLive();
+  ensureAutoSKU();
+  setTimeout(()=>nextUploadStep(2),140);
+}
+
+function generateSKU(){
+  const randPart=Math.random().toString(36).substring(2,6).toUpperCase();
+  const timePart=Date.now().toString(36).slice(-3).toUpperCase();
+  const sku=`ADM-${randPart}${timePart}`;
+  const el=document.getElementById('product_sku');
+  if(el)el.value=sku;
+  currentProductSKU=sku;
+  syncImageVariantSkus();
+  return sku;
+}
+
+function ensureAutoSKU(){
+  const el=document.getElementById('product_sku');
+  const existing=(el?.value||currentProductSKU||'').trim().toUpperCase();
+  if(existing.length>=3){
+    currentProductSKU=existing;
+    if(el)el.value=existing;
+    syncImageVariantSkus();
+    return existing;
+  }
+  return generateSKU();
+}
+
+function syncImageVariantSkus(){
+  const base=(currentProductSKU||document.getElementById('product_sku')?.value||'ADM-AUTO').trim().toUpperCase();
+  variantsSkuList=uploadedImageUrls.map((url,idx)=>({
+    index:idx+1,
+    sku:`${base}-${String(idx+1).padStart(2,'0')}`,
+    image_url:url
+  }));
+  const badge=document.getElementById('variantSkuBadge');
+  if(badge){
+    badge.innerText=variantsSkuList.length>0?`${variantsSkuList.length} AUTO IMAGE SKU${variantsSkuList.length>1?'S':''}`:'AUTO-GENERATED';
+  }
+}
+
+function handleMediaDragStart(ev,type,idx){
+  draggedMediaType=type;
+  draggedMediaIndex=idx;
+  ev.currentTarget.classList.add('dragging');
+  if(ev.dataTransfer){
+    ev.dataTransfer.effectAllowed='move';
+    ev.dataTransfer.setData('text/plain',`${type}:${idx}`);
+  }
+}
+
+function handleMediaDragOver(ev,type){
+  if(draggedMediaType!==type)return;
+  ev.preventDefault();
+  if(ev.dataTransfer)ev.dataTransfer.dropEffect='move';
+  ev.currentTarget.classList.add('drag-over');
+}
+
+function handleMediaDragLeave(ev){
+  ev.currentTarget.classList.remove('drag-over');
+}
+
+function handleMediaDrop(ev,type,targetIdx){
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drag-over');
+  if(draggedMediaType!==type||draggedMediaIndex===null||draggedMediaIndex===targetIdx)return;
+  if(type==='image'){
+    const moved=uploadedImageUrls.splice(draggedMediaIndex,1)[0];
+    uploadedImageUrls.splice(targetIdx,0,moved);
+    syncImageVariantSkus();
+    renderImagePreviews();
+  }else if(type==='video'){
+    const moved=uploadedVideoItems.splice(draggedMediaIndex,1)[0];
+    uploadedVideoItems.splice(targetIdx,0,moved);
+    renderVideoPreviews();
+  }
+  draggedMediaType=null;
+  draggedMediaIndex=null;
+}
+
+function handleMediaDragEnd(ev){
+  ev.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.preview-card.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  draggedMediaType=null;
+  draggedMediaIndex=null;
+}
+
+function moveMediaOrder(type,fromIdx,toIdx){
+  if(type==='image'){
+    if(toIdx<0||toIdx>=uploadedImageUrls.length)return;
+    const item=uploadedImageUrls.splice(fromIdx,1)[0];
+    uploadedImageUrls.splice(toIdx,0,item);
+    syncImageVariantSkus();
+    renderImagePreviews();
+  }else if(type==='video'){
+    if(toIdx<0||toIdx>=uploadedVideoItems.length)return;
+    const item=uploadedVideoItems.splice(fromIdx,1)[0];
+    uploadedVideoItems.splice(toIdx,0,item);
+    renderVideoPreviews();
+  }
+}
+
+function removeUploadedImageAt(idx){
+  uploadedImageUrls.splice(idx,1);
+  syncImageVariantSkus();
+  renderImagePreviews();
+  checkMediaButtonState();
+}
+
+function renderImagePreviews(){
+  const pc=document.getElementById('image-preview');
+  const hint=document.getElementById('image-reorder-hint');
+  if(!pc)return;
+  syncImageVariantSkus();
+  if(hint)hint.style.display=uploadedImageUrls.length>1?'flex':'none';
+  pc.innerHTML=uploadedImageUrls.map((url,idx)=>{
+    const imgSku=variantsSkuList[idx]?.sku||currentProductSKU;
+    const isFirst=idx===0;
+    const isLast=idx===uploadedImageUrls.length-1;
+    return `<div class="preview-card ${isFirst?'is-cover-media':''}" draggable="true" ondragstart="handleMediaDragStart(event,'image',${idx})" ondragover="handleMediaDragOver(event,'image')" ondragleave="handleMediaDragLeave(event)" ondrop="handleMediaDrop(event,'image',${idx})" ondragend="handleMediaDragEnd(event)">
+      ${isFirst?'<span class="preview-cover-tag">#1 COVER</span>':''}
+      ${uploadedImageUrls.length>1?`<div class="preview-order-arrows">
+        ${!isFirst?`<button type="button" class="preview-move-btn" title="Move Left" onclick="event.stopPropagation();moveMediaOrder('image',${idx},${idx-1})"><i class="fa-solid fa-chevron-left"></i></button>`:''}
+        ${!isLast?`<button type="button" class="preview-move-btn" title="Move Right" onclick="event.stopPropagation();moveMediaOrder('image',${idx},${idx+1})"><i class="fa-solid fa-chevron-right"></i></button>`:''}
+      </div>`:''}
+      <img src="${url}">
+      <span class="preview-dur-badge">${imgSku}</span>
+      <button type="button" class="preview-del-btn" onclick="event.stopPropagation();removeUploadedImageAt(${idx})"><i class="fa-solid fa-xmark"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function renderVideoPreviews(){
+  const pc=document.getElementById('video-preview');
+  const hint=document.getElementById('video-reorder-hint');
+  if(!pc)return;
+  if(hint)hint.style.display=uploadedVideoItems.length>1?'flex':'none';
+  pc.innerHTML=uploadedVideoItems.map((v,idx)=>{
+    const isFirst=idx===0;
+    const isLast=idx===uploadedVideoItems.length-1;
+    return `<div class="preview-card video-card ${isFirst?'is-cover-media':''}" draggable="true" ondragstart="handleMediaDragStart(event,'video',${idx})" ondragover="handleMediaDragOver(event,'video')" ondragleave="handleMediaDragLeave(event)" ondrop="handleMediaDrop(event,'video',${idx})" ondragend="handleMediaDragEnd(event)">
+      ${isFirst?'<span class="preview-cover-tag">#1 MAIN</span>':''}
+      ${uploadedVideoItems.length>1?`<div class="preview-order-arrows">
+        ${!isFirst?`<button type="button" class="preview-move-btn" title="Move Left" onclick="event.stopPropagation();moveMediaOrder('video',${idx},${idx-1})"><i class="fa-solid fa-chevron-left"></i></button>`:''}
+        ${!isLast?`<button type="button" class="preview-move-btn" title="Move Right" onclick="event.stopPropagation();moveMediaOrder('video',${idx},${idx+1})"><i class="fa-solid fa-chevron-right"></i></button>`:''}
+      </div>`:''}
+      <video src="${v.url}" controls playsinline></video>
+      <span class="preview-dur-badge">${v.duration}s</span>
+      <button type="button" class="preview-del-btn" onclick="event.stopPropagation();removeUploadedVideo('${v.url}')"><i class="fa-solid fa-xmark"></i></button>
+    </div>`;
+  }).join('');
+}
+
+const buildR2Folder=()=>`products/admin/${(ensureAutoSKU()||'misc').replace(/[^A-Z0-9\-_]/gi,'')}`;
+
+function compressImageToWebP(file,maxW=960,maxH=960,q=.76){
+  return new Promise(res=>{
+    const objUrl=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>h&&w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      else if(h>=w&&h>maxH){w=Math.round(w*maxH/h);h=maxH;}
+      const c=document.createElement('canvas');
+      c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(objUrl);
+      c.toBlob(b=>res(b||file),'image/webp',q);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(objUrl);res(file);};
+    img.src=objUrl;
+  });
+}
+
+function getVideoDurationSeconds(file){
+  return new Promise(res=>{
+    const v=document.createElement('video');
+    v.preload='metadata';
+    const objUrl=URL.createObjectURL(file);
+    v.onloadedmetadata=()=>{
+      const dur=Number.isFinite(v.duration)?v.duration:0;
+      URL.revokeObjectURL(objUrl);
+      res(dur);
+    };
+    v.onerror=()=>{URL.revokeObjectURL(objUrl);res(0);};
+    v.src=objUrl;
+  });
+}
+
+function optimizeVideoToWebM(file,durationSec){
+  return new Promise(async res=>{
+    try{
+      if(file.type==='video/webm'&&file.size<=14*1024*1024){res(file);return;}
+      if(typeof MediaRecorder==='undefined'){res(file);return;}
+      const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ?'video/webm;codecs=vp9'
+        :(MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ?'video/webm;codecs=vp8'
+          :(MediaRecorder.isTypeSupported('video/webm')?'video/webm':''));
+      if(!mime||file.size<=8*1024*1024){res(file);return;}
+
+      const videoEl=document.createElement('video');
+      videoEl.muted=true;
+      videoEl.playsInline=true;
+      const objUrl=URL.createObjectURL(file);
+      videoEl.src=objUrl;
+      await new Promise(r=>{videoEl.onloadedmetadata=r;videoEl.onerror=r;});
+
+      const scale=Math.min(1,720/Math.max(videoEl.videoWidth||720,videoEl.videoHeight||720));
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(2,Math.round((videoEl.videoWidth||640)*scale));
+      canvas.height=Math.max(2,Math.round((videoEl.videoHeight||360)*scale));
+      const ctx=canvas.getContext('2d');
+
+      const stream=canvas.captureStream(24);
+      const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:950000});
+      const chunks=[];
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data);};
+
+      let stopped=false;
+      const finish=()=>{
+        if(stopped)return;
+        stopped=true;
+        URL.revokeObjectURL(objUrl);
+        const blob=new Blob(chunks,{type:'video/webm'});
+        res(blob.size>1024?blob:file);
+      };
+
+      recorder.onstop=finish;
+      videoEl.onended=()=>{if(recorder.state!=='inactive')recorder.stop();};
+
+      recorder.start(250);
+      await videoEl.play().catch(()=>finish());
+
+      const drawFrame=()=>{
+        if(stopped||videoEl.paused||videoEl.ended)return;
+        ctx.drawImage(videoEl,0,0,canvas.width,canvas.height);
+        requestAnimationFrame(drawFrame);
+      };
+      drawFrame();
+
+      setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();},Math.min((durationSec+2)*1000,47000));
+    }catch(e){
+      res(file);
+    }
+  });
+}
+
+function getTotalVideoSeconds(){
+  return uploadedVideoItems.reduce((sum,item)=>sum+(parseFloat(item.duration)||0),0);
+}
+
+function updateVideoCounterUI(){
+  const total=getTotalVideoSeconds();
+  const el=document.getElementById('videoDurationCounter');
+  if(el){
+    el.innerText=`${total.toFixed(1)}S / ${MAX_VIDEO_SECONDS}S`;
+    el.style.color=total>MAX_VIDEO_SECONDS?'#ff4d4d':'var(--gold-solid)';
+  }
+}
+
+window.handleImageSelection=async function(ev){
+  const files=Array.from(ev.target.files||[]);
+  if(!files.length)return;
+  ensureAutoSKU();
+  const pc=document.getElementById('image-preview'),lbl=document.getElementById('imgUploadText');
+  lbl.innerText="UPLOADING IMAGES...";
+  const folder=buildR2Folder();
+  await Promise.all(files.map(async f=>{
+    const card=document.createElement('div');
+    card.className='preview-card uploading';
+    card.innerHTML=`<img src="${URL.createObjectURL(f)}">`;
+    pc.appendChild(card);
+    try{
+      const blob=await compressImageToWebP(f,960,960,.76);
+      const cleanName=(f.name||'img').replace(/\.[^/.]+$/,'')+'.webp';
+      const res=await fetch(getApiUrl(`/api/upload?type=image&folder=${encodeURIComponent(folder)}`),{
+        method:'POST',
+        headers:{'Content-Type':'image/webp','X-File-Name':cleanName},
+        body:blob
+      });
+      const d=await res.json();
+      if(d.success&&d.url){
+        uploadedImageUrls.push(d.url);
+        card.remove();
+        renderImagePreviews();
+        checkMediaButtonState();
+      }else{
+        card.remove();
+        showCustomNotify(d.error||"Image upload failed.",false);
+      }
+    }catch(e){
+      card.remove();
+      showCustomNotify("Image upload error.",false);
+    }
+  }));
+  ev.target.value='';
+  lbl.innerText="UPLOAD IMAGES (UNLIMITED BATCHES)";
+  renderImagePreviews();
+  checkMediaButtonState();
+};
+
+window.handleVideoSelection=async function(ev){
+  const files=Array.from(ev.target.files||[]);
+  if(!files.length)return;
+  ensureAutoSKU();
+
+  const pc=document.getElementById('video-preview');
+  const lbl=document.getElementById('vidUploadText');
+  const folder=buildR2Folder();
+
+  for(let f of files){
+    const dur=await getVideoDurationSeconds(f);
+    const currentTotal=getTotalVideoSeconds();
+
+    if(dur>MAX_VIDEO_SECONDS||(currentTotal+dur)>MAX_VIDEO_SECONDS){
+      showCustomNotify(`Maximum 45 seconds allowed (${(currentTotal+dur).toFixed(1)}s).`,false,true);
+      updateUploadStepUI(3);
+      break;
+    }
+
+    lbl.innerText="UPLOADING VIDEO...";
+    const card=document.createElement('div');
+    card.className='preview-card video-card uploading';
+    card.innerHTML=`<video src="${URL.createObjectURL(f)}" muted></video>`;
+    pc.appendChild(card);
+
+    try{
+      const webmBlob=await optimizeVideoToWebM(f,dur);
+      const cleanName=(f.name||'video').replace(/\.[^/.]+$/,'')+'.webm';
+      const res=await fetch(getApiUrl(`/api/upload?type=video&folder=${encodeURIComponent(folder)}`),{
+        method:'POST',
+        headers:{'Content-Type':'video/webm','X-File-Name':cleanName},
+        body:webmBlob
+      });
+      const d=await res.json();
+      if(d.success&&d.url){
+        uploadedVideoItems.push({url:d.url,duration:Number(dur.toFixed(1))});
+        card.remove();
+        renderVideoPreviews();
+        updateVideoCounterUI();
+        checkMediaButtonState();
+        showCustomNotify(`Video uploaded (${dur.toFixed(1)}s).`,true);
+      }else{
+        card.remove();
+        showCustomNotify(d.error||"Video upload failed.",false,true);
+      }
+    }catch(e){
+      card.remove();
+      showCustomNotify("Video upload error.",false,true);
+    }
+  }
+  ev.target.value='';
+  lbl.innerText="UPLOAD VIDEOS (OPTIONAL)";
+  renderVideoPreviews();
+  checkMediaButtonState();
+};
+
+function removeUploadedVideo(url){
+  uploadedVideoItems=uploadedVideoItems.filter(v=>v.url!==url);
+  renderVideoPreviews();
+  updateVideoCounterUI();
+  checkMediaButtonState();
+}
+
+function checkMediaButtonState(){
+  const b=document.getElementById('upload-next-btn-3');
+  if(!b)return;
+  const totalSec=getTotalVideoSeconds();
+  b.disabled=(uploadedImageUrls.length<MIN_REQUIRED_IMAGES||totalSec>MAX_VIDEO_SECONDS);
+}
+
+function resetUploadForm(){
+  ['editingProductId','product_title','product_description','retail_min_price','retail_max_price','retail_min_price_bdt','retail_max_price_bdt','wholesale_min_price','wholesale_max_price','wholesale_min_price_bdt','wholesale_max_price_bdt','maker_retail_bdt','maker_wholesale1_bdt','maker_wholesale2_bdt','maker_youtube_url','discount_rate','stock_count'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('moq_units').value='100';
+  document.getElementById('wholesale_tier2_qty').value='300';
+  if(document.getElementById('maker_qty1'))document.getElementById('maker_qty1').value='1';
+  if(document.getElementById('maker_moq_bdt'))document.getElementById('maker_moq_bdt').value='20';
+  if(document.getElementById('maker_qty3_bdt'))document.getElementById('maker_qty3_bdt').value='50';
+  renderMakerYouTubePreview('');
+  document.getElementById('custom_size_note').checked=true;
+  currentUploadStep=1;
+  selectedModeValue='retail';
+  applyModeCategoryVisibility();
+  document.querySelectorAll('.mode-box').forEach(b=>b.classList.remove('clicked'));
+  currentProductSKU='';
+  variantsSkuList=[];
+  generateSKU();
+  applyAutoTargetCountry();
+  uploadedImageUrls=[];
+  uploadedVideoItems=[];
+  updateVideoCounterUI();
+  renderImagePreviews();
+  renderVideoPreviews();
+  window.selectedCategoryValue='';
+  syncFlatCategorySelection('');
+  syncAllPricingLive();
+  const b=document.getElementById('upload-next-btn-3');if(b)b.disabled=true;
+  const qBtn=document.getElementById('quickSavePricingBtn');if(qBtn)qBtn.style.display='none';
+  document.getElementById('publishProductBtn').innerHTML='<i class="fa-solid fa-check"></i> PUBLISH UNLIMITED';
+}
+
+async function editProduct(pid){
+  try{
+    const res=await fetch(getApiUrl(`/api/products?code=${encodeURIComponent(pid)}&t=${Date.now()}`),{cache:'no-store'}),r=await res.json(),p=r.success&&r.data?.length?r.data[0]:null;
+    if(!p){showCustomNotify("Product not found.",false);return;}
+    document.getElementById('editingProductId').value=p.id||p.product_code||p.sku;
+    const sku=p.sku||p.product_code||generateSKU();document.getElementById('product_sku').value=sku;currentProductSKU=sku;
+    document.getElementById('product_title').value=p.title||"";document.getElementById('product_description').value=p.description||"";
+    const isMaker=(p.upload_mode==='maker')||MAKER_ONLY_CATEGORIES.includes(String(p.category||'').toLowerCase());
+    selectedModeValue=isMaker?'maker':((p.upload_mode||"retail").toLowerCase());
+    if(isMaker){
+      const rBdt=Math.round(parseFloat(p.retail_price_bdt??p.retail_min_price_bdt??p.price_bdt??0)||0);
+      const w1Bdt=Math.round(parseFloat(p.wholesale_min_price_bdt??0)||0);
+      const w2Bdt=Math.round(parseFloat(p.wholesale_max_price_bdt??0)||0);
+      if(document.getElementById('maker_qty1'))document.getElementById('maker_qty1').value=p.retail_qty||'1';
+      if(document.getElementById('maker_retail_bdt'))document.getElementById('maker_retail_bdt').value=rBdt||'';
+      if(document.getElementById('maker_moq_bdt'))document.getElementById('maker_moq_bdt').value=p.moq||'20';
+      if(document.getElementById('maker_wholesale1_bdt'))document.getElementById('maker_wholesale1_bdt').value=w1Bdt||'';
+      if(document.getElementById('maker_qty3_bdt'))document.getElementById('maker_qty3_bdt').value=p.wholesale_tier2_qty||'50';
+      if(document.getElementById('maker_wholesale2_bdt'))document.getElementById('maker_wholesale2_bdt').value=w2Bdt||'';
+      if(document.getElementById('maker_youtube_url')){
+        const rawYt=p.youtube_embed_html||p.youtube_shorts_url||p.youtube_url||"";
+        document.getElementById('maker_youtube_url').value=rawYt;
+        renderMakerYouTubePreview(rawYt);
+      }
+    }else{
+      document.getElementById('retail_min_price').value=p.retail_min_price??p.price??"";
+      document.getElementById('wholesale_min_price').value=p.wholesale_min_price??"";
+      document.getElementById('wholesale_max_price').value=p.wholesale_max_price??"";
+      document.getElementById('moq_units').value=p.moq||"100";
+      document.getElementById('wholesale_tier2_qty').value=p.wholesale_tier2_qty||"300";
+      if(document.getElementById('maker_youtube_url')){
+        const rawYt=p.youtube_embed_html||p.youtube_shorts_url||p.youtube_url||"";
+        document.getElementById('maker_youtube_url').value=rawYt;
+        renderMakerYouTubePreview(rawYt);
+      }
+    }
+    document.getElementById('stock_count').value=(p.stock&&Number(p.stock)<999)?p.stock:"";
+    document.getElementById('discount_rate').value=p.discount_rate||"";
+    document.getElementById('custom_size_note').checked=p.allow_custom_note===1;
+    if(p.target_country)document.getElementById('target_country').value=p.target_country;
+
+    applyModeCategoryVisibility();
+    document.querySelectorAll('.mode-box').forEach(b=>b.classList.toggle('clicked',b.dataset.mode===selectedModeValue));
+    const showW=!isMaker&&(selectedModeValue==='wholesale'||selectedModeValue==='both');
+    document.getElementById('wholesale-price-row').style.display=showW?'block':'none';
+
+    window.selectedCategoryValue=p.category||"";syncFlatCategorySelection(window.selectedCategoryValue);
+    uploadedImageUrls=p.images_json?JSON.parse(p.images_json):(p.image_url?[p.image_url]:[]);
+    syncImageVariantSkus();
+    renderImagePreviews();
+    try{
+      uploadedVideoItems=p.videos_json?JSON.parse(p.videos_json):(p.video_url?[{url:p.video_url,duration:15}]:[]);
+    }catch(_){uploadedVideoItems=p.video_url?[{url:p.video_url,duration:15}]:[];}
+    renderVideoPreviews();
+    updateVideoCounterUI();
+    checkMediaButtonState();
+    syncAllPricingLive();
+    document.getElementById('publishProductBtn').innerHTML='<i class="fa-solid fa-floppy-disk"></i> UPDATE';
+    currentUploadStep=4;
+    switchTab('upload',true);
+  }catch(e){showCustomNotify("Fetch failed.",false);}
+}
+
+async function deleteProduct(pid){
+  try{
+    const res=await fetch(getApiUrl(`/api/products?id=${encodeURIComponent(pid)}`),{method:'DELETE'}),d=await res.json();
+    if(d.success){showCustomNotify("Product deleted.",true);loadProductsIntoTable();}
+    else showCustomNotify(d.error||"Delete failed.",false);
+  }catch(e){showCustomNotify("Delete error.",false);}
+}
+
+function createSparkline(id,pts,bar=false){
+  const c=document.getElementById(id);if(!c)return;
+  if(chartInstances[id])chartInstances[id].destroy();
+  chartInstances[id]=new Chart(c.getContext('2d'),{
+    type:bar?'bar':'line',
+    data:{labels:pts.map((_,i)=>`${i}`),datasets:[{data:pts,borderColor:'#d4af37',borderWidth:2,fill:true,backgroundColor:bar?'#d4af37':'rgba(212,175,55,.22)',tension:.38,pointRadius:0,borderRadius:bar?4:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false,min:0}}}
+  });
+}
+
+async function renderDashboardCharts(){
+  const sid=localStorage.getItem('seller_id')||"ADMIN-UNLIMITED";
+  try{
+    const res=await fetch(getApiUrl(`/api/products?seller_id=${encodeURIComponent(sid)}&t=${Date.now()}`),{cache:'no-store'}),r=await res.json(),prods=r.success?(r.data||[]):[];
+    cachedSellerProducts=prods;
+    document.getElementById('statProductsVal').innerText=`${cachedSellerProducts.length} / ∞`;
+    document.getElementById('statRevenueVal').innerText="$0.00";
+    document.getElementById('statBalanceVal').innerText="$0.00";
+    document.getElementById('statOrdersVal').innerText="0";
+    createSparkline('chartRevenue',[0,0,0,0,0]);
+    createSparkline('chartBalance',[0,0,0,0,0]);
+    createSparkline('chartProducts',cachedSellerProducts.length?[0,Math.ceil(cachedSellerProducts.length*.5),cachedSellerProducts.length]:[0,0,0],true);
+    createSparkline('chartOrders',[0,0,0,0,0]);
+  }catch(e){}
+}
+
+function togglePublishOverlay(show,title="PUBLISHING PRODUCT...",sub="Syncing media & product details..."){
+  const ov=document.getElementById('publishOverlay');
+  if(!ov)return;
+  const tEl=document.getElementById('publishOverlayTitle');
+  const sEl=document.getElementById('publishOverlaySub');
+  if(tEl)tEl.innerText=title;
+  if(sEl)sEl.innerText=sub;
+  ov.classList.toggle('active',Boolean(show));
+}
+
+async function submitMasterForm(ev){
+  if(ev&&typeof ev.preventDefault==='function')ev.preventDefault();
+  const editingId=document.getElementById('editingProductId').value;
+  if(uploadedImageUrls.length<MIN_REQUIRED_IMAGES){showCustomNotify(`Please upload at least ${MIN_REQUIRED_IMAGES} images first.`,false);updateUploadStepUI(3);return;}
+  if(getTotalVideoSeconds()>MAX_VIDEO_SECONDS){showCustomNotify(`Maximum ${MAX_VIDEO_SECONDS} seconds video allowed.`,false,true);updateUploadStepUI(3);return;}
+
+  const isMaker=isMakerModeActive();
+  let rUsd=0,rBdt=0,w1=0,w2=0,w1Bdt=0,w2Bdt=0,q1=100,q2=300;
+
+  if(isMaker){
+    rBdt=Math.round(parseFloat(document.getElementById('maker_retail_bdt')?.value)||0);
+    w1Bdt=Math.round(parseFloat(document.getElementById('maker_wholesale1_bdt')?.value)||0);
+    w2Bdt=Math.round(parseFloat(document.getElementById('maker_wholesale2_bdt')?.value)||0);
+    q1=Math.max(1,parseInt(document.getElementById('maker_moq_bdt')?.value||20,10));
+    q2=Math.max(1,parseInt(document.getElementById('maker_qty3_bdt')?.value||50,10));
+    if(rBdt<=0||w1Bdt<=0||w2Bdt<=0){showCustomNotify("Enter all 3 BDT (৳) prices.",false);updateUploadStepUI(4);return;}
+    rUsd=0;w1=0;w2=0;
+  }else{
+    rUsd=Number(parseFloat(document.getElementById('retail_min_price').value)||0);
+    if(rUsd<=0){showCustomNotify("Please enter a valid USD price in Step 4.",false);updateUploadStepUI(4);return;}
+    rBdt=Math.round(rUsd*BDT_AUTO_RATE);
+    w1=Number(parseFloat(document.getElementById('wholesale_min_price').value)||0);
+    w2=Number(parseFloat(document.getElementById('wholesale_max_price').value)||0);
+    w1Bdt=Math.round(w1*BDT_AUTO_RATE);
+    w2Bdt=Math.round(w2*BDT_AUTO_RATE);
+    q1=Math.max(1,parseInt(document.getElementById('moq_units')?.value||100,10));
+    q2=Math.max(1,parseInt(document.getElementById('wholesale_tier2_qty')?.value||300,10));
+  }
+
+  const rawStock=(document.getElementById('stock_count').value||"").trim();
+  const parsedStock=parseInt(rawStock,10);
+  const isMadeToOrder=(!rawStock||isNaN(parsedStock)||parsedStock<=0);
+  const stockVal=isMadeToOrder?999:parsedStock;
+
+  const titleVal=(document.getElementById('product_title').value||"").trim();
+  const descVal=(document.getElementById('product_description').value||"").trim();
+  if(!titleVal){showCustomNotify("Please enter Product Title in Step 5.",false);updateUploadStepUI(5);document.getElementById('product_title').focus();return;}
+  if(!descVal){showCustomNotify("Please enter Product Description in Step 5.",false);updateUploadStepUI(5);document.getElementById('product_description').focus();return;}
+
+  const sku=ensureAutoSKU();
+  syncImageVariantSkus();
+  syncAllPricingLive();
+
+  const rawYtInput=document.getElementById('maker_youtube_url')?.value||'';
+  const ytInfo=extractYouTubeVideoInfo(rawYtInput);
+  const makerYtUrl=ytInfo.canonicalUrl||String(rawYtInput||'').trim();
+  const videoUrlsArray=uploadedVideoItems.map(v=>v.url);
+  const chosenCategory=window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||(isMaker?'element':'jewelry');
+
+  const payload={
+    id:editingId||undefined,
+    seller_id:localStorage.getItem('seller_id')||"ADMIN-UNLIMITED",
+    seller_email:localStorage.getItem('rorraxy_seller_email')||"admin@rorraxy.com",
+    admin_unlimited:1,
+    sku,
+    product_code:sku,
+    title:titleVal.slice(0,250),
+    category:chosenCategory,
+    item_type:isMaker?chosenCategory:'store',
+    currency:isMaker?'BDT':'USD',
+    upload_mode:selectedModeValue,
+    price:isMaker?rBdt:rUsd,
+    retail_qty:isMaker?Math.max(1,parseInt(document.getElementById('maker_qty1')?.value||1,10)):1,
+    retail_price_bdt:isMaker?rBdt:undefined,
+    retail_min_price:rUsd,
+    retail_max_price:rUsd,
+    retail_min_price_bdt:rBdt,
+    retail_max_price_bdt:rBdt,
+    wholesale_min_price:w1,
+    wholesale_max_price:w2,
+    wholesale_min_price_bdt:w1Bdt,
+    wholesale_max_price_bdt:w2Bdt,
+    moq:q1,
+    wholesale_tier2_qty:q2,
+    stock:stockVal,
+    made_to_order:isMadeToOrder?1:0,
+    image_url:uploadedImageUrls[0]||"",
+    images_json:JSON.stringify(uploadedImageUrls),
+    variants_sku_json:JSON.stringify(variantsSkuList),
+    video_url:videoUrlsArray[0]||makerYtUrl||"",
+    youtube_url:makerYtUrl||undefined,
+    youtube_shorts_url:ytInfo.isShort?(makerYtUrl||undefined):undefined,
+    youtube_embed_url:ytInfo.embedUrl||undefined,
+    youtube_embed_html:ytInfo.sourceType==='embed'?String(rawYtInput||'').trim():undefined,
+    youtube_video_type:ytInfo.id?(ytInfo.isShort?'shorts':'long'):undefined,
+    youtube_source_type:ytInfo.id?ytInfo.sourceType:undefined,
+    feed_destination:makerYtUrl?'shorts_and_list':'list',
+    videos_json:JSON.stringify(uploadedVideoItems),
+    target_country:document.getElementById('target_country').value||"bd",
+    discount_rate:String(document.getElementById('discount_rate').value||"0"),
+    allow_custom_note:document.getElementById('custom_size_note').checked?1:0,
+    description:descVal
+  };
+
+  const btn=document.getElementById('publishProductBtn');
+  btn.disabled=true;
+  btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> PUBLISHING...';
+  togglePublishOverlay(true,editingId?"UPDATING PRODUCT...":"PUBLISHING UNLIMITED ITEM...","Uploading data & syncing with server...");
+
+  try{
+    const res=await fetch(getApiUrl('/api/products'),{
+      method:editingId?"PUT":"POST",
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const d=await res.json().catch(()=>({}));
+    if(res.ok&&d.success){
+      togglePublishOverlay(true,"PUBLISHED SUCCESSFULLY!","Redirecting to your Product List...");
+      showCustomNotify(editingId?"Product updated successfully!":"Unlimited item published!",true);
+      if(typeof confetti==='function')confetti({particleCount:140,spread:85,origin:{y:.55}});
+      resetUploadForm();
+      currentProductPage=1;
+      setTimeout(()=>{
+        togglePublishOverlay(false);
+        switchTab('list');
+      },850);
+    }else{
+      togglePublishOverlay(false);
+      showCustomNotify(d.error||`Publish failed (${res.status}).`,false);
+    }
+  }catch(e){
+    togglePublishOverlay(false);
+    showCustomNotify("Network or server error while publishing.",false);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<i class="fa-solid fa-check"></i> PUBLISH UNLIMITED';
+  }
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  populateCountrySelects();
+  autoDetectCountryCode();
+  if(!localStorage.getItem('seller_id'))localStorage.setItem('seller_id','ADMIN-UNLIMITED');
+  if(!localStorage.getItem('rorraxy_seller_email'))localStorage.setItem('rorraxy_seller_email','admin@rorraxy.com');
+  resetUploadForm();
+  updateUploadStepUI(1);
+});
+</script>
+<script src="popup.js"></script>
+</body>
+</html>
