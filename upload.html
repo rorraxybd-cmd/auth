@@ -244,7 +244,7 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* 16 Categories 4x4 Grid on Desktop & Responsive on Mobile */
+/* 12 Categories 4x3 Grid on Desktop & Responsive on Mobile */
 .category-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1092,7 +1092,7 @@ input[type=number] {
 </div>
 </div>
 
-<!-- STEP 2: CATEGORY (16 CATEGORIES FOR RETAIL/WHOLESALE/BOTH + 4 CATEGORIES FOR MAKER) -->
+<!-- STEP 2: CATEGORY (12 CATEGORIES FOR RETAIL/WHOLESALE/BOTH + 4 CATEGORIES FOR MAKER) -->
 <div class="step-section" id="upload-step-2" style="display:none;width:100%">
 <div class="info-card">
 <div class="info-card-title">
@@ -1101,18 +1101,14 @@ input[type=number] {
 <button type="button" class="btn-secondary" onclick="prevUploadStep(1)" style="margin-bottom:10px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
 <input type="hidden" id="selected-category-input" value="">
 
-<!-- 16 STANDARD CATEGORIES (RETAIL / WHOLESALE / BOTH) -->
+<!-- 12 STANDARD CATEGORIES (RETAIL / WHOLESALE / BOTH) -->
 <div id="main-categories" class="category-grid">
-<div class="cat-box" data-category-key="watches" onclick="pickFlatCategory(this,'watches')"><i class="fa-solid fa-clock"></i><span>WATCHES</span></div>
+<div class="cat-box" data-category-key="watch-bracelet" onclick="pickFlatCategory(this,'watch-bracelet')"><i class="fa-solid fa-clock"></i><span>WATCH &amp; BRACELET</span></div>
 <div class="cat-box" data-category-key="jewelry" onclick="pickFlatCategory(this,'jewelry')"><i class="fa-solid fa-gem"></i><span>JEWELRY</span></div>
 <div class="cat-box" data-category-key="clocks" onclick="pickFlatCategory(this,'clocks')"><i class="fa-solid fa-clock-rotate-left"></i><span>CLOCKS</span></div>
 <div class="cat-box" data-category-key="lamps-lighting" onclick="pickFlatCategory(this,'lamps-lighting')"><i class="fa-solid fa-lightbulb"></i><span>LAMPS &amp; LIGHTING</span></div>
 <div class="cat-box" data-category-key="wall-art" onclick="pickFlatCategory(this,'wall-art')"><i class="fa-solid fa-image"></i><span>WALL ART</span></div>
-<div class="cat-box" data-category-key="sculptures" onclick="pickFlatCategory(this,'sculptures')"><i class="fa-solid fa-monument"></i><span>SCULPTURES</span></div>
-<div class="cat-box" data-category-key="resin-craft" onclick="pickFlatCategory(this,'resin-craft')"><i class="fa-solid fa-droplet"></i><span>RESIN CRAFT</span></div>
 <div class="cat-box" data-category-key="kitchen-dining" onclick="pickFlatCategory(this,'kitchen-dining')"><i class="fa-solid fa-utensils"></i><span>KITCHEN &amp; DINING</span></div>
-<div class="cat-box" data-category-key="glassware" onclick="pickFlatCategory(this,'glassware')"><i class="fa-solid fa-wine-glass"></i><span>GLASSWARE</span></div>
-<div class="cat-box" data-category-key="clay-cement" onclick="pickFlatCategory(this,'clay-cement')"><i class="fa-solid fa-hands-holding-circle"></i><span>CLAY &amp; CEMENT</span></div>
 <div class="cat-box" data-category-key="toys-games" onclick="pickFlatCategory(this,'toys-games')"><i class="fa-solid fa-puzzle-piece"></i><span>TOYS &amp; GAMES</span></div>
 <div class="cat-box" data-category-key="desk-office" onclick="pickFlatCategory(this,'desk-office')"><i class="fa-solid fa-briefcase"></i><span>DESK &amp; OFFICE</span></div>
 <div class="cat-box" data-category-key="furniture" onclick="pickFlatCategory(this,'furniture')"><i class="fa-solid fa-couch"></i><span>FURNITURE</span></div>
@@ -1326,7 +1322,7 @@ const RETAIL_COMMISSION_RATE=15,RETAIL_NET_MULTIPLIER=(100-RETAIL_COMMISSION_RAT
 const WHOLESALE_COMMISSION_RATE=7,WHOLESALE_NET_MULTIPLIER=(100-WHOLESALE_COMMISSION_RATE)/100;
 const BDT_AUTO_RATE=120,MAX_VIDEO_SECONDS=45,MIN_REQUIRED_IMAGES=3;
 
-const STANDARD_CATEGORY_KEYS=['watches','jewelry','clocks','lamps-lighting','wall-art','sculptures','resin-craft','kitchen-dining','glassware','clay-cement','toys-games','desk-office','furniture','home-living','luxury-gifts','accessories'];
+const STANDARD_CATEGORY_KEYS=['watch-bracelet','jewelry','clocks','lamps-lighting','wall-art','kitchen-dining','toys-games','desk-office','furniture','home-living','luxury-gifts','accessories'];
 const MAKER_CATEGORY_KEYS=['tools','materials','packaging','machinery'];
 
 let cachedSellerProducts=[],currentProductPage=1;
@@ -1359,14 +1355,15 @@ function showCustomNotify(msg,ok=true,hot=false){
   window._slimToastTimer=setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-/* NORMALIZE CATEGORY KEY BASED ON MODE (16 STANDARD vs 4 MAKER) */
+/* NORMALIZE CATEGORY KEY BASED ON MODE (12 STANDARD vs 4 MAKER) */
 function normalizeCategoryKeyForMode(rawKey,mode){
-  const k=(rawKey||'').toLowerCase().trim();
+  let k=(rawKey||'').toLowerCase().trim();
+  if(k==='watches')k='watch-bracelet';
   const isMaker=(mode||selectedModeValue)==='maker';
   if(isMaker){
     return MAKER_CATEGORY_KEYS.includes(k)?k:'tools';
   }
-  return STANDARD_CATEGORY_KEYS.includes(k)?k:'watches';
+  return STANDARD_CATEGORY_KEYS.includes(k)?k:'watch-bracelet';
 }
 
 /* UPDATE CATEGORY GRID VISIBILITY BASED ON SELECTED MODE */
@@ -1493,10 +1490,11 @@ function renderProductPage(page){
     const modeLabel=(p.upload_mode||'retail').toUpperCase();
     const isWholesaleMode=(p.upload_mode==='wholesale'||p.upload_mode==='both');
     const stockBadge=(!p.stock||Number(p.stock)>=999)?`<span style="font-size:.6rem;background:rgba(212,175,55,.15);color:#fcf6ba;padding:3px 7px;border-radius:6px;font-weight:800">MADE TO ORDER</span>`:`${p.stock}`;
+    const rawCatDisplay=(p.category||'').toLowerCase()==='watches'?'WATCH & BRACELET':(p.category||'').toUpperCase().replace(/-/g,' ');
     return `<tr>
       <td style="color:var(--gold-solid);font-weight:800">${serial}</td>
       <td><div style="display:flex;align-items:center;gap:8px"><img src="${p.image_url||'https://placehold.co/38x38/000/d4af37?text=PRD'}" class="prod-thumb" alt="prd"><div><strong>${p.title}</strong><div style="font-size:.58rem;color:var(--gold-solid);font-weight:700">SKU: ${skuText} • ${flag} ${p.discount_rate||0}% OFF</div></div></div></td>
-      <td><span style="font-size:.58rem;background:rgba(255,42,133,.15);color:#ff479b;padding:2px 6px;border-radius:5px;font-weight:800">${modeLabel}</span><div style="margin-top:3px">${(p.category||'').toUpperCase().replace(/-/g,' ')}</div></td>
+      <td><span style="font-size:.58rem;background:rgba(255,42,133,.15);color:#ff479b;padding:2px 6px;border-radius:5px;font-weight:800">${modeLabel}</span><div style="margin-top:3px">${rawCatDisplay}</div></td>
       <td><div style="font-weight:700">Price: $${rUsd.toFixed(2)} <span style="color:var(--gold-solid)">• Auto ৳${rBdt.toLocaleString('en-US')}</span></div><div style="font-size:.58rem;color:#4ade80">Net: $${netUsd}</div>${isWholesaleMode?`<div style="font-size:.58rem;color:#fcf6ba">W: Sample $${rUsd.toFixed(2)} (Free Shipping) | ${q1}+: $${w1} | ${q2}+: $${w2}</div>`:''}</td>
       <td>${stockBadge}</td>
       <td><button onclick="editProduct('${safeId}')" style="background:rgba(212,175,55,.14);border:none;color:var(--gold-solid);padding:5px 9px;border-radius:7px;cursor:pointer;margin-right:4px"><i class="fa-solid fa-pen"></i></button><button onclick="deleteProduct('${safeId}')" style="background:rgba(255,42,133,.14);border:none;color:var(--pink);padding:5px 9px;border-radius:7px;cursor:pointer"><i class="fa-solid fa-trash"></i></button></td>
@@ -1575,7 +1573,6 @@ function selectUploadMode(mode,el){
   selectedModeValue=mode;
   updateCategoryGridForMode(mode);
 
-  // Clear category if it doesn't belong to the newly chosen mode
   const isMaker=mode==='maker';
   if(isMaker&&!MAKER_CATEGORY_KEYS.includes(window.selectedCategoryValue)){
     window.selectedCategoryValue='';
@@ -2075,7 +2072,7 @@ async function submitMasterForm(ev){
 
   const isMaker=selectedModeValue==='maker';
   const chosenCategory=normalizeCategoryKeyForMode(
-    window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||(isMaker?'tools':'watches'),
+    window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||(isMaker?'tools':'watch-bracelet'),
     selectedModeValue
   );
 
