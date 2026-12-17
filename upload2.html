@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>Admin Unlimited Upload Studio - rorraxy</title>
+<link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root {
+  --bg: #000000;
+  --card: #08080e;
+  --sheet-bg: #0a0a11;
+  --sheet-row: #0d0d16;
+  --sheet-row-alt: #090910;
+  --gold: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+  --shimmer: linear-gradient(110deg, #bf953f 0%, #fcf6ba 20%, #b38728 40%, #fff8d6 50%, #aa771c 65%, #fcf6ba 85%, #bf953f 100%);
+  --gold-solid: #d4af37;
+  --pink: #ff2a85;
+  --pink-grad: linear-gradient(135deg, #ff2a85 0%, #ff479b 100%);
+  --green: #4ade80;
+  --white: #ffffff;
+  --gray: #9ca3af;
+  --surface: rgba(255, 255, 255, 0.035);
+  --border: rgba(212, 175, 55, 0.14);
+  --font: 'Poppins', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: #000000 !important;
+  color: var(--white);
+  font-family: var(--font);
+  min-height: 100vh;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 14px 10px 88px 10px;
+}
+
+.main-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-view {
+  display: none;
+  width: 100%;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.app-view.active {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes goldShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.shimmer-text {
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--shimmer);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldShimmer 4s ease-in-out infinite;
+}
+
+/* Header & Mode Bar */
+.studio-topbar {
+  background: linear-gradient(160deg, #0d0d16 0%, #06060b 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-logo-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #000000;
+}
+
+.studio-brand h1 {
+  font-size: 0.98rem;
+  letter-spacing: 0.8px;
+}
+
+.studio-brand p {
+  font-size: 0.68rem;
+  color: var(--gray);
+}
+
+.mode-pills-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mode-pill-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e5e7eb;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+
+.mode-pill-btn.active {
+  background: rgba(212, 175, 55, 0.18);
+  border-color: var(--gold-solid);
+  color: #fcf6ba;
+}
+
+/* Global Master Defaults Strip */
+.sheet-card {
+  background: linear-gradient(165deg, #0b0b13 0%, #06060b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  padding: 16px;
+  width: 100%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.sheet-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sheet-card-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #fcf6ba;
+  letter-spacing: 0.4px;
+}
+
+.defaults-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1100px) {
+  .defaults-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .defaults-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.field-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.sheet-input, .sheet-select, .sheet-textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: #ffffff !important;
+  font-size: 0.76rem;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.sheet-input:focus, .sheet-select:focus, .sheet-textarea:focus {
+  border-color: rgba(212, 175, 55, 0.42);
+  background: rgba(255, 255, 255, 0.065) !important;
+}
+
+.sheet-select option {
+  background: #0c0c14;
+  color: #ffffff;
+}
+
+.sheet-textarea {
+  resize: vertical;
+  min-height: 52px;
+  line-height: 1.35;
+}
+
+/* Soft Borderless Spreadsheet Table */
+.spreadsheet-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--sheet-bg);
+}
+
+table.product-sheet-table {
+  width: 100%;
+  min-width: 1240px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+table.product-sheet-table thead th {
+  background: rgba(255, 255, 255, 0.03);
+  color: #fcf6ba;
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  padding: 11px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: none;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  white-space: nowrap;
+}
+
+table.product-sheet-table tbody tr.sheet-row {
+  background: var(--sheet-row);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  vertical-align: top;
+}
+
+table.product-sheet-table tbody tr.sheet-row:nth-child(even) {
+  background: var(--sheet-row-alt);
+}
+
+table.product-sheet-table tbody td {
+  padding: 12px;
+  border-right: none;
+}
+
+.row-index-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(212, 175, 55, 0.14);
+  color: #fcf6ba;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.row-sku-tag {
+  margin-top: 6px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--gray);
+  word-break: break-all;
+}
+
+/* Category Cell */
+.cat-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 155px;
+}
+
+/* 3-4 Image Upload & Live Preview Cell */
+.media-cell-box {
+  min-width: 215px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.media-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.btn-upload-mini {
+  background: var(--gold);
+  color: #000000;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+}
+
+.media-count-pill {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fcf6ba;
+  white-space: nowrap;
+}
+
+.media-count-pill.ready {
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--green);
+}
+
+.row-image-previews {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.row-thumb-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.row-thumb-slot.has-img {
+  border-style: solid;
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.row-thumb-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.row-thumb-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.row-thumb-del:hover {
+  background: var(--pink);
+}
+
+.row-thumb-num {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--gray);
+}
+
+/* Title & Description Cell + Clean Tick */
+.td-sync-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 195px;
+}
+
+.tick-sync-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--gray);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tick-sync-label input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--pink);
+  cursor: pointer;
+}
+
+/* Retail & Wholesale Tiers Cell (Sample = Retail + 2 Qty/Price Tiers) */
+.price-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 280px;
+}
+
+.price-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tier-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.price-mini-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.price-mini-lbl {
+  font-size: 0.54rem;
+  font-weight: 700;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 0.25px;
+}
+
+.price-calc-line {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Buttons */
+.btn-gold {
+  background: var(--shimmer);
+  background-size: 220% auto;
+  animation: goldShimmer 3.5s ease-in-out infinite;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  color: #000;
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-pink {
+  background: var(--pink-grad);
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheet-footer-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Product Catalog Table */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.seller-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.seller-table th, .seller-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.seller-table th {
+  font-weight: 800;
+  color: #fcf6ba;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.prod-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #000;
+}
+
+/* Bottom Navigation */
+.seller-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #050508;
+  border-top: 1px solid rgba(212, 175, 55, 0.16);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom, 0px)) 4px;
+  z-index: 1000;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.nav-item i {
+  font-size: 1.15rem;
+  margin-bottom: 2px;
+  color: var(--gold-solid);
+}
+
+.nav-item span {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  color: #fcf6ba;
+}
+
+.nav-item.active i, .nav-item.active span {
+  color: var(--pink);
+}
+
+/* Overlay & Toast */
+.publish-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 10, 0.88);
+  backdrop-filter: blur(8px);
+  z-index: 99998;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 20px;
+}
+
+.publish-overlay.active {
+  display: flex;
+}
+
+.publish-orb {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #000;
+}
+
+.slim-toast {
+  position: fixed;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(12, 12, 18, 0.97);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.22s ease;
+  max-width: 92vw;
+}
+
+.slim-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="main-container">
+  <!-- Top Studio Header & Mode Switcher -->
+  <header class="studio-topbar">
+    <div class="studio-brand">
+      <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="Logo" class="header-logo-img" onerror="this.onerror=null;this.src='https://placehold.co/40x40/000000/d4af37?text=R'">
+      <div>
+        <h1 class="shimmer-text">ADMIN SPREADSHEET UPLOAD STUDIO</h1>
+        <p>Sample = Retail price • 2 Wholesale qty &amp; price tiers • Clean &amp; fast sheet</p>
+      </div>
+    </div>
+    <div class="mode-pills-bar" id="modePillsBar">
+      <button type="button" class="mode-pill-btn active" data-mode="retail" onclick="setStudioMode('retail',this)"><i class="fa-solid fa-store"></i> RETAIL</button>
+      <button type="button" class="mode-pill-btn" data-mode="wholesale" onclick="setStudioMode('wholesale',this)"><i class="fa-solid fa-boxes-stacked"></i> WHOLESALE</button>
+      <button type="button" class="mode-pill-btn" data-mode="both" onclick="setStudioMode('both',this)"><i class="fa-solid fa-circle-nodes"></i> BOTH</button>
+      <button type="button" class="mode-pill-btn" data-mode="maker" onclick="setStudioMode('maker',this)"><i class="fa-solid fa-hammer"></i> MAKER</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: ALL-IN-ONE TABLE SHEET -->
+  <div id="view-upload" class="app-view active">
+    <!-- Shared Defaults & Bulk Helper Bar -->
+    <div class="sheet-card">
+      <div class="sheet-card-header">
+        <span class="sheet-card-title"><i class="fa-solid fa-sliders"></i> MASTER DEFAULTS</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="applyMasterTitleDescToAll()"><i class="fa-solid fa-copy"></i> SYNC TITLE &amp; DESC</button>
+          <button type="button" class="btn-secondary" onclick="applyMasterPriceToAll()"><i class="fa-solid fa-dollar-sign"></i> SYNC PRICES</button>
+          <button type="button" class="btn-secondary" onclick="resetSheetRows()"><i class="fa-solid fa-rotate-left"></i> RESET</button>
+        </div>
+      </div>
+
+      <div class="defaults-grid">
+        <div class="field-box">
+          <label class="field-label">CATEGORY</label>
+          <select id="masterCategorySelect" class="sheet-select" onchange="handleMasterCategoryChange(this.value)"></select>
+        </div>
+        <div class="field-box">
+          <label class="field-label">MASTER TITLE</label>
+          <input type="text" id="masterTitleInput" class="sheet-input" placeholder="Product title..." oninput="syncTickedRowsFromMaster()">
+        </div>
+        <div class="field-box">
+          <label class="field-label">MASTER DESCRIPTION</label>
+          <input type="text" id="masterDescInput" class="sheet-input" placeholder="Short description..." oninput="syncTickedRowsFromMaster()">
+        </div>
+        <div class="field-box">
+          <label class="field-label">RETAIL / SAMPLE ($)</label>
+          <input type="number" step="0.01" min="0" id="masterRetailPriceInput" class="sheet-input" placeholder="Sample = Retail $" oninput="syncPriceTickedRows()">
+        </div>
+        <div class="field-box">
+          <label class="field-label">TIER 1 &amp; TIER 2 ($)</label>
+          <div style="display:flex;gap:5px;">
+            <input type="number" step="0.01" min="0" id="masterTier1PriceInput" class="sheet-input" placeholder="T1 $" oninput="syncPriceTickedRows()">
+            <input type="number" step="0.01" min="0" id="masterTier2PriceInput" class="sheet-input" placeholder="T2 $" oninput="syncPriceTickedRows()">
+          </div>
+        </div>
+        <div class="field-box">
+          <label class="field-label">COUNTRY &amp; DISC %</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="target_country" class="sheet-select" style="flex:1.4;min-width:0;"></select>
+            <input type="number" min="0" max="95" id="discount_rate" class="sheet-input" style="flex:0.8;min-width:62px;" value="0" placeholder="0%">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main All-In-One Spreadsheet Table -->
+    <form id="sheetUploadForm" onsubmit="submitSheetProducts(event)">
+      <div class="sheet-card">
+        <div class="sheet-card-header">
+          <span class="sheet-card-title"><i class="fa-solid fa-table"></i> PRODUCT SHEET (<span id="sheetRowCountBadge">3</span> ROWS)</span>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="addSheetRow(1)"><i class="fa-solid fa-plus"></i> ADD ROW</button>
+            <button type="button" class="btn-secondary" onclick="addSheetRow(5)"><i class="fa-solid fa-layer-group"></i> +5 ROWS</button>
+          </div>
+        </div>
+
+        <div class="spreadsheet-scroll">
+          <table class="product-sheet-table">
+            <thead>
+              <tr>
+                <th style="width:74px;"># / SKU</th>
+                <th style="width:175px;">CATEGORY</th>
+                <th style="width:225px;">PHOTOS</th>
+                <th style="width:210px;">TITLE</th>
+                <th style="width:215px;">DESCRIPTION</th>
+                <th style="width:310px;">RETAIL (SAMPLE) &amp; WHOLESALE TIERS</th>
+                <th style="width:64px;">DEL</th>
+              </tr>
+            </thead>
+            <tbody id="productSheetTbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Hidden multi-file picker for row image uploads -->
+        <input type="file" id="rowMultiImageInput" accept="image/*" multiple style="display:none" onchange="handleRowImageFiles(event)">
+
+        <div class="sheet-footer-bar">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label class="tick-sync-label">
+              <input type="checkbox" id="custom_size_note" checked>
+              <span>Custom Size &amp; Note</span>
+            </label>
+            <span style="font-size:0.66rem;color:var(--gray);">৳120 / $1 • Sample = Retail</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="addSheetRow(1)"><i class="fa-solid fa-plus"></i> ADD ROW</button>
+            <button type="submit" class="btn-gold" id="publishSheetBtn"><i class="fa-solid fa-cloud-arrow-up"></i> PUBLISH READY</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- VIEW 2: ALL PUBLISHED PRODUCTS -->
+  <div id="view-list" class="app-view">
+    <div class="sheet-card">
+      <div class="sheet-card-header">
+        <span class="sheet-card-title"><i class="fa-solid fa-rectangle-list"></i> PUBLISHED PRODUCTS (<span id="listCountPill">0</span>)</span>
+        <button type="button" class="btn-gold" onclick="switchTab('upload')"><i class="fa-solid fa-plus"></i> BACK TO UPLOAD SHEET</button>
+      </div>
+      <div class="table-responsive">
+        <table class="seller-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>PRODUCT</th>
+              <th>MODE / CATEGORY</th>
+              <th>RETAIL &amp; WHOLESALE PRICE</th>
+              <th>IMAGES</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="publishedProductsTbody">
+            <tr><td colspan="6" style="text-align:center;padding:18px;color:var(--gray);">NO PUBLISHED PRODUCTS YET</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Publish Progress Overlay -->
+<div id="publishOverlay" class="publish-overlay">
+  <div class="publish-orb"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+  <h3 id="publishOverlayTitle" class="shimmer-text" style="font-size:1rem;">PUBLISHING PRODUCTS...</h3>
+  <p id="publishOverlaySub" style="font-size:0.74rem;color:#d1d5db;">Saving product rows &amp; previews...</p>
+</div>
+
+<!-- Slim Toast -->
+<div id="slimToast" class="slim-toast"></div>
+
+<!-- Bottom Navigation -->
+<nav class="seller-bottom-nav">
+  <button type="button" class="nav-item active" id="nav-btn-upload" onclick="switchTab('upload')">
+    <i class="fa-solid fa-table-cells"></i>
+    <span>UPLOAD SHEET</span>
+  </button>
+  <button type="button" class="nav-item" id="nav-btn-list" onclick="switchTab('list')">
+    <i class="fa-solid fa-rectangle-list"></i>
+    <span>ALL PRODUCTS</span>
+  </button>
+</nav>
+
+<script>
+const COUNTRY_LIST = [
+  { c: 'bd', n: 'Bangladesh', f: '🇧🇩' },
+  { c: 'us', n: 'United States', f: '🇺🇸' },
+  { c: 'pk', n: 'Pakistan', f: '🇵🇰' },
+  { c: 'in', n: 'India', f: '🇮🇳' },
+  { c: 'ae', n: 'UAE', f: '🇦🇪' },
+  { c: 'sa', n: 'Saudi Arabia', f: '🇸🇦' },
+  { c: 'gb', n: 'United Kingdom', f: '🇬🇧' },
+  { c: 'ca', n: 'Canada', f: '🇨🇦' },
+  { c: 'au', n: 'Australia', f: '🇦🇺' },
+  { c: 'de', n: 'Germany', f: '🇩🇪' },
+  { c: 'fr', n: 'France', f: '🇫🇷' },
+  { c: 'sg', n: 'Singapore', f: '🇸🇬' },
+  { c: 'my', n: 'Malaysia', f: '🇲🇾' }
+];
+
+const STANDARD_CATEGORIES = [
+  { key: 'watch-bracelet', label: 'Watch & Bracelet' },
+  { key: 'jewelry', label: 'Jewelry' },
+  { key: 'clocks', label: 'Clocks' },
+  { key: 'lamps-lighting', label: 'Lamps & Lighting' },
+  { key: 'wall-art', label: 'Wall Art' },
+  { key: 'kitchen-dining', label: 'Kitchen & Dining' },
+  { key: 'toys-games', label: 'Toys & Games' },
+  { key: 'desk-office', label: 'Desk & Office' },
+  { key: 'furniture', label: 'Furniture' },
+  { key: 'home-living', label: 'Home & Living' },
+  { key: 'luxury-gifts', label: 'Luxury Gifts' },
+  { key: 'accessories', label: 'Accessories' }
+];
+
+const MAKER_CATEGORIES = [
+  { key: 'tools', label: 'Tools' },
+  { key: 'materials', label: 'Materials' },
+  { key: 'packaging', label: 'Packaging' },
+  { key: 'machinery', label: 'Machinery' }
+];
+
+const ADMIN_SELLER_ID = 'ADMIN-OFFICIAL';
+const ADMIN_SELLER_EMAIL = 'admin@rorraxy.com';
+const LOCAL_CATALOG_STORAGE_KEY = 'rorraxy_admin_unlimited_catalog_v1';
+const BDT_AUTO_RATE = 120;
+const MAX_ROW_IMAGES = 4;
+const MIN_ROW_IMAGES = 3;
+
+let studioMode = 'retail';
+let sheetRows = [];
+let activeImageUploadRowId = null;
+let rowCounter = 0;
+
+function byId(id) {
+  return document.getElementById(id) || null;
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeJs(str) {
+  return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function isSandboxOrLocalOrigin() {
+  const origin = window.location.origin;
+  const host = String(window.location.hostname || '').toLowerCase();
+  if (!origin || origin === 'null' || window.location.protocol === 'blob:' || window.location.protocol === 'file:') return true;
+  if (!host || host.includes('usercontent') || host.includes('webcontainer') || host.includes('scf.usercontent')) return true;
+  return false;
+}
+
+function getApiUrl(path) {
+  const origin = window.location.origin;
+  if (!origin || origin === 'null' || window.location.protocol === 'blob:' || window.location.protocol === 'file:') {
+    return `https://rorraxy.com${path}`;
+  }
+  return `${origin}${path}`;
+}
+
+function readLocalCatalog() {
+  try {
+    const raw = localStorage.getItem(LOCAL_CATALOG_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function writeLocalCatalog(list) {
+  try {
+    localStorage.setItem(LOCAL_CATALOG_STORAGE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+  } catch (_) {}
+}
+
+function showToast(msg, isOk = true) {
+  const el = byId('slimToast');
+  if (!el) return;
+  el.style.borderColor = isOk ? 'rgba(74, 222, 128, 0.55)' : 'rgba(255, 42, 133, 0.65)';
+  el.innerHTML = `<i class="fa-solid ${isOk ? 'fa-circle-check' : 'fa-circle-exclamation'}" style="color:${isOk ? '#4ade80' : '#ff2a85'}"></i><span>${escapeHtml(msg)}</span>`;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function getCategoryOptions() {
+  return studioMode === 'maker' ? MAKER_CATEGORIES : STANDARD_CATEGORIES;
+}
+
+function generateRowSku(indexNum) {
+  const prefix = studioMode === 'maker' ? 'MKR' : 'ADM';
+  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `${prefix}-${rand}-${String(indexNum).padStart(2, '0')}`;
+}
+
+function createSheetRowData(idx, prevRow = null) {
+  rowCounter += 1;
+  const cats = getCategoryOptions();
+  const defaultCat = byId('masterCategorySelect')?.value || (cats[0] ? cats[0].key : 'watch-bracelet');
+  const masterTitle = (byId('masterTitleInput')?.value || '').trim();
+  const masterDesc = (byId('masterDescInput')?.value || '').trim();
+  const masterRetail = (byId('masterRetailPriceInput')?.value || '').trim();
+  const masterTier1 = (byId('masterTier1PriceInput')?.value || '').trim();
+  const masterTier2 = (byId('masterTier2PriceInput')?.value || '').trim();
+
+  const useTitleTick = prevRow ? Boolean(prevRow.tickTitle) : (idx > 0 && Boolean(masterTitle));
+  const useDescTick = prevRow ? Boolean(prevRow.tickDesc) : (idx > 0 && Boolean(masterDesc));
+  const usePriceTick = prevRow ? Boolean(prevRow.tickSamePrice) : (idx > 0 && (Boolean(masterRetail) || Boolean(masterTier1) || Boolean(masterTier2)));
+
+  return {
+    uid: `row-${rowCounter}`,
+    sku: prevRow?.sku || generateRowSku(idx + 1),
+    categorySelect: prevRow?.categorySelect || defaultCat,
+    categoryCustom: prevRow?.categoryCustom || '',
+    images: Array.isArray(prevRow?.images) ? [...prevRow.images] : [],
+    title: useTitleTick ? masterTitle : (prevRow?.title || masterTitle || ''),
+    description: useDescTick ? masterDesc : (prevRow?.description || masterDesc || ''),
+    retailPrice: usePriceTick ? masterRetail : (prevRow?.retailPrice || masterRetail || ''),
+    tier1Qty: prevRow?.tier1Qty || '100',
+    tier1Price: usePriceTick ? masterTier1 : (prevRow?.tier1Price || masterTier1 || ''),
+    tier2Qty: prevRow?.tier2Qty || '300',
+    tier2Price: usePriceTick ? masterTier2 : (prevRow?.tier2Price || masterTier2 || ''),
+    tickTitle: useTitleTick,
+    tickDesc: useDescTick,
+    tickSamePrice: usePriceTick
+  };
+}
+
+function populateCountrySelect() {
+  const sel = byId('target_country');
+  if (!sel) return;
+  sel.innerHTML = COUNTRY_LIST.map(item =>
+    `<option value="${item.c}" ${item.c === 'bd' ? 'selected' : ''}>${item.f} ${escapeHtml(item.n)}</option>`
+  ).join('');
+  sel.value = 'bd';
+}
+
+function populateMasterCategorySelect() {
+  const sel = byId('masterCategorySelect');
+  if (!sel) return;
+  const currentVal = sel.value;
+  const cats = getCategoryOptions();
+  sel.innerHTML = cats.map(c => `<option value="${c.key}">${escapeHtml(c.label)}</option>`).join('');
+  if (cats.some(c => c.key === currentVal)) {
+    sel.value = currentVal;
+  } else if (cats[0]) {
+    sel.value = cats[0].key;
+  }
+}
+
+function setStudioMode(mode, btnEl) {
+  studioMode = mode;
+  document.querySelectorAll('#modePillsBar .mode-pill-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  populateMasterCategorySelect();
+  const cats = getCategoryOptions();
+  const fallbackKey = cats[0] ? cats[0].key : 'watch-bracelet';
+  sheetRows.forEach(r => {
+    if (!cats.some(c => c.key === r.categorySelect)) {
+      r.categorySelect = fallbackKey;
+    }
+  });
+  renderSheetTable();
+}
+
+function handleMasterCategoryChange(val) {
+  sheetRows.forEach(r => {
+    r.categorySelect = val;
+  });
+  renderSheetTable();
+}
+
+function syncTickedRowsFromMaster() {
+  const mTitle = byId('masterTitleInput')?.value || '';
+  const mDesc = byId('masterDescInput')?.value || '';
+  let changed = false;
+  sheetRows.forEach(r => {
+    if (r.tickTitle) { r.title = mTitle; changed = true; }
+    if (r.tickDesc) { r.description = mDesc; changed = true; }
+  });
+  if (changed) renderSheetTable();
+}
+
+function syncPriceTickedRows() {
+  const mRetail = (byId('masterRetailPriceInput')?.value || '').trim();
+  const mTier1 = (byId('masterTier1PriceInput')?.value || '').trim();
+  const mTier2 = (byId('masterTier2PriceInput')?.value || '').trim();
+  let changed = false;
+  sheetRows.forEach(r => {
+    if (r.tickSamePrice) {
+      if (mRetail !== '') r.retailPrice = mRetail;
+      if (mTier1 !== '') r.tier1Price = mTier1;
+      if (mTier2 !== '') r.tier2Price = mTier2;
+      changed = true;
+    }
+  });
+  if (changed) renderSheetTable();
+}
+
+function applyMasterTitleDescToAll() {
+  const mTitle = (byId('masterTitleInput')?.value || '').trim();
+  const mDesc = (byId('masterDescInput')?.value || '').trim();
+  if (!mTitle && !mDesc) {
+    showToast('Enter Master Title or Description first.', false);
+    return;
+  }
+  sheetRows.forEach(r => {
+    if (mTitle) { r.title = mTitle; r.tickTitle = true; }
+    if (mDesc) { r.description = mDesc; r.tickDesc = true; }
+  });
+  renderSheetTable();
+  showToast('Applied Master Title & Description to all rows.');
+}
+
+function applyMasterPriceToAll() {
+  const mRetail = (byId('masterRetailPriceInput')?.value || '').trim();
+  const mTier1 = (byId('masterTier1PriceInput')?.value || '').trim();
+  const mTier2 = (byId('masterTier2PriceInput')?.value || '').trim();
+  if (!mRetail && !mTier1 && !mTier2) {
+    showToast('Enter Retail or Wholesale tier price first.', false);
+    return;
+  }
+  sheetRows.forEach((r, idx) => {
+    if (idx === 0) {
+      if (mRetail) r.retailPrice = mRetail;
+      if (mTier1) r.tier1Price = mTier1;
+      if (mTier2) r.tier2Price = mTier2;
+    } else {
+      r.tickSamePrice = true;
+      if (mRetail) r.retailPrice = mRetail;
+      if (mTier1) r.tier1Price = mTier1;
+      if (mTier2) r.tier2Price = mTier2;
+    }
+  });
+  renderSheetTable();
+  showToast('Synced prices to all rows.');
+}
+
+function addSheetRow(count = 1) {
+  const n = Math.max(1, parseInt(count, 10) || 1);
+  for (let i = 0; i < n; i++) {
+    sheetRows.push(createSheetRowData(sheetRows.length, null));
+  }
+  renderSheetTable();
+}
+
+function removeSheetRow(uid) {
+  if (sheetRows.length <= 1) {
+    showToast('At least 1 row must remain in the sheet.', false);
+    return;
+  }
+  sheetRows = sheetRows.filter(r => r.uid !== uid);
+  renderSheetTable();
+}
+
+function resetSheetRows() {
+  sheetRows = [
+    createSheetRowData(0, null),
+    createSheetRowData(1, null),
+    createSheetRowData(2, null)
+  ];
+  renderSheetTable();
+  showToast('Sheet reset to 3 rows.');
+}
+
+function updateRowField(uid, field, value) {
+  const row = sheetRows.find(r => r.uid === uid);
+  if (!row) return;
+  row[field] = value;
+
+  if (field === 'title') {
+    const mTitleEl = byId('masterTitleInput');
+    if (mTitleEl && !mTitleEl.value.trim()) mTitleEl.value = value;
+  }
+  if (field === 'description') {
+    const mDescEl = byId('masterDescInput');
+    if (mDescEl && !mDescEl.value.trim()) mDescEl.value = value;
+  }
+  if (field === 'retailPrice') {
+    const mRetEl = byId('masterRetailPriceInput');
+    if (mRetEl && !mRetEl.value.trim()) mRetEl.value = value;
+    updatePriceCalcInDom(uid);
+  }
+  if (field === 'tier1Price' || field === 'tier1Qty' || field === 'tier2Price' || field === 'tier2Qty') {
+    updatePriceCalcInDom(uid);
+  }
+}
+
+function toggleRowTick(uid, tickField, checked) {
+  const idx = sheetRows.findIndex(r => r.uid === uid);
+  if (idx < 0) return;
+  const row = sheetRows[idx];
+  row[tickField] = Boolean(checked);
+
+  if (tickField === 'tickTitle' && checked) {
+    const mTitle = (byId('masterTitleInput')?.value || '').trim();
+    const prevTitle = idx > 0 ? (sheetRows[idx - 1].title || '') : '';
+    row.title = mTitle || prevTitle || row.title;
+    renderSheetTable();
+  } else if (tickField === 'tickDesc' && checked) {
+    const mDesc = (byId('masterDescInput')?.value || '').trim();
+    const prevDesc = idx > 0 ? (sheetRows[idx - 1].description || '') : '';
+    row.description = mDesc || prevDesc || row.description;
+    renderSheetTable();
+  } else if (tickField === 'tickSamePrice' && checked) {
+    const mRet = (byId('masterRetailPriceInput')?.value || '').trim();
+    const mT1 = (byId('masterTier1PriceInput')?.value || '').trim();
+    const mT2 = (byId('masterTier2PriceInput')?.value || '').trim();
+    const prevRow = idx > 0 ? sheetRows[idx - 1] : null;
+    row.retailPrice = mRet || prevRow?.retailPrice || row.retailPrice;
+    row.tier1Price = mT1 || prevRow?.tier1Price || row.tier1Price;
+    row.tier2Price = mT2 || prevRow?.tier2Price || row.tier2Price;
+    renderSheetTable();
+  }
+}
+
+function updatePriceCalcInDom(uid) {
+  const row = sheetRows.find(r => r.uid === uid);
+  const calcEl = byId(`calc-${uid}`);
+  if (!row || !calcEl) return;
+  const rUsd = parseFloat(row.retailPrice) || 0;
+  const bdt = Math.round(rUsd * BDT_AUTO_RATE);
+  const t1Qty = parseInt(row.tier1Qty, 10) || 0;
+  const t1Usd = parseFloat(row.tier1Price) || 0;
+  const t2Qty = parseInt(row.tier2Qty, 10) || 0;
+  const t2Usd = parseFloat(row.tier2Price) || 0;
+  calcEl.innerHTML = `<span>৳${bdt.toLocaleString('en-US')} • Sample $${rUsd.toFixed(2)}</span><span>${t1Qty}+: $${t1Usd.toFixed(2)} | ${t2Qty}+: $${t2Usd.toFixed(2)}</span>`;
+}
+
+function triggerRowImageUpload(uid) {
+  activeImageUploadRowId = uid;
+  const inp = byId('rowMultiImageInput');
+  if (!inp) return;
+  inp.value = '';
+  inp.click();
+}
+
+function compressImageDataUrl(file, maxW = 900, maxH = 900, quality = 0.78) {
+  return new Promise(resolve => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.width || maxW;
+            let h = img.height || maxH;
+            if (w > h && w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            } else if (h >= w && h > maxH) {
+              w = Math.round((w * maxH) / h);
+              h = maxH;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(String(reader.result || ''));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/webp', quality));
+          } catch (_) {
+            resolve(String(reader.result || ''));
+          }
+        };
+        img.onerror = () => resolve(String(reader.result || ''));
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    } catch (_) {
+      resolve('');
+    }
+  });
+}
+
+async function handleRowImageFiles(ev) {
+  const files = Array.from((ev && ev.target && ev.target.files) || []);
+  const targetUid = activeImageUploadRowId;
+  if (!files.length || !targetUid) return;
+  const row = sheetRows.find(r => r.uid === targetUid);
+  if (!row) return;
+
+  showToast(`Processing ${files.length} image(s) for preview...`, true);
+  for (const f of files) {
+    if (row.images.length >= MAX_ROW_IMAGES) {
+      row.images.shift();
+    }
+    const dataUrl = await compressImageDataUrl(f);
+    if (dataUrl) row.images.push(dataUrl);
+  }
+  renderSheetTable();
+  showToast(`${row.images.length}/4 image preview(s) ready.`, true);
+}
+
+function removeRowImage(uid, imgIdx) {
+  const row = sheetRows.find(r => r.uid === uid);
+  if (!row) return;
+  row.images.splice(imgIdx, 1);
+  renderSheetTable();
+}
+
+function renderSheetTable() {
+  const tbody = byId('productSheetTbody');
+  const badge = byId('sheetRowCountBadge');
+  if (!tbody) return;
+  if (badge) badge.textContent = String(sheetRows.length);
+
+  const cats = getCategoryOptions();
+
+  tbody.innerHTML = sheetRows.map((row, idx) => {
+    const safeUid = escapeJs(row.uid);
+    const imgCount = row.images.length;
+    const isMediaReady = imgCount >= MIN_ROW_IMAGES;
+    const rUsd = parseFloat(row.retailPrice) || 0;
+    const bdt = Math.round(rUsd * BDT_AUTO_RATE);
+    const t1Qty = parseInt(row.tier1Qty, 10) || 0;
+    const t1Usd = parseFloat(row.tier1Price) || 0;
+    const t2Qty = parseInt(row.tier2Qty, 10) || 0;
+    const t2Usd = parseFloat(row.tier2Price) || 0;
+
+    const catOptionsHtml = cats.map(c =>
+      `<option value="${c.key}" ${row.categorySelect === c.key ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+    ).join('');
+
+    let thumbsHtml = '';
+    for (let s = 0; s < MAX_ROW_IMAGES; s++) {
+      const imgSrc = row.images[s];
+      if (imgSrc) {
+        thumbsHtml += `
+          <div class="row-thumb-slot has-img" onclick="triggerRowImageUpload('${safeUid}')" title="Replace image ${s + 1}">
+            <img src="${escapeHtml(imgSrc)}" alt="Img ${s + 1}">
+            <button type="button" class="row-thumb-del" onclick="event.stopPropagation();removeRowImage('${safeUid}',${s})" title="Remove">×</button>
+          </div>
+        `;
+      } else {
+        thumbsHtml += `
+          <div class="row-thumb-slot" onclick="triggerRowImageUpload('${safeUid}')" title="Slot ${s + 1}">
+            <span class="row-thumb-num">${s + 1}</span>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      <tr class="sheet-row">
+        <td>
+          <span class="row-index-badge">#${idx + 1}</span>
+          <div class="row-sku-tag">${escapeHtml(row.sku)}</div>
+        </td>
+        <td>
+          <div class="cat-cell-stack">
+            <select class="sheet-select" onchange="updateRowField('${safeUid}','categorySelect',this.value)">
+              ${catOptionsHtml}
+            </select>
+            <input type="text" class="sheet-input" value="${escapeHtml(row.categoryCustom)}" placeholder="Custom category..." oninput="updateRowField('${safeUid}','categoryCustom',this.value)">
+          </div>
+        </td>
+        <td>
+          <div class="media-cell-box">
+            <div class="media-action-row">
+              <button type="button" class="btn-upload-mini" onclick="triggerRowImageUpload('${safeUid}')">
+                <i class="fa-solid fa-images"></i> PHOTOS
+              </button>
+              <span class="media-count-pill ${isMediaReady ? 'ready' : ''}">${imgCount}/4</span>
+            </div>
+            <div class="row-image-previews">${thumbsHtml}</div>
+          </div>
+        </td>
+        <td>
+          <div class="td-sync-stack">
+            <input type="text" class="sheet-input" value="${escapeHtml(row.title)}" placeholder="Title..." oninput="updateRowField('${safeUid}','title',this.value)">
+            <label class="tick-sync-label">
+              <input type="checkbox" ${row.tickTitle ? 'checked' : ''} onchange="toggleRowTick('${safeUid}','tickTitle',this.checked)">
+              <span>Use master title</span>
+            </label>
+          </div>
+        </td>
+        <td>
+          <div class="td-sync-stack">
+            <textarea class="sheet-textarea" placeholder="Description..." oninput="updateRowField('${safeUid}','description',this.value)">${escapeHtml(row.description)}</textarea>
+            <label class="tick-sync-label">
+              <input type="checkbox" ${row.tickDesc ? 'checked' : ''} onchange="toggleRowTick('${safeUid}','tickDesc',this.checked)">
+              <span>Use master description</span>
+            </label>
+          </div>
+        </td>
+        <td>
+          <div class="price-cell-stack">
+            <div class="price-pair-grid">
+              <div class="price-mini-wrap">
+                <span class="price-mini-lbl">RETAIL / SAMPLE $</span>
+                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.retailPrice)}" placeholder="0.00" oninput="updateRowField('${safeUid}','retailPrice',this.value)">
+              </div>
+              <div class="price-mini-wrap">
+                <span class="price-mini-lbl">SAMPLE $</span>
+                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.retailPrice)}" readonly style="opacity:0.75;">
+              </div>
+            </div>
+            <div class="tier-pair-grid">
+              <div class="price-mini-wrap">
+                <span class="price-mini-lbl">TIER 1 QTY</span>
+                <input type="number" min="1" class="sheet-input" value="${escapeHtml(row.tier1Qty)}" placeholder="100" oninput="updateRowField('${safeUid}','tier1Qty',this.value)">
+              </div>
+              <div class="price-mini-wrap">
+                <span class="price-mini-lbl">TIER 1 $</span>
+                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.tier1Price)}" placeholder="0.00" oninput="updateRowField('${safeUid}','tier1Price',this.value)">
+              </div>
+              <div class="price-mini-wrap">
+                <span class="price-mini-lbl">TIER 2 QTY</span>
+                <input type="number" min="1" class="sheet-input" value="${escapeHtml(row.tier2Qty)}" placeholder="300" oninput="updateRowField('${safeUid}','tier2Qty',this.value)">
+              </div>
+              <div class="price-mini-wrap">
+                <span class="price-mini-lbl">TIER 2 $</span>
+                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.tier2Price)}" placeholder="0.00" oninput="updateRowField('${safeUid}','tier2Price',this.value)">
+              </div>
+            </div>
+            <div class="price-calc-line" id="calc-${row.uid}">
+              <span>৳${bdt.toLocaleString('en-US')} • Sample $${rUsd.toFixed(2)}</span>
+              <span>${t1Qty}+: $${t1Usd.toFixed(2)} | ${t2Qty}+: $${t2Usd.toFixed(2)}</span>
+            </div>
+            <label class="tick-sync-label">
+              <input type="checkbox" ${row.tickSamePrice ? 'checked' : ''} onchange="toggleRowTick('${safeUid}','tickSamePrice',this.checked)">
+              <span>Use master prices</span>
+            </label>
+          </div>
+        </td>
+        <td style="text-align:center;">
+          <button type="button" class="btn-secondary" style="padding:7px 9px;color:#ff479b;" onclick="removeSheetRow('${safeUid}')" title="Delete">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function togglePublishOverlay(show, title = 'PUBLISHING PRODUCTS...', sub = 'Saving products to catalog...') {
+  const ov = byId('publishOverlay');
+  if (!ov) return;
+  if (byId('publishOverlayTitle')) byId('publishOverlayTitle').textContent = title;
+  if (byId('publishOverlaySub')) byId('publishOverlaySub').textContent = sub;
+  ov.classList.toggle('active', Boolean(show));
+}
+
+async function submitSheetProducts(ev) {
+  if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+
+  const readyPayloads = [];
+  const targetCountry = byId('target_country')?.value || 'bd';
+  const discountRate = String(byId('discount_rate')?.value || '0');
+  const allowCustomNote = byId('custom_size_note')?.checked ? 1 : 0;
+  const fallbackTitle = (byId('masterTitleInput')?.value || '').trim();
+  const fallbackDesc = (byId('masterDescInput')?.value || '').trim();
+  const fallbackRetail = parseFloat(byId('masterRetailPriceInput')?.value || '0') || 0;
+  const fallbackTier1 = parseFloat(byId('masterTier1PriceInput')?.value || '0') || 0;
+  const fallbackTier2 = parseFloat(byId('masterTier2PriceInput')?.value || '0') || 0;
+
+  for (let i = 0; i < sheetRows.length; i++) {
+    const r = sheetRows[i];
+    const titleVal = (r.title || '').trim() || (r.tickTitle ? fallbackTitle : '');
+    const descVal = (r.description || '').trim() || (r.tickDesc ? fallbackDesc : '');
+    const rUsd = parseFloat(r.retailPrice) || (r.tickSamePrice ? fallbackRetail : 0) || 0;
+    const hasImages = Array.isArray(r.images) && r.images.length >= 1;
+    const hasAnyInput = Boolean(
+      titleVal ||
+      descVal ||
+      rUsd > 0 ||
+      hasImages
+    );
+    if (!hasAnyInput) continue;
+
+    if (!hasImages) {
+      showToast(`Row #${i + 1}: Add at least 1 photo.`, false);
+      return;
+    }
+    if (!titleVal) {
+      showToast(`Row #${i + 1}: Enter a title.`, false);
+      return;
+    }
+    if (!descVal) {
+      showToast(`Row #${i + 1}: Enter a description.`, false);
+      return;
+    }
+    if (!(rUsd > 0)) {
+      showToast(`Row #${i + 1}: Enter a valid retail / sample price.`, false);
+      return;
+    }
+
+    const t1Qty = Math.max(1, parseInt(r.tier1Qty, 10) || 100);
+    const t1Usd = parseFloat(r.tier1Price) || (r.tickSamePrice ? fallbackTier1 : 0) || 0;
+    const t2Qty = Math.max(1, parseInt(r.tier2Qty, 10) || 300);
+    const t2Usd = parseFloat(r.tier2Price) || (r.tickSamePrice ? fallbackTier2 : 0) || 0;
+    const sampleUsd = rUsd;
+
+    const wholesaleTiers = [];
+    if (t1Qty > 0 && t1Usd > 0) {
+      wholesaleTiers.push({ min_qty: t1Qty, unit_price_usd: t1Usd, unit_price_bdt: Math.round(t1Usd * BDT_AUTO_RATE) });
+    }
+    if (t2Qty > 0 && t2Usd > 0) {
+      wholesaleTiers.push({ min_qty: t2Qty, unit_price_usd: t2Usd, unit_price_bdt: Math.round(t2Usd * BDT_AUTO_RATE) });
+    }
+
+    const categoryFinal = (r.categoryCustom && r.categoryCustom.trim())
+      ? r.categoryCustom.trim().toLowerCase().replace(/\s+/g, '-')
+      : (r.categorySelect || 'watch-bracelet');
+
+    readyPayloads.push({
+      id: `PRD-${Date.now().toString(36).toUpperCase()}-${i + 1}`,
+      seller_id: ADMIN_SELLER_ID,
+      seller_email: ADMIN_SELLER_EMAIL,
+      is_admin_upload: 1,
+      sku: r.sku,
+      product_code: r.sku,
+      title: titleVal,
+      category: categoryFinal,
+      upload_mode: studioMode,
+      retail_min_price: rUsd,
+      retail_max_price: rUsd,
+      retail_min_price_bdt: Math.round(rUsd * BDT_AUTO_RATE),
+      retail_max_price_bdt: Math.round(rUsd * BDT_AUTO_RATE),
+      sample_price: sampleUsd,
+      sample_price_bdt: Math.round(sampleUsd * BDT_AUTO_RATE),
+      wholesale_sample_price: sampleUsd,
+      wholesale_min_price: t2Usd || t1Usd || sampleUsd,
+      wholesale_max_price: t1Usd || sampleUsd,
+      wholesale_min_price_bdt: Math.round((t2Usd || t1Usd || sampleUsd) * BDT_AUTO_RATE),
+      wholesale_max_price_bdt: Math.round((t1Usd || sampleUsd) * BDT_AUTO_RATE),
+      moq: t1Qty,
+      wholesale_tier1_qty: t1Qty,
+      wholesale_tier1_price: t1Usd,
+      wholesale_tier2_qty: t2Qty,
+      wholesale_tier2_price: t2Usd,
+      wholesale_tiers: wholesaleTiers,
+      stock: 999,
+      made_to_order: 1,
+      image_url: r.images[0],
+      images_json: JSON.stringify(r.images),
+      target_country: targetCountry,
+      discount_rate: discountRate,
+      allow_custom_note: allowCustomNote,
+      description: descVal,
+      created_at: new Date().toISOString()
+    });
+  }
+
+  if (!readyPayloads.length) {
+    showToast('Fill at least one complete row (3+ images, title, description & price).', false);
+    return;
+  }
+
+  const btn = byId('publishSheetBtn');
+  if (btn) btn.disabled = true;
+  togglePublishOverlay(true, `PUBLISHING ${readyPayloads.length} PRODUCT(S)...`, 'Syncing spreadsheet rows...');
+
+  try {
+    if (!isSandboxOrLocalOrigin()) {
+      for (const item of readyPayloads) {
+        await fetch(getApiUrl('/api/products'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        }).catch(() => null);
+      }
+    }
+
+    const existing = readLocalCatalog();
+    writeLocalCatalog([...readyPayloads, ...existing]);
+
+    try {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+      }
+    } catch (_) {}
+
+    showToast(`Published ${readyPayloads.length} product(s) from sheet!`, true);
+    resetSheetRows();
+    setTimeout(() => {
+      togglePublishOverlay(false);
+      switchTab('list');
+    }, 650);
+  } catch (_) {
+    togglePublishOverlay(false);
+    showToast('Error while publishing sheet products.', false);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.seller-bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
+  byId(`view-${tabName}`)?.classList.add('active');
+  byId(`nav-btn-${tabName}`)?.classList.add('active');
+  if (tabName === 'list') loadPublishedList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function loadPublishedList() {
+  const tbody = byId('publishedProductsTbody');
+  const pill = byId('listCountPill');
+  const items = readLocalCatalog();
+  if (pill) pill.textContent = String(items.length);
+  if (!tbody) return;
+
+  if (!items.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--gray);">NO PUBLISHED PRODUCTS YET</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = items.map((p, idx) => {
+    let imgs = [];
+    try {
+      imgs = p.images_json ? JSON.parse(p.images_json) : (p.image_url ? [p.image_url] : []);
+    } catch (_) {
+      imgs = p.image_url ? [p.image_url] : [];
+    }
+    const rUsd = parseFloat(p.retail_min_price || 0) || 0;
+    const bdt = Math.round(rUsd * BDT_AUTO_RATE);
+    const wUsd = parseFloat(p.wholesale_min_price || 0) || 0;
+    const safeId = escapeJs(p.id || p.sku || idx);
+
+    return `
+      <tr>
+        <td style="color:#fcf6ba;font-weight:800;">${idx + 1}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="${escapeHtml(imgs[0] || 'https://placehold.co/38x38/000000/d4af37?text=PRD')}" class="prod-thumb" alt="Product">
+            <div>
+              <div style="font-weight:700;color:#fff;">${escapeHtml(p.title || 'Untitled')}</div>
+              <div style="font-size:0.6rem;color:#fcf6ba;">SKU: ${escapeHtml(p.sku || '')}</div>
+            </div>
+          </div>
+        </td>
+        <td><strong style="color:#ff479b;">${escapeHtml((p.upload_mode || 'retail').toUpperCase())}</strong> • ${escapeHtml(p.category || '')}</td>
+        <td>$${rUsd.toFixed(2)} <span style="color:#fcf6ba;">(৳${bdt.toLocaleString('en-US')})</span>${wUsd > 0 ? ` • W: $${wUsd.toFixed(2)}` : ''}</td>
+        <td>${imgs.length} imgs</td>
+        <td>
+          <button type="button" class="btn-secondary" style="padding:5px 9px;color:#ff479b;" onclick="deletePublishedProduct('${safeId}')">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function deletePublishedProduct(pid) {
+  const updated = readLocalCatalog().filter(item => String(item.id || item.sku) !== String(pid));
+  writeLocalCatalog(updated);
+  loadPublishedList();
+  showToast('Product removed.', true);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  populateCountrySelect();
+  populateMasterCategorySelect();
+  sheetRows = [
+    createSheetRowData(0, null),
+    createSheetRowData(1, null),
+    createSheetRowData(2, null)
+  ];
+  renderSheetTable();
+});
+</script>
+</body>
+</html>
