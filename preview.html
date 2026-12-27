@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rorraxy — লাইভ সাবডোমেইন প্রিভিউ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #000000; color: #f5f5f7; min-height: 100vh; padding: 20px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 640px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .brand { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #f5c451, #ff2e93); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .back-btn { background: linear-gradient(90deg, #f5c451, #ff2e93); color: #000; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 14px; border-radius: 10px; }
+    .hero-card { background: #06060a; border-radius: 18px; padding: 22px; margin-bottom: 18px; }
+    .badge { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px; border-radius: 999px; background: #161622; color: #f5c451; margin-bottom: 10px; }
+    .title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .meta { font-size: 13px; color: #9a9aa6; margin-bottom: 16px; line-height: 1.5; }
+    .url-box { background: #101018; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .url-label { font-size: 11px; color: #888; display: block; margin-bottom: 2px; }
+    .url-text { color: #ff2e93; font-size: 14px; font-weight: 600; text-decoration: none; word-break: break-all; }
+    .office-text { color: #f5c451; font-size: 14px; font-weight: 600; text-decoration: none; word-break: break-all; }
+    .copy-btn { background: #1b1b26; color: #fff; border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .sec-title { font-size: 14px; color: #9a9aa6; margin: 18px 0 10px; }
+    .item { background: #06060a; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .item-name { font-size: 15px; font-weight: 600; }
+    .item-url { font-size: 13px; color: #ff2e93; text-decoration: none; }
+    .empty { background: #06060a; border-radius: 14px; padding: 24px; text-align: center; color: #888; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">rorraxy live urls</div>
+      <a class="back-btn" href="create.html">+ নতুন তৈরি করুন</a>
+    </div>
+
+    <div id="featured"></div>
+    <div class="sec-title">তৈরি করা সব সাবডোমেইন</div>
+    <div id="allList"></div>
+  </div>
+
+  <script>
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'কপি হয়েছে';
+      setTimeout(() => btn.textContent = old, 1200);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const targetSlug = params.get('slug');
+    const list = JSON.parse(localStorage.getItem('rorraxy_domains') || '[]');
+    const active = list.find(x => x.slug === targetSlug) || list[0];
+
+    const featuredEl = document.getElementById('featured');
+    if (!active) {
+      featuredEl.innerHTML = `<div class="empty">এখনো কোনো সাবডোমেইন তৈরি করা হয়নি। উপরে "+ নতুন তৈরি করুন" বাটনে ক্লিক করুন।</div>`;
+    } else {
+      featuredEl.innerHTML = `
+        <div class="hero-card">
+          <span class="badge">${active.category_type}</span>
+          <div class="title">${active.title}</div>
+          <div class="meta">
+            তৈরির সময়: ${active.created_at || ''}
+            ${active.owner_ref ? ` • ওনার: ${active.owner_ref}` : ''}
+            ${active.meta?.phone ? ` • ফোন: ${active.meta.phone}` : ''}
+            ${active.meta?.note ? `<br>${active.meta.note}` : ''}
+          </div>
+
+          <div class="url-box">
+            <div>
+              <span class="url-label">পাবলিক ওয়েবসাইট ইউআরএল</span>
+              <a class="url-text" href="${active.url}" target="_blank">${active.url}</a>
+            </div>
+            <button class="copy-btn" onclick="copyText('${active.url}', this)">কপি</button>
+          </div>
+
+          <div class="url-box">
+            <div>
+              <span class="url-label">সিক্রেট অফিস রাউটার</span>
+              <a class="office-text" href="${active.office_url}" target="_blank">${active.office_url}</a>
+            </div>
+            <button class="copy-btn" onclick="copyText('${active.office_url}', this)">কপি</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const allEl = document.getElementById('allList');
+    allEl.innerHTML = list.length
+      ? list.map(item => `
+          <div class="item">
+            <div>
+              <div class="item-name">${item.title} <span style="font-size:11px;color:#f5c451;">(${item.category_type})</span></div>
+              <a class="item-url" href="preview.html?slug=${encodeURIComponent(item.slug)}">${item.url}</a>
+            </div>
+            <button class="copy-btn" onclick="copyText('${item.url}', this)">লিংক কপি</button>
+          </div>
+        `).join('')
+      : '';
+  </script>
+</body>
+</html>
