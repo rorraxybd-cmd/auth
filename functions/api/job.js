@@ -3,7 +3,7 @@
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
@@ -63,11 +63,11 @@ function calculateQuizScore(pitchQuiz) {
   let answered = 0;
   let score = 0;
   for (const key of keys) {
-    const val = String(pitchQuiz[key] || "").trim();
-    if (val) answered += 1;
-    if (val === EXPECTED_QUIZ_ANSWERS[key]) score += 1;
-  }
-  return { answered, total: keys.length, score };
+function isAdminAuthorized(request, env) {
+  const expected = String(env.JOB_ADMIN_TOKEN || env.ADMIN_TOKEN || "").trim();
+  if (!expected) return true;
+  const auth = request.headers.get("Authorization") || "";
+  return auth === `Bearer ${expected}`;
 }
 
 export async function onRequest(context) {
@@ -85,6 +85,21 @@ export async function onRequest(context) {
   if (request.method === "GET") {
     try {
       const url = new URL(request.url);
+      if (url.searchParams.get("list") === "1") {
+        if (!isAdminAuthorized(request, env)) {
+          return jsonResponse({ success: false, error: "Unauthorized admin token." }, 401);
+        }
+        const rows = await db
+          .prepare(
+            `SELECT id, application_ref, position, work_mode, age, full_name, guardian_name,
+                    date_of_birth, nid_number, whatsapp, email, village, post_office, thana,
+                    district, division, experience, quiz_score, pitch_quiz_json,
+                    nid_doc_url, certificate_doc_url, country, status, created_at
+             FROM job_applications ORDER BY datetime(created_at) DESC, id DESC LIMIT 300`
+          )
+          .all();
+        return jsonResponse({ success: true, applications: rows.results || [] });
+      }
       const ref = (url.searchParams.get("ref") || "").trim();
       if (!ref) {
         return jsonResponse({ success: false, error: "Application reference (?ref=) is required." }, 400);
@@ -103,6 +118,47 @@ export async function onRequest(context) {
       return jsonResponse({ success: true, application: row });
     } catch (err) {
       return jsonResponse({ success: false, error: err.message || "Query error" }, 500);
+    }
+  }
+
+  if (request.method === "PATCH") {
+    if (!isAdminAuthorized(request, env)) {
+      return jsonResponse({ success: false, error: "Unauthorized admin token." }, 401);
+    }
+    try {
+      const body = await request.json().catch(() => ({}));
+      const ref = String(body.applicationRef || "").trim();
+      const status = String(body.status || "").trim().toLowerCase();
+      const allowed = ["pending", "shortlisted", "interview", "hired", "rejected"];
+      if (!ref || !allowed.includes(status)) {
+        return jsonResponse({ success: false, error: "Invalid applicationRef or status." }, 400);
+      }
+      await db
+        .prepare(
+          `UPDATE job_applications SET status = ?, updated_at = datetime('now') WHERE application_ref = ?`
+        )
+        .bind(status, ref)
+        .run();
+      return jsonResponse({ success: true, applicationRef: ref, status });
+    } catch (err) {
+      return jsonResponse({ success: false, error: err.message || "Update error" }, 500);
+    }
+  }
+
+  if (request.method === "DELETE") {
+    if (!isAdminAuthorized(request, env)) {
+      return jsonResponse({ success: false, error: "Unauthorized admin token." }, 401);
+    }
+    try {
+      const url = new URL(request.url);
+      const ref = (url.searchParams.get("ref") || "").trim();
+      if (!ref) {
+        return jsonResponse({ success: false, error: "Reference (?ref=) is required." }, 400);
+      }
+      await db.prepare(`DELETE FROM job_applications WHERE application_ref = ?`).bind(ref).run();
+      return jsonResponse({ success: true, deletedRef: ref });
+    } catch (err) {
+      return jsonResponse({ success: false, error: err.message || "Delete error" }, 500);
     }
   }
 
