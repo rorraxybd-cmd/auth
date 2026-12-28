@@ -1,6 +1,3 @@
-// Cloudflare Pages Function: /api/job
-// Handles validation, quiz scoring, duplicate protection, and D1 persistence for job applications.
-
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
@@ -63,6 +60,17 @@ function calculateQuizScore(pitchQuiz) {
   let answered = 0;
   let score = 0;
   for (const key of keys) {
+    const val = String(pitchQuiz[key] || "").trim();
+    if (val) {
+      answered += 1;
+      if (val === EXPECTED_QUIZ_ANSWERS[key]) {
+        score += 1;
+      }
+    }
+  }
+  return { answered, total: keys.length, score };
+}
+
 function isAdminAuthorized(request, env) {
   const expected = String(env.JOB_ADMIN_TOKEN || env.ADMIN_TOKEN || "").trim();
   if (!expected) return true;
@@ -100,10 +108,12 @@ export async function onRequest(context) {
           .all();
         return jsonResponse({ success: true, applications: rows.results || [] });
       }
+
       const ref = (url.searchParams.get("ref") || "").trim();
       if (!ref) {
         return jsonResponse({ success: false, error: "Application reference (?ref=) is required." }, 400);
       }
+
       const row = await db
         .prepare(
           `SELECT application_ref, position, work_mode, full_name, status, quiz_score, created_at
@@ -220,7 +230,6 @@ export async function onRequest(context) {
       );
     }
 
-    // Prevent duplicate active submissions for the same NID + Position
     const existing = await db
       .prepare(
         `SELECT application_ref, status FROM job_applications
