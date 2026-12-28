@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>rorraxy | Job Applications Admin</title>
+    <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1PD_g_agcbmm7bbJTHoOWss8YtQ17LNsb=s400">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #030304;
+            --surface-soft: #09090d;
+            --card-soft: #0e0e14;
+            --well: #050508;
+            --gold-gradient: linear-gradient(135deg, #bf953f 0%, #fcf6ba 35%, #b38728 65%, #fbf5b7 100%);
+            --gold-solid: #d4af37;
+            --gold-bright: #fcf6ba;
+            --pink-accent: #ff2a85;
+            --text-white: #ffffff;
+            --text-muted: #b0b0bc;
+            --font-luxury: 'Cinzel', serif;
+            --font-body: 'Poppins', sans-serif;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; background: var(--bg-black); color: var(--text-white); font-family: var(--font-body); overflow-x: hidden; }
+        h1, h2, h3, h4 { font-family: var(--font-luxury); }
+
+        .wrap { max-width: 1220px; margin: 0 auto; padding: 20px 14px 60px; display: flex; flex-direction: column; gap: 18px; }
+        .panel { background: var(--surface-soft); border-radius: 20px; padding: 20px 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85); }
+        .gold-title { font-weight: 900; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; }
+
+        .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .brand-row { display: flex; align-items: center; gap: 12px; }
+        .brand-row img { width: 42px; height: 42px; object-fit: contain; }
+        .auth-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .input, .select {
+            background: var(--well);
+            border: none;
+            border-radius: 11px;
+            padding: 10px 13px;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            outline: none;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+        }
+        .input:focus, .select:focus { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 0 0 1.5px rgba(255, 42, 133, 0.65); }
+
+        .gold-btn {
+            border: none;
+            border-radius: 11px;
+            padding: 10px 16px;
+            background: var(--gold-gradient);
+            color: #030304;
+            font-family: var(--font-luxury);
+            font-size: 0.74rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .pink-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #ff2a85 0%, #c91864 100%);
+            color: #fff;
+            font-family: var(--font-luxury);
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ghost-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--gold-bright);
+            font-family: var(--font-luxury);
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        @media (max-width: 820px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card { background: var(--card-soft); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+        .stat-card small { font-family: var(--font-luxury); font-size: 0.66rem; color: var(--gold-solid); text-transform: uppercase; }
+        .stat-card strong { font-size: 1.35rem; color: #fff; }
+
+        .filters-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; }
+        @media (max-width: 780px) { .filters-row { grid-template-columns: 1fr; } }
+        .filters-row { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr auto; gap: 10px; }
+        @media (max-width: 960px) { .filters-row { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .filters-row { grid-template-columns: 1fr; } }
+        th {
+            text-align: left;
+            padding: 12px 14px;
+            font-family: var(--font-luxury);
+            font-size: 0.68rem;
+            color: var(--gold-bright);
+            background: var(--card-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: var(--text-muted); vertical-align: middle; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        .ref-code { font-family: monospace; color: var(--gold-bright); font-weight: 700; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .badge.pending { background: rgba(212, 175, 55, 0.18); color: var(--gold-bright); }
+        .badge.shortlisted { background: rgba(255, 42, 133, 0.22); color: #ff78b2; }
+        .badge.interview { background: rgba(96, 165, 250, 0.2); color: #93c5fd; }
+        .badge.hired { background: rgba(74, 222, 128, 0.2); color: #86efac; }
+        .badge.rejected { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 14px; }
+        .modal-overlay.active { display: flex; }
+        .modal-card { width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; background: var(--surface-soft); border-radius: 20px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media (max-width: 600px) { .detail-grid { grid-template-columns: 1fr; } }
+        .detail-box { background: var(--well); border-radius: 12px; padding: 10px 12px; }
+        .detail-box small { display: block; font-size: 0.64rem; color: var(--gold-solid); text-transform: uppercase; font-family: var(--font-luxury); }
+        .detail-box span { font-size: 0.8rem; color: #fff; word-break: break-word; }
+
+        .quiz-review { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (max-width: 600px) { .quiz-review { grid-template-columns: 1fr; } }
+        .quiz-item { background: var(--card-soft); border-radius: 10px; padding: 8px 10px; font-size: 0.72rem; }
+        .quiz-item strong { color: var(--gold-bright); }
+
+        .status-bar { font-size: 0.78rem; color: #ff78b2; min-height: 20px; }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <section class="panel top-bar">
+            <div class="brand-row">
+                <img src="https://lh3.googleusercontent.com/d/1qyOXxZ8s2cJMEo66NDE4BdoxiC4hy_sG" alt="rorraxy">
+                <div>
+                    <h1 class="gold-title" style="font-size:1.15rem;">Job Applications Admin</h1>
+                    <p style="font-size:0.74rem;color:var(--text-muted);">Review candidates, quiz scores, NID/PDF docs &amp; status</p>
+                </div>
+            </div>
+            <div class="auth-row">
+                <a href="job.html" class="ghost-btn"><i class="fa-solid fa-arrow-left"></i> Job Form</a>
+                <input type="password" id="adminTokenInput" class="input" placeholder="Admin Token (optional)" style="width:185px;">
+                <button type="button" class="gold-btn" onclick="loadApplications()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card"><small>Total Applications</small><strong id="statTotal">0</strong></div>
+            <div class="stat-card"><small>Pending Review</small><strong id="statPending">0</strong></div>
+            <div class="stat-card"><small>Shortlisted / Interview</small><strong id="statActive">0</strong></div>
+            <div class="stat-card"><small>Avg. Quiz Score</small><strong id="statAvgQuiz">0 / 20</strong></div>
+        </section>
+
+        <section class="panel" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="filters-row">
+                <input type="search" id="searchInput" class="input" placeholder="Search by name, ref, NID, email or phone..." oninput="applyFilters()">
+                <select id="statusFilter" class="select" onchange="applyFilters()">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="shortlisted">Shortlisted</option>
+                    <option value="interview">Interview</option>
+                    <option value="hired">Hired</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <select id="roleFilter" class="select" onchange="applyFilters()">
+                    <option value="all">All Roles</option>
+                    <option value="Marketing Executive (Online & Offline)">Marketing Executive</option>
+                    <option value="Computer & System Operator">Computer Operator</option>
+                </select>
+                <select id="scoreFilter" class="select" onchange="applyFilters()">
+                    <option value="0">All Scores</option>
+                    <option value="12">Score 12+/20</option>
+                    <option value="16">Score 16+/20</option>
+                    <option value="18">Score 18+/20</option>
+                </select>
+                <select id="sortFilter" class="select" onchange="applyFilters()">
+                    <option value="newest">Date: Newest</option>
+                    <option value="oldest">Date: Oldest</option>
+                    <option value="score_desc">Score: High-Low</option>
+                    <option value="score_asc">Score: Low-High</option>
+                </select>
+                <button type="button" class="ghost-btn" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+            </div>
+
+            <div class="status-bar" id="adminStatus"></div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ref</th>
+                            <th>Candidate</th>
+                            <th>Role &amp; Mode</th>
+                            <th>Quiz</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appsTableBody">
+                        <tr><td colspan="7" style="text-align:center;padding:24px;">Loading applications...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- DETAIL MODAL -->
+    <div class="modal-overlay" id="detailModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 class="gold-title" id="modalTitle" style="font-size:1rem;">Application Details</h2>
+                <button type="button" class="ghost-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i> Close</button>
+            </div>
+
+            <div class="detail-grid" id="modalDetailsGrid"></div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;" id="modalDocsRow"></div>
+
+            <div>
+                <h3 class="gold-title" style="font-size:0.84rem;margin-bottom:8px;">Pitch Quiz Responses</h3>
+                <div class="quiz-review" id="modalQuizReview"></div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:6px;">
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <select id="modalStatusSelect" class="select">
+                        <option value="pending">Pending</option>
+                        <option value="shortlisted">Shortlisted</option>
+                        <option value="interview">Interview</option>
+                        <option value="hired">Hired</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <button type="button" class="pink-btn" id="saveStatusBtn" onclick="saveModalStatus()">
+                        <i class="fa-solid fa-floppy-disk"></i> Update Status
+                    </button>
+                    <button type="button" class="ghost-btn" id="deleteAppBtn" style="color:#fca5a5;" onclick="deleteActiveApplication()">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                </div>
+                <span id="modalSaveMsg" style="font-size:0.75rem;color:var(--gold-bright);"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allApplications = [];
+        let filteredApplications = [];
+        let activeAppId = null;
+
+        // Demo fallback rows only when /api/job?admin=1 is not yet wired in local preview
+        const PREVIEW_DEMO_ROWS = [
+            {
+                id: 1,
+                application_ref: "RX-JOB-849201-4120",
+                position: "Marketing Executive (Online & Offline)",
+                work_mode: "Hybrid",
+                age: 25,
+                full_name: "Tanvir Ahmed",
+                guardian_name: "Mahmudul Hasan",
+                date_of_birth: "2001-04-12",
+                nid_number: "1998261920112",
+                whatsapp: "+8801711000000",
+                email: "tanvir@example.com",
+                village: "Dhap Main Road",
+                post_office: "Rangpur Sadar",
+                thana: "Rangpur Sadar",
+                district: "Rangpur",
+                division: "Rangpur",
+                experience: "Executive & Principal Pitch",
+                quiz_score: 19,
+                pitch_quiz_json: JSON.stringify({ q_1: "Knock softly & check timing", q_2: "Greet calmly & wait for seat" }),
+                nid_doc_url: "",
+                certificate_doc_url: "",
+                country: "Bangladesh",
+                status: "pending",
+                created_at: "2026-12-28 10:15:00"
+            }
+        ];
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getAuthHeaders() {
+            const token = document.getElementById("adminTokenInput").value.trim();
+            if (token) localStorage.setItem("rorraxy_job_admin_token", token);
+            const saved = token || localStorage.getItem("rorraxy_job_admin_token") || "";
+            return saved ? { Authorization: `Bearer ${saved}` } : {};
+        }
+
+        async function loadApplications() {
+            const statusEl = document.getElementById("adminStatus");
+            statusEl.textContent = "Loading applications from D1...";
+            try {
+                const res = await fetch("/api/job?list=1", { headers: getAuthHeaders() });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && Array.isArray(data.applications)) {
+                    allApplications = data.applications;
+                    statusEl.textContent = `Loaded ${allApplications.length} application(s).`;
+                } else {
+                    allApplications = PREVIEW_DEMO_ROWS;
+                    statusEl.textContent = data.error
+                        ? `${data.error} — showing preview sample.`
+                        : "Showing preview sample (enable GET ?list=1 in /api/job for live D1 rows).";
+                }
+            } catch (err) {
+                allApplications = PREVIEW_DEMO_ROWS;
+                statusEl.textContent = "Offline/preview mode — showing sample row.";
+            }
+            updateStats();
+            applyFilters();
+        }
+
+        function updateStats() {
+            const total = allApplications.length;
+            const pending = allApplications.filter(r => r.status === "pending").length;
+            const active = allApplications.filter(r => r.status === "shortlisted" || r.status === "interview").length;
+            const avg = total
+                ? (allApplications.reduce((sum, r) => sum + Number(r.quiz_score || 0), 0) / total).toFixed(1)
+                : "0.0";
+
+            document.getElementById("statTotal").textContent = total;
+            document.getElementById("statPending").textContent = pending;
+            document.getElementById("statActive").textContent = active;
+            document.getElementById("statAvgQuiz").textContent = `${avg} / 20`;
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+            const st = document.getElementById("statusFilter").value;
+            const role = document.getElementById("roleFilter").value;
+            const minScore = Number(document.getElementById("scoreFilter").value || 0);
+            const sortBy = document.getElementById("sortFilter").value || "newest";
+
+            filteredApplications = allApplications.filter(row => {
+                if (st !== "all" && row.status !== st) return false;
+                if (role !== "all" && row.position !== role) return false;
+                if (Number(row.quiz_score || 0) < minScore) return false;
+                if (!q) return true;
+                const hay = [
+                    row.application_ref, row.full_name, row.nid_number,
+                    row.email, row.whatsapp, row.district
+                ].join(" ").toLowerCase();
+                return hay.includes(q);
+            });
+
+            filteredApplications.sort((a, b) => {
+                if (sortBy === "score_desc") return Number(b.quiz_score || 0) - Number(a.quiz_score || 0);
+                if (sortBy === "score_asc") return Number(a.quiz_score || 0) - Number(b.quiz_score || 0);
+                const ta = Date.parse(a.created_at || 0) || 0;
+                const tb = Date.parse(b.created_at || 0) || 0;
+                return sortBy === "oldest" ? ta - tb : tb - ta;
+            });
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("appsTableBody");
+            if (!filteredApplications.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;">No matching applications found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredApplications.map(row => {
+                const st = (row.status || "pending").toLowerCase();
+                return `
+                    <tr>
+                        <td><span class="ref-code">${escapeHtml(row.application_ref)}</span></td>
+                        <td>
+                            <div style="color:#fff;font-weight:600;">${escapeHtml(row.full_name)}</div>
+                            <div style="font-size:0.7rem;">${escapeHtml(row.whatsapp)} · ${escapeHtml(row.district || "")}</div>
+                        </td>
+                        <td>
+                            <div style="color:var(--gold-bright);">${escapeHtml(row.position)}</div>
+                            <div style="font-size:0.7rem;">${escapeHtml(row.work_mode)} · Age ${escapeHtml(row.age)}</div>
+                        </td>
+                        <td><strong style="color:#fff;">${Number(row.quiz_score || 0)}/20</strong></td>
+                        <td><span class="badge ${escapeHtml(st)}">${escapeHtml(st)}</span></td>
+                        <td>${escapeHtml((row.created_at || "").slice(0, 10))}</td>
+                        <td>
+                            <button type="button" class="gold-btn" style="padding:7px 11px;font-size:0.66rem;" onclick="openDetail('${escapeHtml(row.application_ref)}')">
+                                <i class="fa-solid fa-eye"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openDetail(ref) {
+            const row = allApplications.find(r => r.application_ref === ref);
+            if (!row) return;
+            activeAppId = row.application_ref;
+
+            document.getElementById("modalTitle").textContent = `${row.full_name} — ${row.application_ref}`;
+            document.getElementById("modalStatusSelect").value = row.status || "pending";
+            document.getElementById("modalSaveMsg").textContent = "";
+
+            const fields = [
+                ["Position", row.position],
+                ["Work Mode", row.work_mode],
+                ["Age / DOB", `${row.age} yrs (${row.date_of_birth || "-"})`],
+                ["Guardian", row.guardian_name],
+                ["NID / Birth Reg.", row.nid_number],
+                ["WhatsApp", row.whatsapp],
+                ["Email", row.email],
+                ["Expertise", row.experience || "None"],
+                ["Address", `${row.village || ""}, ${row.post_office || ""}, ${row.thana || ""}, ${row.district || ""}, ${row.division || ""}`],
+                ["Quiz Score", `${row.quiz_score || 0} / 20`]
+            ];
+
+            document.getElementById("modalDetailsGrid").innerHTML = fields.map(([k, v]) => `
+                <div class="detail-box"><small>${escapeHtml(k)}</small><span>${escapeHtml(v)}</span></div>
+            `).join("");
+
+            const docsHtml = [];
+            if (row.nid_doc_url) {
+                docsHtml.push(`<a href="${escapeHtml(row.nid_doc_url)}" target="_blank" rel="noopener" class="gold-btn" style="width:auto;"><i class="fa-solid fa-id-card"></i> Open NID / ID Doc</a>`);
+                docsHtml.push(`<img src="${escapeHtml(row.nid_doc_url)}" alt="NID Preview" style="max-height:110px;border-radius:10px;object-fit:contain;background:#050508;padding:4px;" onerror="this.style.display='none'">`);
+            }
+            if (row.certificate_doc_url) {
+                docsHtml.push(`<a href="${escapeHtml(row.certificate_doc_url)}" target="_blank" rel="noopener" class="ghost-btn"><i class="fa-solid fa-file-lines"></i> Open Certificate</a>`);
+            }
+            document.getElementById("modalDocsRow").innerHTML = docsHtml.join("") || `<span style="font-size:0.74rem;color:var(--text-muted);">No document URL attached.</span>`;
+
+            let quizObj = {};
+            try {
+                quizObj = typeof row.pitch_quiz_json === "string"
+                    ? JSON.parse(row.pitch_quiz_json)
+                    : (row.pitch_quiz_json || {});
+            } catch (_) {}
+
+            const entries = Object.entries(quizObj);
+            document.getElementById("modalQuizReview").innerHTML = entries.length
+                ? entries.map(([k, v]) => `<div class="quiz-item"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</div>`).join("")
+                : `<div class="quiz-item">No quiz responses stored.</div>`;
+
+            document.getElementById("detailModal").classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("detailModal").classList.remove("active");
+            activeAppId = null;
+        }
+
+        async function saveModalStatus() {
+            if (!activeAppId) return;
+            const nextStatus = document.getElementById("modalStatusSelect").value;
+            const msgEl = document.getElementById("modalSaveMsg");
+            const btn = document.getElementById("saveStatusBtn");
+            btn.disabled = true;
+            msgEl.textContent = "Saving...";
+
+            try {
+                const res = await fetch("/api/job", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                    body: JSON.stringify({ applicationRef: activeAppId, status: nextStatus })
+                });
+                const data = await res.json().catch(() => ({}));
+                const target = allApplications.find(r => r.application_ref === activeAppId);
+                if (target) target.status = nextStatus;
+                updateStats();
+                applyFilters();
+                msgEl.textContent = res.ok && data.success !== false ? "Status updated." : "Updated locally (add PATCH handler in /api/job for D1).";
+            } catch (err) {
+                msgEl.textContent = "Network error while updating.";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteActiveApplication() {
+            if (!activeAppId) return;
+            const msgEl = document.getElementById("modalSaveMsg");
+            const delBtn = document.getElementById("deleteAppBtn");
+            delBtn.disabled = true;
+            msgEl.textContent = "Deleting...";
+            try {
+                const res = await fetch(`/api/job?ref=${encodeURIComponent(activeAppId)}`, {
+                    method: "DELETE",
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json().catch(() => ({}));
+                allApplications = allApplications.filter(r => r.application_ref !== activeAppId);
+                updateStats();
+                applyFilters();
+                closeModal();
+                document.getElementById("adminStatus").textContent = res.ok && data.success !== false
+                    ? `Deleted ${activeAppId || "application"} from D1.`
+                    : "Removed from view (add DELETE handler in /api/job for D1).";
+            } catch (err) {
+                msgEl.textContent = "Network error while deleting.";
+                delBtn.disabled = false;
+            }
+        }
+
+        function exportCSV() {
+            if (!filteredApplications.length) return;
+            const headers = ["application_ref", "full_name", "position", "work_mode", "age", "nid_number", "whatsapp", "email", "district", "quiz_score", "status", "created_at"];
+            const lines = [
+                headers.join(","),
+                ...filteredApplications.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+            ];
+            const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `rorraxy-job-applications-${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const saved = localStorage.getItem("rorraxy_job_admin_token");
+            if (saved) document.getElementById("adminTokenInput").value = saved;
+            loadApplications();
+        });
+    </script>
+</body>
+</html>
