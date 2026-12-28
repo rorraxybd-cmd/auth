@@ -1,3 +1,6 @@
+// Cloudflare Pages Function: /api/job
+// Handles validation, quiz scoring, duplicate protection, admin CRUD, and D1 persistence.
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
@@ -85,9 +88,9 @@ export async function onRequest(context) {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
-  const db = env.DB || env.D1 || env.db;
+  const db = env.retail || env.DB || env.D1 || env.db || env.chat;
   if (!db) {
-    return jsonResponse({ success: false, error: "D1 database binding (DB) not configured." }, 500);
+    return jsonResponse({ success: false, error: "D1 database binding (retail / DB) not configured." }, 500);
   }
 
   if (request.method === "GET") {
