@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-<title>Admin Unlimited Upload Studio - rorraxy</title>
+<title>Admin Spreadsheet Upload Studio - rorraxy</title>
 <link rel="icon" type="image/png" href="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png">
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,7 +267,7 @@ body {
 
 table.product-sheet-table {
   width: 100%;
-  min-width: 1240px;
+  min-width: 1320px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -462,17 +462,17 @@ table.product-sheet-table tbody td {
   cursor: pointer;
 }
 
-/* Retail & Wholesale Tiers Cell (Sample = Retail + 2 Qty/Price Tiers) */
+/* Retail & Wholesale Tiers Cell (BDT ৳) */
 .price-cell-stack {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 280px;
+  min-width: 310px;
 }
 
 .price-pair-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -504,6 +504,7 @@ table.product-sheet-table tbody td {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 /* Buttons */
@@ -710,7 +711,7 @@ table.product-sheet-table tbody td {
       <img src="https://pub-508ef1e45bab487aadde85a1dba202c4.r2.dev/rorraxyfree/rorraxy.png" alt="Logo" class="header-logo-img" onerror="this.onerror=null;this.src='https://placehold.co/40x40/000000/d4af37?text=R'">
       <div>
         <h1 class="shimmer-text">ADMIN SPREADSHEET UPLOAD STUDIO</h1>
-        <p>Sample = Retail price • 2 Wholesale qty &amp; price tiers • Clean &amp; fast sheet</p>
+        <p>All prices in BDT (৳) • Per-product Affiliate Commission % • Retail Discount only</p>
       </div>
     </div>
     <div class="mode-pills-bar" id="modePillsBar">
@@ -726,17 +727,17 @@ table.product-sheet-table tbody td {
     <!-- Shared Defaults & Bulk Helper Bar -->
     <div class="sheet-card">
       <div class="sheet-card-header">
-        <span class="sheet-card-title"><i class="fa-solid fa-sliders"></i> MASTER DEFAULTS</span>
+        <span class="sheet-card-title"><i class="fa-solid fa-sliders"></i> MASTER DEFAULTS (BDT ৳)</span>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button type="button" class="btn-secondary" onclick="applyMasterTitleDescToAll()"><i class="fa-solid fa-copy"></i> SYNC TITLE &amp; DESC</button>
-          <button type="button" class="btn-secondary" onclick="applyMasterPriceToAll()"><i class="fa-solid fa-dollar-sign"></i> SYNC PRICES</button>
+          <button type="button" class="btn-secondary" onclick="applyMasterPriceToAll()"><i class="fa-solid fa-bangladeshi-taka-sign"></i> SYNC PRICES &amp; COMM.</button>
           <button type="button" class="btn-secondary" onclick="resetSheetRows()"><i class="fa-solid fa-rotate-left"></i> RESET</button>
         </div>
       </div>
 
       <div class="defaults-grid">
         <div class="field-box">
-          <label class="field-label">CATEGORY</label>
+          <label class="field-label">CATEGORY (14 UNIFIED)</label>
           <select id="masterCategorySelect" class="sheet-select" onchange="handleMasterCategoryChange(this.value)"></select>
         </div>
         <div class="field-box">
@@ -748,22 +749,26 @@ table.product-sheet-table tbody td {
           <input type="text" id="masterDescInput" class="sheet-input" placeholder="Short description..." oninput="syncTickedRowsFromMaster()">
         </div>
         <div class="field-box">
-          <label class="field-label">RETAIL / SAMPLE ($)</label>
-          <input type="number" step="0.01" min="0" id="masterRetailPriceInput" class="sheet-input" placeholder="Sample = Retail $" oninput="syncPriceTickedRows()">
+          <label class="field-label">RETAIL / SAMPLE (৳)</label>
+          <input type="number" step="1" min="0" id="masterRetailPriceInput" class="sheet-input" placeholder="Price in ৳" oninput="syncPriceTickedRows()">
         </div>
         <div class="field-box">
-          <label class="field-label">TIER 1 &amp; TIER 2 ($)</label>
+          <label class="field-label">TIER 1 &amp; TIER 2 (৳)</label>
           <div style="display:flex;gap:5px;">
-            <input type="number" step="0.01" min="0" id="masterTier1PriceInput" class="sheet-input" placeholder="T1 $" oninput="syncPriceTickedRows()">
-            <input type="number" step="0.01" min="0" id="masterTier2PriceInput" class="sheet-input" placeholder="T2 $" oninput="syncPriceTickedRows()">
+            <input type="number" step="1" min="0" id="masterTier1PriceInput" class="sheet-input" placeholder="100+ ৳" oninput="syncPriceTickedRows()">
+            <input type="number" step="1" min="0" id="masterTier2PriceInput" class="sheet-input" placeholder="300+ ৳" oninput="syncPriceTickedRows()">
           </div>
         </div>
         <div class="field-box">
-          <label class="field-label">COUNTRY &amp; DISC %</label>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <select id="target_country" class="sheet-select" style="flex:1.4;min-width:0;"></select>
-            <input type="number" min="0" max="95" id="discount_rate" class="sheet-input" style="flex:0.8;min-width:62px;" value="0" placeholder="0%">
+          <label class="field-label">AFF. COMM % &amp; DISC %</label>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input type="number" min="0" max="100" step="0.5" id="masterAffiliateInput" class="sheet-input" value="15" placeholder="Comm %" title="Affiliate Commission %" oninput="syncPriceTickedRows()">
+            <input type="number" min="0" max="100" id="masterDiscountInput" class="sheet-input" value="0" placeholder="Disc %" title="Retail Discount %" oninput="syncPriceTickedRows()">
           </div>
+        </div>
+        <div class="field-box" style="grid-column: span 2;">
+          <label class="field-label">TARGET COUNTRY</label>
+          <select id="target_country" class="sheet-select"></select>
         </div>
       </div>
     </div>
@@ -788,7 +793,7 @@ table.product-sheet-table tbody td {
                 <th style="width:225px;">PHOTOS</th>
                 <th style="width:210px;">TITLE</th>
                 <th style="width:215px;">DESCRIPTION</th>
-                <th style="width:310px;">RETAIL (SAMPLE) &amp; WHOLESALE TIERS</th>
+                <th style="width:335px;">PRICING (৳), AFF. COMM % &amp; RETAIL DISC %</th>
                 <th style="width:64px;">DEL</th>
               </tr>
             </thead>
@@ -805,7 +810,7 @@ table.product-sheet-table tbody td {
               <input type="checkbox" id="custom_size_note" checked>
               <span>Custom Size &amp; Note</span>
             </label>
-            <span style="font-size:0.66rem;color:var(--gray);">৳120 / $1 • Sample = Retail</span>
+            <span style="font-size:0.66rem;color:var(--gray);">BDT (৳) Only • Retail Discount Only (No Wholesale Discount)</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-secondary" onclick="addSheetRow(1)"><i class="fa-solid fa-plus"></i> ADD ROW</button>
@@ -830,7 +835,7 @@ table.product-sheet-table tbody td {
               <th>#</th>
               <th>PRODUCT</th>
               <th>MODE / CATEGORY</th>
-              <th>RETAIL &amp; WHOLESALE PRICE</th>
+              <th>PRICING (BDT ৳) &amp; COMM.</th>
               <th>IMAGES</th>
               <th>ACTION</th>
             </tr>
@@ -883,32 +888,28 @@ const COUNTRY_LIST = [
   { c: 'my', n: 'Malaysia', f: '🇲🇾' }
 ];
 
-const STANDARD_CATEGORIES = [
-  { key: 'watch-bracelet', label: 'Watch & Bracelet' },
-  { key: 'jewelry', label: 'Jewelry' },
-  { key: 'clocks', label: 'Clocks' },
-  { key: 'lamps-lighting', label: 'Lamps & Lighting' },
-  { key: 'wall-art', label: 'Wall Art' },
-  { key: 'kitchen-dining', label: 'Kitchen & Dining' },
-  { key: 'toys-games', label: 'Toys & Games' },
-  { key: 'desk-office', label: 'Desk & Office' },
-  { key: 'furniture', label: 'Furniture' },
-  { key: 'home-living', label: 'Home & Living' },
-  { key: 'luxury-gifts', label: 'Luxury Gifts' },
-  { key: 'accessories', label: 'Accessories' }
-];
-
-const MAKER_CATEGORIES = [
+/* Exact 14 Unified Categories from upload.html */
+const UNIFIED_CATEGORIES = [
   { key: 'tools', label: 'Tools' },
+  { key: 'machinery', label: 'Machinery' },
   { key: 'materials', label: 'Materials' },
-  { key: 'packaging', label: 'Packaging' },
-  { key: 'machinery', label: 'Machinery' }
+  { key: 'watches-bracelets', label: 'Watches & Bracelets' },
+  { key: 'jewelry', label: 'Jewelry' },
+  { key: 'fashion-apparel', label: 'Fashion & Apparel' },
+  { key: 'footwear-bags', label: 'Footwear & Bags' },
+  { key: 'accessories', label: 'Accessories' },
+  { key: 'wall-art-clocks', label: 'Wall Art & Clocks' },
+  { key: 'lamps-lighting', label: 'Lamps & Lighting' },
+  { key: 'furniture-living', label: 'Furniture & Living' },
+  { key: 'kids-toys', label: 'Kids & Toys' },
+  { key: 'health-beauty', label: 'Health & Beauty' },
+  { key: 'luxury-gifts', label: 'Luxury Gifts' }
 ];
 
 const ADMIN_SELLER_ID = 'ADMIN-OFFICIAL';
 const ADMIN_SELLER_EMAIL = 'admin@rorraxy.com';
-const LOCAL_CATALOG_STORAGE_KEY = 'rorraxy_admin_unlimited_catalog_v1';
-const BDT_AUTO_RATE = 120;
+const LOCAL_CATALOG_STORAGE_KEY = 'rorraxy_admin_unlimited_catalog_v2';
+const DEFAULT_AFFILIATE_COMMISSION = 15;
 const MAX_ROW_IMAGES = 4;
 const MIN_ROW_IMAGES = 3;
 
@@ -977,7 +978,7 @@ function showToast(msg, isOk = true) {
 }
 
 function getCategoryOptions() {
-  return studioMode === 'maker' ? MAKER_CATEGORIES : STANDARD_CATEGORIES;
+  return UNIFIED_CATEGORIES;
 }
 
 function generateRowSku(indexNum) {
@@ -989,12 +990,14 @@ function generateRowSku(indexNum) {
 function createSheetRowData(idx, prevRow = null) {
   rowCounter += 1;
   const cats = getCategoryOptions();
-  const defaultCat = byId('masterCategorySelect')?.value || (cats[0] ? cats[0].key : 'watch-bracelet');
+  const defaultCat = byId('masterCategorySelect')?.value || (cats[0] ? cats[0].key : 'tools');
   const masterTitle = (byId('masterTitleInput')?.value || '').trim();
   const masterDesc = (byId('masterDescInput')?.value || '').trim();
   const masterRetail = (byId('masterRetailPriceInput')?.value || '').trim();
   const masterTier1 = (byId('masterTier1PriceInput')?.value || '').trim();
   const masterTier2 = (byId('masterTier2PriceInput')?.value || '').trim();
+  const masterComm = (byId('masterAffiliateInput')?.value || String(DEFAULT_AFFILIATE_COMMISSION)).trim();
+  const masterDisc = (byId('masterDiscountInput')?.value || '0').trim();
 
   const useTitleTick = prevRow ? Boolean(prevRow.tickTitle) : (idx > 0 && Boolean(masterTitle));
   const useDescTick = prevRow ? Boolean(prevRow.tickDesc) : (idx > 0 && Boolean(masterDesc));
@@ -1013,6 +1016,8 @@ function createSheetRowData(idx, prevRow = null) {
     tier1Price: usePriceTick ? masterTier1 : (prevRow?.tier1Price || masterTier1 || ''),
     tier2Qty: prevRow?.tier2Qty || '300',
     tier2Price: usePriceTick ? masterTier2 : (prevRow?.tier2Price || masterTier2 || ''),
+    affiliateCommission: prevRow?.affiliateCommission ?? masterComm,
+    discountRate: studioMode === 'wholesale' ? '0' : (prevRow?.discountRate ?? masterDisc),
     tickTitle: useTitleTick,
     tickDesc: useDescTick,
     tickSamePrice: usePriceTick
@@ -1045,14 +1050,20 @@ function setStudioMode(mode, btnEl) {
   studioMode = mode;
   document.querySelectorAll('#modePillsBar .mode-pill-btn').forEach(b => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
-  populateMasterCategorySelect();
-  const cats = getCategoryOptions();
-  const fallbackKey = cats[0] ? cats[0].key : 'watch-bracelet';
-  sheetRows.forEach(r => {
-    if (!cats.some(c => c.key === r.categorySelect)) {
-      r.categorySelect = fallbackKey;
+  const mDisc = byId('masterDiscountInput');
+  if (mDisc) {
+    if (mode === 'wholesale') {
+      mDisc.value = '0';
+      mDisc.disabled = true;
+      mDisc.style.opacity = '0.45';
+    } else {
+      mDisc.disabled = false;
+      mDisc.style.opacity = '1';
     }
-  });
+  }
+  if (mode === 'wholesale') {
+    sheetRows.forEach(r => { r.discountRate = '0'; });
+  }
   renderSheetTable();
 }
 
@@ -1078,12 +1089,16 @@ function syncPriceTickedRows() {
   const mRetail = (byId('masterRetailPriceInput')?.value || '').trim();
   const mTier1 = (byId('masterTier1PriceInput')?.value || '').trim();
   const mTier2 = (byId('masterTier2PriceInput')?.value || '').trim();
+  const mComm = (byId('masterAffiliateInput')?.value || String(DEFAULT_AFFILIATE_COMMISSION)).trim();
+  const mDisc = studioMode === 'wholesale' ? '0' : (byId('masterDiscountInput')?.value || '0').trim();
   let changed = false;
   sheetRows.forEach(r => {
     if (r.tickSamePrice) {
       if (mRetail !== '') r.retailPrice = mRetail;
       if (mTier1 !== '') r.tier1Price = mTier1;
       if (mTier2 !== '') r.tier2Price = mTier2;
+      r.affiliateCommission = mComm;
+      r.discountRate = mDisc;
       changed = true;
     }
   });
@@ -1109,24 +1124,18 @@ function applyMasterPriceToAll() {
   const mRetail = (byId('masterRetailPriceInput')?.value || '').trim();
   const mTier1 = (byId('masterTier1PriceInput')?.value || '').trim();
   const mTier2 = (byId('masterTier2PriceInput')?.value || '').trim();
-  if (!mRetail && !mTier1 && !mTier2) {
-    showToast('Enter Retail or Wholesale tier price first.', false);
-    return;
-  }
+  const mComm = (byId('masterAffiliateInput')?.value || String(DEFAULT_AFFILIATE_COMMISSION)).trim();
+  const mDisc = studioMode === 'wholesale' ? '0' : (byId('masterDiscountInput')?.value || '0').trim();
   sheetRows.forEach((r, idx) => {
-    if (idx === 0) {
-      if (mRetail) r.retailPrice = mRetail;
-      if (mTier1) r.tier1Price = mTier1;
-      if (mTier2) r.tier2Price = mTier2;
-    } else {
-      r.tickSamePrice = true;
-      if (mRetail) r.retailPrice = mRetail;
-      if (mTier1) r.tier1Price = mTier1;
-      if (mTier2) r.tier2Price = mTier2;
-    }
+    if (idx > 0) r.tickSamePrice = true;
+    if (mRetail) r.retailPrice = mRetail;
+    if (mTier1) r.tier1Price = mTier1;
+    if (mTier2) r.tier2Price = mTier2;
+    r.affiliateCommission = mComm;
+    r.discountRate = mDisc;
   });
   renderSheetTable();
-  showToast('Synced prices to all rows.');
+  showToast('Synced BDT prices, commission & discount to all rows.');
 }
 
 function addSheetRow(count = 1) {
@@ -1174,7 +1183,7 @@ function updateRowField(uid, field, value) {
     if (mRetEl && !mRetEl.value.trim()) mRetEl.value = value;
     updatePriceCalcInDom(uid);
   }
-  if (field === 'tier1Price' || field === 'tier1Qty' || field === 'tier2Price' || field === 'tier2Qty') {
+  if (field === 'tier1Price' || field === 'tier1Qty' || field === 'tier2Price' || field === 'tier2Qty' || field === 'affiliateCommission' || field === 'discountRate') {
     updatePriceCalcInDom(uid);
   }
 }
@@ -1199,25 +1208,38 @@ function toggleRowTick(uid, tickField, checked) {
     const mRet = (byId('masterRetailPriceInput')?.value || '').trim();
     const mT1 = (byId('masterTier1PriceInput')?.value || '').trim();
     const mT2 = (byId('masterTier2PriceInput')?.value || '').trim();
+    const mComm = (byId('masterAffiliateInput')?.value || String(DEFAULT_AFFILIATE_COMMISSION)).trim();
+    const mDisc = studioMode === 'wholesale' ? '0' : (byId('masterDiscountInput')?.value || '0').trim();
     const prevRow = idx > 0 ? sheetRows[idx - 1] : null;
     row.retailPrice = mRet || prevRow?.retailPrice || row.retailPrice;
     row.tier1Price = mT1 || prevRow?.tier1Price || row.tier1Price;
     row.tier2Price = mT2 || prevRow?.tier2Price || row.tier2Price;
+    row.affiliateCommission = mComm || prevRow?.affiliateCommission || String(DEFAULT_AFFILIATE_COMMISSION);
+    row.discountRate = studioMode === 'wholesale' ? '0' : (mDisc || prevRow?.discountRate || '0');
     renderSheetTable();
   }
+}
+
+function getRowCalcHtml(row) {
+  const rBdt = Math.round(parseFloat(row.retailPrice) || 0);
+  const commRate = Math.min(100, Math.max(0, parseFloat(row.affiliateCommission ?? DEFAULT_AFFILIATE_COMMISSION) || 0));
+  const isWholesaleOnly = studioMode === 'wholesale';
+  const discRate = isWholesaleOnly ? 0 : Math.min(100, Math.max(0, parseFloat(row.discountRate || 0) || 0));
+  const afterDisc = Math.round(rBdt * (1 - discRate / 100));
+  const netBdt = Math.round(afterDisc * ((100 - commRate) / 100));
+  const t1Qty = parseInt(row.tier1Qty, 10) || 0;
+  const t1Bdt = Math.round(parseFloat(row.tier1Price) || 0);
+  const t2Qty = parseInt(row.tier2Qty, 10) || 0;
+  const t2Bdt = Math.round(parseFloat(row.tier2Price) || 0);
+  const discText = (!isWholesaleOnly && discRate > 0) ? `(-${discRate}% → ৳${afterDisc.toLocaleString('en-US')}) ` : '';
+  return `<span>${discText}Net: ৳${netBdt.toLocaleString('en-US')} (Aff. ${commRate}%)</span><span>${t1Qty}+: ৳${t1Bdt.toLocaleString('en-US')} | ${t2Qty}+: ৳${t2Bdt.toLocaleString('en-US')}</span>`;
 }
 
 function updatePriceCalcInDom(uid) {
   const row = sheetRows.find(r => r.uid === uid);
   const calcEl = byId(`calc-${uid}`);
   if (!row || !calcEl) return;
-  const rUsd = parseFloat(row.retailPrice) || 0;
-  const bdt = Math.round(rUsd * BDT_AUTO_RATE);
-  const t1Qty = parseInt(row.tier1Qty, 10) || 0;
-  const t1Usd = parseFloat(row.tier1Price) || 0;
-  const t2Qty = parseInt(row.tier2Qty, 10) || 0;
-  const t2Usd = parseFloat(row.tier2Price) || 0;
-  calcEl.innerHTML = `<span>৳${bdt.toLocaleString('en-US')} • Sample $${rUsd.toFixed(2)}</span><span>${t1Qty}+: $${t1Usd.toFixed(2)} | ${t2Qty}+: $${t2Usd.toFixed(2)}</span>`;
+  calcEl.innerHTML = getRowCalcHtml(row);
 }
 
 function triggerRowImageUpload(uid) {
@@ -1303,17 +1325,12 @@ function renderSheetTable() {
   if (badge) badge.textContent = String(sheetRows.length);
 
   const cats = getCategoryOptions();
+  const isWholesaleOnly = studioMode === 'wholesale';
 
   tbody.innerHTML = sheetRows.map((row, idx) => {
     const safeUid = escapeJs(row.uid);
     const imgCount = row.images.length;
     const isMediaReady = imgCount >= MIN_ROW_IMAGES;
-    const rUsd = parseFloat(row.retailPrice) || 0;
-    const bdt = Math.round(rUsd * BDT_AUTO_RATE);
-    const t1Qty = parseInt(row.tier1Qty, 10) || 0;
-    const t1Usd = parseFloat(row.tier1Price) || 0;
-    const t2Qty = parseInt(row.tier2Qty, 10) || 0;
-    const t2Usd = parseFloat(row.tier2Price) || 0;
 
     const catOptionsHtml = cats.map(c =>
       `<option value="${c.key}" ${row.categorySelect === c.key ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
@@ -1385,12 +1402,16 @@ function renderSheetTable() {
           <div class="price-cell-stack">
             <div class="price-pair-grid">
               <div class="price-mini-wrap">
-                <span class="price-mini-lbl">RETAIL / SAMPLE $</span>
-                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.retailPrice)}" placeholder="0.00" oninput="updateRowField('${safeUid}','retailPrice',this.value)">
+                <span class="price-mini-lbl">RETAIL / SAMPLE ৳</span>
+                <input type="number" step="1" min="0" class="sheet-input" value="${escapeHtml(row.retailPrice)}" placeholder="0" oninput="updateRowField('${safeUid}','retailPrice',this.value)">
               </div>
               <div class="price-mini-wrap">
-                <span class="price-mini-lbl">SAMPLE $</span>
-                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.retailPrice)}" readonly style="opacity:0.75;">
+                <span class="price-mini-lbl">AFF. COMM %</span>
+                <input type="number" step="0.5" min="0" max="100" class="sheet-input" value="${escapeHtml(row.affiliateCommission ?? DEFAULT_AFFILIATE_COMMISSION)}" placeholder="15" oninput="updateRowField('${safeUid}','affiliateCommission',this.value)">
+              </div>
+              <div class="price-mini-wrap" style="${isWholesaleOnly ? 'opacity:0.4;pointer-events:none;' : ''}">
+                <span class="price-mini-lbl">RETAIL DISC %</span>
+                <input type="number" min="0" max="100" class="sheet-input" value="${isWholesaleOnly ? '0' : escapeHtml(row.discountRate || '0')}" placeholder="0" ${isWholesaleOnly ? 'disabled' : ''} oninput="updateRowField('${safeUid}','discountRate',this.value)">
               </div>
             </div>
             <div class="tier-pair-grid">
@@ -1399,25 +1420,24 @@ function renderSheetTable() {
                 <input type="number" min="1" class="sheet-input" value="${escapeHtml(row.tier1Qty)}" placeholder="100" oninput="updateRowField('${safeUid}','tier1Qty',this.value)">
               </div>
               <div class="price-mini-wrap">
-                <span class="price-mini-lbl">TIER 1 $</span>
-                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.tier1Price)}" placeholder="0.00" oninput="updateRowField('${safeUid}','tier1Price',this.value)">
+                <span class="price-mini-lbl">TIER 1 ৳</span>
+                <input type="number" step="1" min="0" class="sheet-input" value="${escapeHtml(row.tier1Price)}" placeholder="0" oninput="updateRowField('${safeUid}','tier1Price',this.value)">
               </div>
               <div class="price-mini-wrap">
                 <span class="price-mini-lbl">TIER 2 QTY</span>
                 <input type="number" min="1" class="sheet-input" value="${escapeHtml(row.tier2Qty)}" placeholder="300" oninput="updateRowField('${safeUid}','tier2Qty',this.value)">
               </div>
               <div class="price-mini-wrap">
-                <span class="price-mini-lbl">TIER 2 $</span>
-                <input type="number" step="0.01" min="0" class="sheet-input" value="${escapeHtml(row.tier2Price)}" placeholder="0.00" oninput="updateRowField('${safeUid}','tier2Price',this.value)">
+                <span class="price-mini-lbl">TIER 2 ৳</span>
+                <input type="number" step="1" min="0" class="sheet-input" value="${escapeHtml(row.tier2Price)}" placeholder="0" oninput="updateRowField('${safeUid}','tier2Price',this.value)">
               </div>
             </div>
             <div class="price-calc-line" id="calc-${row.uid}">
-              <span>৳${bdt.toLocaleString('en-US')} • Sample $${rUsd.toFixed(2)}</span>
-              <span>${t1Qty}+: $${t1Usd.toFixed(2)} | ${t2Qty}+: $${t2Usd.toFixed(2)}</span>
+              ${getRowCalcHtml(row)}
             </div>
             <label class="tick-sync-label">
               <input type="checkbox" ${row.tickSamePrice ? 'checked' : ''} onchange="toggleRowTick('${safeUid}','tickSamePrice',this.checked)">
-              <span>Use master prices</span>
+              <span>Use master prices &amp; comm.</span>
             </label>
           </div>
         </td>
@@ -1444,26 +1464,22 @@ async function submitSheetProducts(ev) {
 
   const readyPayloads = [];
   const targetCountry = byId('target_country')?.value || 'bd';
-  const discountRate = String(byId('discount_rate')?.value || '0');
   const allowCustomNote = byId('custom_size_note')?.checked ? 1 : 0;
   const fallbackTitle = (byId('masterTitleInput')?.value || '').trim();
   const fallbackDesc = (byId('masterDescInput')?.value || '').trim();
-  const fallbackRetail = parseFloat(byId('masterRetailPriceInput')?.value || '0') || 0;
-  const fallbackTier1 = parseFloat(byId('masterTier1PriceInput')?.value || '0') || 0;
-  const fallbackTier2 = parseFloat(byId('masterTier2PriceInput')?.value || '0') || 0;
+  const fallbackRetail = Math.round(parseFloat(byId('masterRetailPriceInput')?.value || '0') || 0);
+  const fallbackTier1 = Math.round(parseFloat(byId('masterTier1PriceInput')?.value || '0') || 0);
+  const fallbackTier2 = Math.round(parseFloat(byId('masterTier2PriceInput')?.value || '0') || 0);
+  const fallbackComm = Math.min(100, Math.max(0, parseFloat(byId('masterAffiliateInput')?.value || String(DEFAULT_AFFILIATE_COMMISSION)) || 0));
+  const fallbackDisc = studioMode === 'wholesale' ? 0 : Math.min(100, Math.max(0, parseFloat(byId('masterDiscountInput')?.value || '0') || 0));
 
   for (let i = 0; i < sheetRows.length; i++) {
     const r = sheetRows[i];
     const titleVal = (r.title || '').trim() || (r.tickTitle ? fallbackTitle : '');
     const descVal = (r.description || '').trim() || (r.tickDesc ? fallbackDesc : '');
-    const rUsd = parseFloat(r.retailPrice) || (r.tickSamePrice ? fallbackRetail : 0) || 0;
+    const rBdt = Math.round(parseFloat(r.retailPrice) || (r.tickSamePrice ? fallbackRetail : 0) || 0);
     const hasImages = Array.isArray(r.images) && r.images.length >= 1;
-    const hasAnyInput = Boolean(
-      titleVal ||
-      descVal ||
-      rUsd > 0 ||
-      hasImages
-    );
+    const hasAnyInput = Boolean(titleVal || descVal || rBdt > 0 || hasImages);
     if (!hasAnyInput) continue;
 
     if (!hasImages) {
@@ -1478,62 +1494,59 @@ async function submitSheetProducts(ev) {
       showToast(`Row #${i + 1}: Enter a description.`, false);
       return;
     }
-    if (!(rUsd > 0)) {
-      showToast(`Row #${i + 1}: Enter a valid retail / sample price.`, false);
+    if (!(rBdt > 0)) {
+      showToast(`Row #${i + 1}: Enter a valid retail / sample price in BDT (৳).`, false);
       return;
     }
 
     const t1Qty = Math.max(1, parseInt(r.tier1Qty, 10) || 100);
-    const t1Usd = parseFloat(r.tier1Price) || (r.tickSamePrice ? fallbackTier1 : 0) || 0;
+    const t1Bdt = Math.round(parseFloat(r.tier1Price) || (r.tickSamePrice ? fallbackTier1 : 0) || 0);
     const t2Qty = Math.max(1, parseInt(r.tier2Qty, 10) || 300);
-    const t2Usd = parseFloat(r.tier2Price) || (r.tickSamePrice ? fallbackTier2 : 0) || 0;
-    const sampleUsd = rUsd;
+    const t2Bdt = Math.round(parseFloat(r.tier2Price) || (r.tickSamePrice ? fallbackTier2 : 0) || 0);
+    const commVal = Math.min(100, Math.max(0, parseFloat(r.affiliateCommission ?? fallbackComm) || 0));
+    const discVal = studioMode === 'wholesale' ? 0 : Math.min(100, Math.max(0, parseFloat(r.discountRate ?? fallbackDisc) || 0));
 
     const wholesaleTiers = [];
-    if (t1Qty > 0 && t1Usd > 0) {
-      wholesaleTiers.push({ min_qty: t1Qty, unit_price_usd: t1Usd, unit_price_bdt: Math.round(t1Usd * BDT_AUTO_RATE) });
+    if (t1Qty > 0 && t1Bdt > 0) {
+      wholesaleTiers.push({ min_qty: t1Qty, unit_price_bdt: t1Bdt });
     }
-    if (t2Qty > 0 && t2Usd > 0) {
-      wholesaleTiers.push({ min_qty: t2Qty, unit_price_usd: t2Usd, unit_price_bdt: Math.round(t2Usd * BDT_AUTO_RATE) });
+    if (t2Qty > 0 && t2Bdt > 0) {
+      wholesaleTiers.push({ min_qty: t2Qty, unit_price_bdt: t2Bdt });
     }
 
     const categoryFinal = (r.categoryCustom && r.categoryCustom.trim())
       ? r.categoryCustom.trim().toLowerCase().replace(/\s+/g, '-')
-      : (r.categorySelect || 'watch-bracelet');
+      : (r.categorySelect || 'tools');
 
     readyPayloads.push({
       id: `PRD-${Date.now().toString(36).toUpperCase()}-${i + 1}`,
       seller_id: ADMIN_SELLER_ID,
       seller_email: ADMIN_SELLER_EMAIL,
       is_admin_upload: 1,
+      currency: 'BDT',
       sku: r.sku,
       product_code: r.sku,
       title: titleVal,
       category: categoryFinal,
       upload_mode: studioMode,
-      retail_min_price: rUsd,
-      retail_max_price: rUsd,
-      retail_min_price_bdt: Math.round(rUsd * BDT_AUTO_RATE),
-      retail_max_price_bdt: Math.round(rUsd * BDT_AUTO_RATE),
-      sample_price: sampleUsd,
-      sample_price_bdt: Math.round(sampleUsd * BDT_AUTO_RATE),
-      wholesale_sample_price: sampleUsd,
-      wholesale_min_price: t2Usd || t1Usd || sampleUsd,
-      wholesale_max_price: t1Usd || sampleUsd,
-      wholesale_min_price_bdt: Math.round((t2Usd || t1Usd || sampleUsd) * BDT_AUTO_RATE),
-      wholesale_max_price_bdt: Math.round((t1Usd || sampleUsd) * BDT_AUTO_RATE),
+      retail_min_price_bdt: rBdt,
+      retail_max_price_bdt: rBdt,
+      sample_price_bdt: rBdt,
+      wholesale_min_price_bdt: t1Bdt || rBdt,
+      wholesale_max_price_bdt: t2Bdt || t1Bdt || rBdt,
       moq: t1Qty,
       wholesale_tier1_qty: t1Qty,
-      wholesale_tier1_price: t1Usd,
+      wholesale_tier1_price_bdt: t1Bdt,
       wholesale_tier2_qty: t2Qty,
-      wholesale_tier2_price: t2Usd,
+      wholesale_tier2_price_bdt: t2Bdt,
       wholesale_tiers: wholesaleTiers,
+      affiliate_commission: commVal,
+      discount_rate: String(discVal),
       stock: 999,
       made_to_order: 1,
       image_url: r.images[0],
       images_json: JSON.stringify(r.images),
       target_country: targetCountry,
-      discount_rate: discountRate,
       allow_custom_note: allowCustomNote,
       description: descVal,
       created_at: new Date().toISOString()
@@ -1541,7 +1554,7 @@ async function submitSheetProducts(ev) {
   }
 
   if (!readyPayloads.length) {
-    showToast('Fill at least one complete row (3+ images, title, description & price).', false);
+    showToast('Fill at least one complete row (images, title, description & BDT price).', false);
     return;
   }
 
@@ -1611,9 +1624,15 @@ function loadPublishedList() {
     } catch (_) {
       imgs = p.image_url ? [p.image_url] : [];
     }
-    const rUsd = parseFloat(p.retail_min_price || 0) || 0;
-    const bdt = Math.round(rUsd * BDT_AUTO_RATE);
-    const wUsd = parseFloat(p.wholesale_min_price || 0) || 0;
+    const rBdt = Math.round(parseFloat(p.retail_min_price_bdt || p.retail_min_price || 0) || 0);
+    const commVal = Number(parseFloat(p.affiliate_commission ?? DEFAULT_AFFILIATE_COMMISSION) || 0);
+    const modeRaw = (p.upload_mode || 'retail').toLowerCase();
+    const isWholesaleOnly = modeRaw === 'wholesale';
+    const discVal = isWholesaleOnly ? 0 : Number(parseFloat(p.discount_rate || 0) || 0);
+    const afterDisc = Math.round(rBdt * (1 - discVal / 100));
+    const netBdt = Math.round(afterDisc * ((100 - commVal) / 100));
+    const w1Bdt = Math.round(parseFloat(p.wholesale_min_price_bdt || 0) || 0);
+    const w2Bdt = Math.round(parseFloat(p.wholesale_max_price_bdt || 0) || 0);
     const safeId = escapeJs(p.id || p.sku || idx);
 
     return `
@@ -1624,12 +1643,16 @@ function loadPublishedList() {
             <img src="${escapeHtml(imgs[0] || 'https://placehold.co/38x38/000000/d4af37?text=PRD')}" class="prod-thumb" alt="Product">
             <div>
               <div style="font-weight:700;color:#fff;">${escapeHtml(p.title || 'Untitled')}</div>
-              <div style="font-size:0.6rem;color:#fcf6ba;">SKU: ${escapeHtml(p.sku || '')}</div>
+              <div style="font-size:0.6rem;color:#fcf6ba;">SKU: ${escapeHtml(p.sku || '')}${(!isWholesaleOnly && discVal > 0) ? ` • ${discVal}% OFF` : ''}</div>
             </div>
           </div>
         </td>
-        <td><strong style="color:#ff479b;">${escapeHtml((p.upload_mode || 'retail').toUpperCase())}</strong> • ${escapeHtml(p.category || '')}</td>
-        <td>$${rUsd.toFixed(2)} <span style="color:#fcf6ba;">(৳${bdt.toLocaleString('en-US')})</span>${wUsd > 0 ? ` • W: $${wUsd.toFixed(2)}` : ''}</td>
+        <td><strong style="color:#ff479b;">${escapeHtml(modeRaw.toUpperCase())}</strong> • ${escapeHtml(p.category || '')}</td>
+        <td>
+          <div style="font-weight:700;">৳${rBdt.toLocaleString('en-US')}${(!isWholesaleOnly && discVal > 0) ? ` <span style="color:#ff479b;font-size:0.6rem;">(→ ৳${afterDisc.toLocaleString('en-US')})</span>` : ''}</div>
+          <div style="font-size:0.6rem;color:#4ade80;">Net: ৳${netBdt.toLocaleString('en-US')} • Aff: ${commVal}%</div>
+          ${(modeRaw === 'wholesale' || modeRaw === 'both') ? `<div style="font-size:0.58rem;color:#fcf6ba;">W: ${p.wholesale_tier1_qty || 100}+: ৳${w1Bdt.toLocaleString('en-US')} | ${p.wholesale_tier2_qty || 300}+: ৳${w2Bdt.toLocaleString('en-US')}</div>` : ''}
+        </td>
         <td>${imgs.length} imgs</td>
         <td>
           <button type="button" class="btn-secondary" style="padding:5px 9px;color:#ff479b;" onclick="deletePublishedProduct('${safeId}')">
