@@ -244,7 +244,7 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* 12 Categories 4x3 Grid on Desktop & Responsive on Mobile */
+/* Exact 14 Luxury Flat Categories Grid */
 .category-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -267,7 +267,7 @@ body {
 
 .cat-box {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.038) 0%, rgba(255, 255, 255, 0.012) 100%);
-  border: 1px solid transparent;
+  border: 1px solid rgba(212, 175, 55, 0.12);
   border-radius: 14px;
   padding: 15px 6px;
   display: flex;
@@ -276,7 +276,7 @@ body {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  min-height: 80px;
+  min-height: 82px;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -292,7 +292,7 @@ body {
 }
 
 .cat-box span {
-  font-size: 0.62rem;
+  font-size: 0.61rem;
   font-weight: 700;
   color: #fff;
   line-height: 1.25;
@@ -301,7 +301,7 @@ body {
 
 .cat-box:hover, .cat-box.clicked {
   background: linear-gradient(145deg, rgba(212, 175, 55, 0.2) 0%, rgba(255, 42, 133, 0.14) 100%);
-  border-color: rgba(212, 175, 55, 0.45);
+  border-color: rgba(212, 175, 55, 0.5);
   transform: translateY(-2px);
 }
 
@@ -1092,7 +1092,7 @@ input[type=number] {
 </div>
 </div>
 
-<!-- STEP 2: CATEGORY (12 CATEGORIES FOR RETAIL/WHOLESALE/BOTH + 4 CATEGORIES FOR MAKER) -->
+<!-- STEP 2: CATEGORY (14 UNIFIED LUXURY CATEGORIES) -->
 <div class="step-section" id="upload-step-2" style="display:none;width:100%">
 <div class="info-card">
 <div class="info-card-title">
@@ -1101,28 +1101,21 @@ input[type=number] {
 <button type="button" class="btn-secondary" onclick="prevUploadStep(1)" style="margin-bottom:10px"><i class="fa-solid fa-arrow-left"></i> BACK</button>
 <input type="hidden" id="selected-category-input" value="">
 
-<!-- 12 STANDARD CATEGORIES (RETAIL / WHOLESALE / BOTH) -->
 <div id="main-categories" class="category-grid">
-<div class="cat-box" data-category-key="watch-bracelet" onclick="pickFlatCategory(this,'watch-bracelet')"><i class="fa-solid fa-clock"></i><span>WATCH &amp; BRACELET</span></div>
-<div class="cat-box" data-category-key="jewelry" onclick="pickFlatCategory(this,'jewelry')"><i class="fa-solid fa-gem"></i><span>JEWELRY</span></div>
-<div class="cat-box" data-category-key="clocks" onclick="pickFlatCategory(this,'clocks')"><i class="fa-solid fa-clock-rotate-left"></i><span>CLOCKS</span></div>
-<div class="cat-box" data-category-key="lamps-lighting" onclick="pickFlatCategory(this,'lamps-lighting')"><i class="fa-solid fa-lightbulb"></i><span>LAMPS &amp; LIGHTING</span></div>
-<div class="cat-box" data-category-key="wall-art" onclick="pickFlatCategory(this,'wall-art')"><i class="fa-solid fa-image"></i><span>WALL ART</span></div>
-<div class="cat-box" data-category-key="kitchen-dining" onclick="pickFlatCategory(this,'kitchen-dining')"><i class="fa-solid fa-utensils"></i><span>KITCHEN &amp; DINING</span></div>
-<div class="cat-box" data-category-key="toys-games" onclick="pickFlatCategory(this,'toys-games')"><i class="fa-solid fa-puzzle-piece"></i><span>TOYS &amp; GAMES</span></div>
-<div class="cat-box" data-category-key="desk-office" onclick="pickFlatCategory(this,'desk-office')"><i class="fa-solid fa-briefcase"></i><span>DESK &amp; OFFICE</span></div>
-<div class="cat-box" data-category-key="furniture" onclick="pickFlatCategory(this,'furniture')"><i class="fa-solid fa-couch"></i><span>FURNITURE</span></div>
-<div class="cat-box" data-category-key="home-living" onclick="pickFlatCategory(this,'home-living')"><i class="fa-solid fa-house-chimney"></i><span>HOME &amp; LIVING</span></div>
-<div class="cat-box" data-category-key="luxury-gifts" onclick="pickFlatCategory(this,'luxury-gifts')"><i class="fa-solid fa-gift"></i><span>LUXURY GIFTS</span></div>
-<div class="cat-box" data-category-key="accessories" onclick="pickFlatCategory(this,'accessories')"><i class="fa-solid fa-crown"></i><span>ACCESSORIES</span></div>
-</div>
-
-<!-- 4 MAKER CATEGORIES (ONLY WHEN MAKER MODE IS SELECTED) -->
-<div id="maker-categories" class="category-grid" style="display:none">
 <div class="cat-box" data-category-key="tools" onclick="pickFlatCategory(this,'tools')"><i class="fa-solid fa-screwdriver-wrench"></i><span>TOOLS</span></div>
-<div class="cat-box" data-category-key="materials" onclick="pickFlatCategory(this,'materials')"><i class="fa-solid fa-cubes"></i><span>MATERIALS</span></div>
-<div class="cat-box" data-category-key="packaging" onclick="pickFlatCategory(this,'packaging')"><i class="fa-solid fa-box-open"></i><span>PACKAGING</span></div>
 <div class="cat-box" data-category-key="machinery" onclick="pickFlatCategory(this,'machinery')"><i class="fa-solid fa-gears"></i><span>MACHINERY</span></div>
+<div class="cat-box" data-category-key="materials" onclick="pickFlatCategory(this,'materials')"><i class="fa-solid fa-cubes"></i><span>MATERIALS</span></div>
+<div class="cat-box" data-category-key="watches-bracelets" onclick="pickFlatCategory(this,'watches-bracelets')"><i class="fa-regular fa-clock"></i><span>WATCHES &amp; BRACELETS</span></div>
+<div class="cat-box" data-category-key="jewelry" onclick="pickFlatCategory(this,'jewelry')"><i class="fa-regular fa-gem"></i><span>JEWELRY</span></div>
+<div class="cat-box" data-category-key="fashion-apparel" onclick="pickFlatCategory(this,'fashion-apparel')"><i class="fa-solid fa-shirt"></i><span>FASHION &amp; APPAREL</span></div>
+<div class="cat-box" data-category-key="footwear-bags" onclick="pickFlatCategory(this,'footwear-bags')"><i class="fa-solid fa-bag-shopping"></i><span>FOOTWEAR &amp; BAGS</span></div>
+<div class="cat-box" data-category-key="accessories" onclick="pickFlatCategory(this,'accessories')"><i class="fa-solid fa-glasses"></i><span>ACCESSORIES</span></div>
+<div class="cat-box" data-category-key="wall-art-clocks" onclick="pickFlatCategory(this,'wall-art-clocks')"><i class="fa-solid fa-image"></i><span>WALL ART &amp; CLOCKS</span></div>
+<div class="cat-box" data-category-key="lamps-lighting" onclick="pickFlatCategory(this,'lamps-lighting')"><i class="fa-regular fa-lightbulb"></i><span>LAMPS &amp; LIGHTING</span></div>
+<div class="cat-box" data-category-key="furniture-living" onclick="pickFlatCategory(this,'furniture-living')"><i class="fa-solid fa-couch"></i><span>FURNITURE &amp; LIVING</span></div>
+<div class="cat-box" data-category-key="kids-toys" onclick="pickFlatCategory(this,'kids-toys')"><i class="fa-solid fa-puzzle-piece"></i><span>KIDS &amp; TOYS</span></div>
+<div class="cat-box" data-category-key="health-beauty" onclick="pickFlatCategory(this,'health-beauty')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>HEALTH &amp; BEAUTY</span></div>
+<div class="cat-box" data-category-key="luxury-gifts" onclick="pickFlatCategory(this,'luxury-gifts')"><i class="fa-solid fa-gift"></i><span>LUXURY GIFTS</span></div>
 </div>
 </div>
 </div>
@@ -1182,7 +1175,6 @@ input[type=number] {
 <span style="color:#4ade80;font-weight:700">WHOLESALE FEE: 7%</span>
 </div>
 
-<!-- RETAIL & SAMPLE PRICE -->
 <div class="pricing-sub-box" id="retail-price-row">
 <div class="pricing-sub-header">
 <span id="retailBoxHeaderLabel"><i class="fa-solid fa-store"></i> RETAIL &amp; SAMPLE PRICE</span>
@@ -1201,7 +1193,6 @@ input[type=number] {
 </div>
 </div>
 
-<!-- WHOLESALE BULK TIERS -->
 <div class="pricing-sub-box" id="wholesale-price-row" style="display:none">
 <div class="pricing-sub-header">
 <span><i class="fa-solid fa-boxes-stacked"></i> WHOLESALE BULK TIERS</span>
@@ -1322,8 +1313,7 @@ const RETAIL_COMMISSION_RATE=15,RETAIL_NET_MULTIPLIER=(100-RETAIL_COMMISSION_RAT
 const WHOLESALE_COMMISSION_RATE=7,WHOLESALE_NET_MULTIPLIER=(100-WHOLESALE_COMMISSION_RATE)/100;
 const BDT_AUTO_RATE=120,MAX_VIDEO_SECONDS=45,MIN_REQUIRED_IMAGES=3;
 
-const STANDARD_CATEGORY_KEYS=['watch-bracelet','jewelry','clocks','lamps-lighting','wall-art','kitchen-dining','toys-games','desk-office','furniture','home-living','luxury-gifts','accessories'];
-const MAKER_CATEGORY_KEYS=['tools','materials','packaging','machinery'];
+const UNIFIED_CATEGORY_KEYS=['tools','machinery','materials','watches-bracelets','jewelry','fashion-apparel','footwear-bags','accessories','wall-art-clocks','lamps-lighting','furniture-living','kids-toys','health-beauty','luxury-gifts'];
 
 let cachedSellerProducts=[],currentProductPage=1;
 let currentUploadStep=1,selectedModeValue="retail",uploadedImageUrls=[],uploadedVideoItems=[],currentProductSKU="",variantsSkuList=[];
@@ -1355,33 +1345,17 @@ function showCustomNotify(msg,ok=true,hot=false){
   window._slimToastTimer=setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-/* NORMALIZE CATEGORY KEY BASED ON MODE (12 STANDARD vs 4 MAKER) */
+/* NORMALIZE CATEGORY KEY (14 UNIFIED LUXURY CATEGORIES) */
 function normalizeCategoryKeyForMode(rawKey,mode){
   let k=(rawKey||'').toLowerCase().trim();
-  if(k==='watches')k='watch-bracelet';
-  const isMaker=(mode||selectedModeValue)==='maker';
-  if(isMaker){
-    return MAKER_CATEGORY_KEYS.includes(k)?k:'tools';
-  }
-  return STANDARD_CATEGORY_KEYS.includes(k)?k:'watch-bracelet';
+  if(k==='watches'||k==='watch-bracelet')k='watches-bracelets';
+  if(k==='wall-art'||k==='clocks')k='wall-art-clocks';
+  if(k==='furniture'||k==='home-living')k='furniture-living';
+  if(k==='toys-games')k='kids-toys';
+  if(k==='packaging')k='materials';
+  return UNIFIED_CATEGORY_KEYS.includes(k)?k:'tools';
 }
 
-/* UPDATE CATEGORY GRID VISIBILITY BASED ON SELECTED MODE */
-function updateCategoryGridForMode(mode){
-  const isMaker=(mode||selectedModeValue)==='maker';
-  const mainGrid=document.getElementById('main-categories');
-  const makerGrid=document.getElementById('maker-categories');
-  const stepTitle=document.getElementById('categoryStepTitle');
-  if(mainGrid)mainGrid.style.display=isMaker?'none':'grid';
-  if(makerGrid)makerGrid.style.display=isMaker?'grid':'none';
-  if(stepTitle){
-    stepTitle.innerHTML=isMaker
-      ?'<i class="fa-solid fa-hammer"></i> STEP 2: SELECT MAKER CATEGORY'
-      :'<i class="fa-solid fa-border-all"></i> STEP 2: SELECT CATEGORY';
-  }
-}
-
-/* REAL-TIME PRICING & BDT AUTO-CALCULATION SYNC */
 function syncAllPricingLive(){
   const rUsd=Number(parseFloat(document.getElementById('retail_min_price').value)||0);
   const rBdt=Math.round(rUsd*BDT_AUTO_RATE);
@@ -1490,7 +1464,8 @@ function renderProductPage(page){
     const modeLabel=(p.upload_mode||'retail').toUpperCase();
     const isWholesaleMode=(p.upload_mode==='wholesale'||p.upload_mode==='both');
     const stockBadge=(!p.stock||Number(p.stock)>=999)?`<span style="font-size:.6rem;background:rgba(212,175,55,.15);color:#fcf6ba;padding:3px 7px;border-radius:6px;font-weight:800">MADE TO ORDER</span>`:`${p.stock}`;
-    const rawCatDisplay=(p.category||'').toLowerCase()==='watches'?'WATCH & BRACELET':(p.category||'').toUpperCase().replace(/-/g,' ');
+    const normCat=normalizeCategoryKeyForMode(p.category||'','retail');
+    const rawCatDisplay=normCat.toUpperCase().replace(/-/g,' & ').replace('WATCHES & BRACELETS','WATCHES & BRACELETS');
     return `<tr>
       <td style="color:var(--gold-solid);font-weight:800">${serial}</td>
       <td><div style="display:flex;align-items:center;gap:8px"><img src="${p.image_url||'https://placehold.co/38x38/000/d4af37?text=PRD'}" class="prod-thumb" alt="prd"><div><strong>${p.title}</strong><div style="font-size:.58rem;color:var(--gold-solid);font-weight:700">SKU: ${skuText} • ${flag} ${p.discount_rate||0}% OFF</div></div></div></td>
@@ -1515,7 +1490,7 @@ function pickFlatCategory(el,key){
 function syncFlatCategorySelection(key){
   const k=(key||'').toLowerCase().trim(),inp=document.getElementById('selected-category-input');
   if(inp)inp.value=k;
-  document.querySelectorAll('#main-categories .cat-box, #maker-categories .cat-box').forEach(b=>b.classList.toggle('clicked',Boolean(k)&&(b.dataset.categoryKey||'').toLowerCase()===k));
+  document.querySelectorAll('#main-categories .cat-box').forEach(b=>b.classList.toggle('clicked',Boolean(k)&&(b.dataset.categoryKey||'').toLowerCase()===k));
 }
 
 function updateUploadStepUI(step){
@@ -1525,9 +1500,6 @@ function updateUploadStepUI(step){
   for(let i=1;i<=5;i++){
     const el=document.getElementById(`prog-ind-${i}`);
     el.className=i<step?'step-prog-item completed':(i===step?'step-prog-item active':'step-prog-item');
-  }
-  if(step===2){
-    updateCategoryGridForMode(selectedModeValue);
   }
   if(step===3){ensureAutoSKU();updateVideoCounterUI();checkMediaButtonState();}
   if(step===4){
@@ -1571,17 +1543,6 @@ function selectUploadMode(mode,el){
   document.querySelectorAll('.mode-box').forEach(b=>b.classList.remove('clicked'));
   if(el)el.classList.add('clicked');
   selectedModeValue=mode;
-  updateCategoryGridForMode(mode);
-
-  const isMaker=mode==='maker';
-  if(isMaker&&!MAKER_CATEGORY_KEYS.includes(window.selectedCategoryValue)){
-    window.selectedCategoryValue='';
-    syncFlatCategorySelection('');
-  }else if(!isMaker&&!STANDARD_CATEGORY_KEYS.includes(window.selectedCategoryValue)){
-    window.selectedCategoryValue='';
-    syncFlatCategorySelection('');
-  }
-
   document.getElementById('retail-price-row').style.display='block';
   const showW=mode==='wholesale'||mode==='both';
   document.getElementById('wholesale-price-row').style.display=showW?'block':'none';
@@ -1626,7 +1587,6 @@ function syncImageVariantSkus(){
   }
 }
 
-/* MEDIA DRAG & DROP + ARROW REORDERING SYSTEM */
 function handleMediaDragStart(ev,type,idx){
   draggedMediaType=type;
   draggedMediaIndex=idx;
@@ -1968,7 +1928,6 @@ function resetUploadForm(){
   currentUploadStep=1;
   selectedModeValue='retail';
   document.querySelectorAll('.mode-box').forEach(b=>b.classList.toggle('clicked',b.dataset.mode==='retail'));
-  updateCategoryGridForMode('retail');
   currentProductSKU='';
   variantsSkuList=[];
   generateSKU();
@@ -2005,7 +1964,6 @@ async function editProduct(pid){
 
     selectedModeValue=(p.upload_mode||"retail").toLowerCase();
     document.querySelectorAll('.mode-box').forEach(b=>b.classList.toggle('clicked',b.dataset.mode===selectedModeValue));
-    updateCategoryGridForMode(selectedModeValue);
     const showW=selectedModeValue==='wholesale'||selectedModeValue==='both';
     document.getElementById('wholesale-price-row').style.display=showW?'block':'none';
 
@@ -2070,9 +2028,8 @@ async function submitMasterForm(ev){
   syncImageVariantSkus();
   syncAllPricingLive();
 
-  const isMaker=selectedModeValue==='maker';
   const chosenCategory=normalizeCategoryKeyForMode(
-    window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||(isMaker?'tools':'watch-bracelet'),
+    window.selectedCategoryValue||document.getElementById('selected-category-input')?.value||'tools',
     selectedModeValue
   );
 
@@ -2157,7 +2114,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   populateCountrySelects();
   autoDetectCountryCode();
   generateSKU();
-  updateCategoryGridForMode('retail');
   syncAllPricingLive();
 });
 </script>
