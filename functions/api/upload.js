@@ -25,7 +25,6 @@ export async function onRequest(context) {
       .replace(/[^a-zA-Z0-9_\/-]/g, "")
       .replace(/^\/+|\/+$/g, "");
 
-    // Fallback gracefully if single bucket or dual bucket binding is configured
     const targetBucket =
       bucketType === "video"
         ? (env.video || env.VIDEO || env.R2 || env.image)
@@ -56,7 +55,6 @@ export async function onRequest(context) {
       });
     }
 
-    // Allow up to 35MB for optimized 45s WebM video & 4MB for WebP image
     const maxBytes = bucketType === "video" ? 35 * 1024 * 1024 : 4 * 1024 * 1024;
     if (fileBuffer.byteLength > maxBytes) {
       return new Response(JSON.stringify({
@@ -82,12 +80,12 @@ export async function onRequest(context) {
       }
     });
 
-    const domainMap = {
-      image: "https://img.rorraxy.com",
-      video: "https://vid.rorraxy.com"
-    };
+    // আপনার R2 'image' বাকেটের সঠিক Public Development URL বসিয়ে দেওয়া হলো
+    const IMAGE_BASE_URL = env.R2_IMAGE_PUBLIC_URL || "https://pub-d00fd160ebda45dcb12f76909dcb5291.r2.dev";
+    // আপনার R2 'video' বাকেটের সঠিক Public Development URL বসিয়ে দেওয়া হলো
+    const VIDEO_BASE_URL = env.R2_VIDEO_PUBLIC_URL || "https://pub-5c37d304ec7c4fa5bdb86ed070e1d827.r2.dev";
 
-    const fileUrl = `${domainMap[bucketType] || "https://img.rorraxy.com"}/${objectKey}`;
+    const fileUrl = `${bucketType === "video" ? VIDEO_BASE_URL : IMAGE_BASE_URL}/${objectKey}`;
 
     return new Response(JSON.stringify({
       success: true,
